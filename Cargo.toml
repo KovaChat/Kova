@@ -10,9 +10,9 @@ license = "PolyForm-Noncommercial-1.0.0"
 
 [workspace.dependencies]
 kova-core = { path = "crates/kova-core" }
-matrix-sdk = { version = "0.20.0", features = ["markdown", "experimental-send-custom-to-device", "qrcode", "unstable-msc4354", "unstable-msc4388"] }
-matrix-sdk-ui = { version = "0.20.0", features = ["unstable-msc4354"] }
-matrix-sdk-base = { version = "0.20.0", default-features = false }
+matrix-sdk = { version = "0.21.0", features = ["markdown", "experimental-send-custom-to-device", "qrcode", "unstable-msc4354", "unstable-msc4388"] }
+matrix-sdk-ui = { version = "0.21.0", features = ["unstable-msc4354"] }
+matrix-sdk-base = { version = "0.21.0", default-features = false }
 gpui = "0.3.0"
 gpui_platform = "0.3.0"
 unicode-segmentation = "1.14.0"
@@ -25,13 +25,13 @@ tokio = { version = "1.54.2", default-features = false }
 async-trait = "0.1.92"
 futures-util = { version = "0.3.34", default-features = false }
 dirs = "7.0.0"
-rustc-hash = "2.1.4"
+rustc-hash = "2.1.5"
 toml = { version = "1.2.3", default-features = false, features = ["std", "parse", "display", "serde"] }
 mime = "0.3.18"
 oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
 imagesize = "0.15.0"
 rustls = { version = "0.23.49", default-features = false, features = ["std", "aws_lc_rs"] }
-livekit = { version = "0.13.0", default-features = false, features = ["native", "rustls-tls-native-roots", "glib-main-loop"] }
+livekit = { version = "0.14.0", default-features = false, features = ["native", "rustls-tls-native-roots", "glib-main-loop"] }
 symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 opus-decoder = "0.1.1"
 ropus = "0.12.18"
@@ -63,7 +63,7 @@ gstreamer-app = "0.25.2"
 tray-icon = { version = "0.28.0", default-features = false }
 wasapi = "0.28.0"
 uniffi = "0.33.0"
-jni = "0.22.4"
+jni = "0.22.5"
 jni-webrtc = { package = "jni", version = "0.21.1" }
 rustls-platform-verifier = "0.7.1"
 bytemuck = "1.25.2"
@@ -80,7 +80,7 @@ windows-native-keyring-store = { version = "1.1.0", default-features = false }
 security-framework = "3.7.0"
 screencapturekit = { version = "12.0.2", features = ["macos_13_0"] }
 objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGEventSource", "CGEventTypes"] }
-zbus = { version = "6.6.0", default-features = false, features = ["default-rt", "service"] }
+zbus = { version = "6.7.0", default-features = false, features = ["default-rt", "service"] }
 
 [profile.dev]
 debug = "line-tables-only"
