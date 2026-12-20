@@ -31,7 +31,7 @@ mime = "0.3.18"
 oo7 = { version = "0.7.3", default-features = false, features = ["async-std", "native_crypto"] }
 imagesize = "0.15.0"
 rustls = { version = "0.23.49", default-features = false, features = ["std", "aws_lc_rs"] }
-livekit = { version = "0.13.0", default-features = false, features = ["native", "rustls-tls-native-roots", "glib-main-loop"] }
+livekit = { version = "0.14.0", default-features = false, features = ["native", "rustls-tls-native-roots", "glib-main-loop"] }
 symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 opus-decoder = "0.1.1"
 ropus = "0.12.18"
