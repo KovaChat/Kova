@@ -4688,7 +4688,7 @@ dependencies = [
  "libpulse-binding",
  "livekit",
  "matrix-sdk",
- "matrix-sdk-base",
+ "matrix-sdk-base 0.21.0",
  "matrix-sdk-ui",
  "mime",
  "nokhwa",
@@ -5434,8 +5434,8 @@ dependencies = [
  "itertools 0.15.0",
  "js_int",
  "language-tags",
- "matrix-sdk-base",
- "matrix-sdk-common",
+ "matrix-sdk-base 0.20.1",
+ "matrix-sdk-common 0.20.1",
  "matrix-sdk-indexeddb",
  "matrix-sdk-sqlite",
  "mime",
@@ -5463,9 +5463,9 @@ dependencies = [
 
 [[package]]
 name = "matrix-sdk-base"
-version = "0.20.0"
+version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a267449937fe6d4bf51c9d99140d38bd112b0c92436f1d918c67996a5715c69e"
+checksum = "fa5d62245c268260e959f9d3024e635f084c98955d52273772cf2260be317850"
 dependencies = [
  "as_variant",
  "async-trait",
@@ -5475,9 +5475,37 @@ dependencies = [
  "eyeball-im",
  "futures-util",
  "growable-bloom-filter",
- "matrix-sdk-common",
+ "matrix-sdk-common 0.20.1",
  "matrix-sdk-crypto",
- "matrix-sdk-store-encryption",
+ "matrix-sdk-store-encryption 0.20.1",
+ "regex",
+ "ruma",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "matrix-sdk-base"
+version = "0.21.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d313721ceed151768d6a787cdc5431509f0c76528c56ccb0c264ea26f7080bb"
+dependencies = [
+ "as_variant",
+ "async-trait",
+ "bitflags 2.13.2",
+ "decancer",
+ "eyeball",
+ "eyeball-im",
+ "futures-util",
+ "growable-bloom-filter",
+ "matrix-sdk-common 0.21.0",
+ "matrix-sdk-store-encryption 0.21.0",
  "regex",
  "ruma",
  "serde",
@@ -5492,9 +5520,9 @@ dependencies = [
 
 [[package]]
 name = "matrix-sdk-common"
-version = "0.20.0"
+version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e63a6bd9d8e582bd0e7e4805de56293e095bde4de832b1252eb93e05ee93eb52"
+checksum = "d9cd76b65f3ae88de30008fd543a9666624fa360959fba3459539cac8ca140c3"
 dependencies = [
  "eyeball-im",
  "futures-core",
@@ -5515,10 +5543,33 @@ dependencies = [
 ]
 
 [[package]]
-name = "matrix-sdk-crypto"
-version = "0.20.0"
+name = "matrix-sdk-common"
+version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd0e813e43b1fae639f7907702a3f65a963e2deac86b31ba56351469af91ba31"
+checksum = "c115a4fed5b3942b16f54588c5d377e1cf7ab87f65e6504b962d512f30968ebb"
+dependencies = [
+ "eyeball-im",
+ "futures-core",
+ "futures-executor",
+ "futures-util",
+ "gloo-timers",
+ "imbl",
+ "ruma",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "matrix-sdk-crypto"
+version = "0.20.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "483296628813b33f61493e73ff80d9b8ea163fc1da04533b66d46664d16ae8de"
 dependencies = [
  "aes",
  "as_variant",
@@ -5533,7 +5584,7 @@ dependencies = [
  "hmac",
  "itertools 0.15.0",
  "js_option",
- "matrix-sdk-common",
+ "matrix-sdk-common 0.20.1",
  "matrix-sdk-qrcode",
  "pbkdf2",
  "rand 0.10.5",
@@ -5567,9 +5618,9 @@ dependencies = [
  "gloo-utils",
  "hkdf",
  "js-sys",
- "matrix-sdk-base",
+ "matrix-sdk-base 0.20.1",
  "matrix-sdk-crypto",
- "matrix-sdk-store-encryption",
+ "matrix-sdk-store-encryption 0.20.1",
  "matrix_indexed_db_futures",
  "rmp-serde",
  "ruma",
@@ -5589,9 +5640,9 @@ dependencies = [
 
 [[package]]
 name = "matrix-sdk-qrcode"
-version = "0.20.0"
+version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c9dba76eeb8331f2d5ed9606a9643967dd526b1ade303a733d2849f3f478d65"
+checksum = "ecc470987a22ea0dcdb280772dcd8826410f59c80c7f3c13dc98e560c8527869"
 dependencies = [
  "byteorder",
  "qrcode 0.14.1",
@@ -5612,9 +5663,9 @@ dependencies = [
  "deadpool",
  "deadpool-sync",
  "itertools 0.15.0",
- "matrix-sdk-base",
+ "matrix-sdk-base 0.20.1",
  "matrix-sdk-crypto",
- "matrix-sdk-store-encryption",
+ "matrix-sdk-store-encryption 0.20.1",
  "num_cpus",
  "rmp-serde",
  "ruma",
@@ -5631,14 +5682,36 @@ dependencies = [
 
 [[package]]
 name = "matrix-sdk-store-encryption"
-version = "0.20.0"
+version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9c6256e813d24ef0dfc9a741972afd813812c57b050046f85134253c81375f53"
+checksum = "4f231d4128b0a3ff66650851d95d3e40ad59732293c910e31d5f0e7f9d48c003"
 dependencies = [
  "base64 0.23.1",
  "blake3",
  "chacha20poly1305",
  "getrandom 0.4.4",
+ "hkdf",
+ "hmac",
+ "pbkdf2",
+ "rand 0.10.5",
+ "rmp-serde",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "zeroize",
+]
+
+[[package]]
+name = "matrix-sdk-store-encryption"
+version = "0.21.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f60428048425cbf288984ce773f0da0ffe5e1ccd6124740ae444236f69c1de22"
+dependencies = [
+ "base64 0.23.1",
+ "blake3",
+ "chacha20poly1305",
  "hkdf",
  "hmac",
  "pbkdf2",
@@ -5676,8 +5749,8 @@ dependencies = [
  "itertools 0.15.0",
  "jiff 1.1.1",
  "matrix-sdk",
- "matrix-sdk-base",
- "matrix-sdk-common",
+ "matrix-sdk-base 0.20.1",
+ "matrix-sdk-common 0.20.1",
  "mime",
  "pin-project-lite",
  "ruma",
