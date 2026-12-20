@@ -94,7 +94,7 @@ impl SettingsView {
         let settings = cx.global::<Settings>().clone();
         match self.shown_section(cx) {
             Section::Homeserver => self.render_homeserver(cx),
-            Section::Accounts | Section::Profile => self.render_accounts(cx),
+            Section::Accounts => self.render_accounts(cx),
             Section::Account => self.render_account_page(cx),
             Section::Sessions => self.render_sessions_page(cx),
             Section::Identity => self.render_identity(cx),

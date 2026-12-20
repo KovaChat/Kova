@@ -25,7 +25,7 @@ use crate::{
 };
 
 use super::{
-    CloseSettings, EditProfile, Settings, block_lists::BlockListFields, emails::Emails,
+    CloseSettings, Settings, block_lists::BlockListFields, emails::Emails,
     login_code::ShownCode, prompt::Prompt, recovery_key::ShownKey, sessions::Session,
 };
 
@@ -40,7 +40,6 @@ pub const VERSION: &str = concat!("Kova ", env!("CARGO_PKG_VERSION"));
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Accounts,
-    Profile,
     Account,
     Privacy,
     Encryption,
@@ -67,7 +66,6 @@ const NAV_GROUPS: [(&str, &[NavItem]); 2] = [
         "Account",
         &[
             (Section::Accounts, "Accounts"),
-            (Section::Profile, "Profile"),
             (Section::Account, "Login and contact"),
             (Section::Privacy, "Privacy"),
             (Section::Encryption, "Encryption"),
@@ -288,7 +286,6 @@ impl SettingsView {
     pub(super) fn shown_section(&self, cx: &App) -> Section {
         match self.section {
             Section::Homeserver if !people::is_homeserver_admin(cx) => Section::Accounts,
-            Section::Profile => Section::Accounts,
             section => section,
         }
     }
@@ -304,13 +301,7 @@ impl SettingsView {
                 .children(sections.iter().filter(shown).map(|(section, label)| {
                     let section = *section;
                     nav_row(label, current == section)
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            if section == Section::Profile {
-                                window.dispatch_action(Box::new(EditProfile), cx);
-                            } else {
-                                this.select(section, cx);
-                            }
-                        }))
+                        .on_click(cx.listener(move |this, _, _, cx| this.select(section, cx)))
                         .child(*label)
                 }));
         }
