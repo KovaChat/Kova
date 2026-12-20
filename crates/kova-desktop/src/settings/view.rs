@@ -25,8 +25,8 @@ use crate::{
 };
 
 use super::{
-    CloseSettings, Settings, block_lists::BlockListFields, emails::Emails,
-    login_code::ShownCode, prompt::Prompt, recovery_key::ShownKey, sessions::Session,
+    CloseSettings, Settings, block_lists::BlockListFields, emails::Emails, login_code::ShownCode,
+    prompt::Prompt, recovery_key::ShownKey, sessions::Session,
 };
 
 pub const CONTEXT: &str = "Settings";
