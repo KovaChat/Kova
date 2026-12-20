@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kith"
+rootProject.name = "kova"
 include(":app")

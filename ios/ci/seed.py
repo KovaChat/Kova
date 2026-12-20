@@ -33,7 +33,7 @@ def text(token, room, body):
     return send(token, room, {"msgtype": "m.text", "body": body})
 
 
-space = call("POST", "/createRoom", alice, {"name": "Kith Club", "creation_content": {"type": "m.space"}, "preset": "public_chat"})["room_id"]
+space = call("POST", "/createRoom", alice, {"name": "Kova Club", "creation_content": {"type": "m.space"}, "preset": "public_chat"})["room_id"]
 general = call("POST", "/createRoom", alice, {"name": "General", "topic": "Everything goes", "preset": "public_chat"})["room_id"]
 call("PUT", f"/rooms/{space}/state/m.space.child/{general}", alice, {"via": ["localhost"]})
 call("POST", f"/rooms/{general}/join", bob)
@@ -50,6 +50,6 @@ send(bob, general, {"m.relates_to": {"rel_type": "m.annotation", "event_id": fir
 send(alice, general, {"msgtype": "m.text", "body": "> quoted\n\n- one\n- two", "format": "org.matrix.custom.html", "formatted_body": "<blockquote>quoted</blockquote><ul><li>one</li><li>two</li></ul>"})
 send(bob, general, {"org.matrix.msc3381.poll.start": {"question": {"org.matrix.msc1767.text": "Pizza or pasta?"}, "kind": "org.matrix.msc3381.poll.disclosed", "max_selections": 1, "answers": [{"id": "a", "org.matrix.msc1767.text": "Pizza"}, {"id": "b", "org.matrix.msc1767.text": "Pasta"}]}, "org.matrix.msc1767.text": "Pizza or pasta?"}, "org.matrix.msc3381.poll.start")
 text(bob, direct, "Hey Alice, are you there?")
-text(alice, direct, "Yes! Testing Kith on iOS.")
+text(alice, direct, "Yes! Testing Kova on iOS.")
 print(json.dumps({"general": general, "direct": direct, "space": space}))
 sys.stdout.flush()

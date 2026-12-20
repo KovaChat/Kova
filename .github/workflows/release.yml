@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: kith-*
+          pattern: kova-*
           path: files
           merge-multiple: true
       - name: Collect the files
@@ -57,5 +57,5 @@ jobs:
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag --draft --generate-notes \
-            --title "Kith ${GITHUB_REF_NAME#v}" --prerelease="$PRERELEASE"
+            --title "Kova ${GITHUB_REF_NAME#v}" --prerelease="$PRERELEASE"
           gh release edit "$GITHUB_REF_NAME" --draft=false

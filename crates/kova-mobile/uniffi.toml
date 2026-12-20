@@ -1,0 +1,4 @@
+[bindings.kotlin]
+package_name = "dev.alessiodam.kova.core"
+android = true
+android_cleaner = true

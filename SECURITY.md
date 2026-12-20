@@ -1,6 +1,6 @@
 # Security
 
-Please report security problems in private, through [GitHub's private reports](https://github.com/KithApp/kith/security/advisories/new). Don't open a public issue for them.
+Please report security problems in private, through [GitHub's private reports](https://github.com/KovaChat/Kova/security/advisories/new). Don't open a public issue for them.
 
 Tell us what an attacker can do, how to reproduce it, and which version and system you used. You get an answer in the same report, and credit in the advisory if you want it.
 

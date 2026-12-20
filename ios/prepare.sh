@@ -34,21 +34,21 @@ fi
 flags=
 [ "$profile" = release ] && flags=--release
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target/ios}"
-cargo rustc --locked $flags -p kith-mobile --lib --target "$target" --crate-type staticlib
-library=$CARGO_TARGET_DIR/$target/$profile/libkith.a
+cargo rustc --locked $flags -p kova-mobile --lib --target "$target" --crate-type staticlib
+library=$CARGO_TARGET_DIR/$target/$profile/libkova.a
 
-mkdir -p .library .resources Sources/KithCore Sources/kithFFI/include
-ln -sf "$library" .library/libkith.a
+mkdir -p .library .resources Sources/KovaCore Sources/kovaFFI/include
+ln -sf "$library" .library/libkova.a
 
 bindings=$CARGO_TARGET_DIR/bindings
-env -u SDKROOT cargo run --locked -q -p kith-bindgen -- generate --library "$library" --language swift --no-format --out-dir "$bindings"
+env -u SDKROOT cargo run --locked -q -p kova-bindgen -- generate --library "$library" --language swift --no-format --out-dir "$bindings"
 update() { cmp -s "$1" "$2" || cp "$1" "$2"; }
-update "$bindings/kith.swift" Sources/KithCore/kith.swift
-update "$bindings/kithFFI.h" Sources/kithFFI/include/kithFFI.h
-update "$bindings/kithFFI.modulemap" Sources/kithFFI/include/module.modulemap
-[ -f Sources/kithFFI/kithFFI.c ] || echo '#include "kithFFI.h"' >Sources/kithFFI/kithFFI.c
+update "$bindings/kova.swift" Sources/KovaCore/kova.swift
+update "$bindings/kovaFFI.h" Sources/kovaFFI/include/kovaFFI.h
+update "$bindings/kovaFFI.modulemap" Sources/kovaFFI/include/module.modulemap
+[ -f Sources/kovaFFI/kovaFFI.c ] || echo '#include "kovaFFI.h"' >Sources/kovaFFI/kovaFFI.c
 
-for font in IBMPlexMono-Regular IBMPlexSans-Italic IBMPlexSans-Medium IBMPlexSans-Regular IBMPlexSans-SemiBold KithIcons; do
+for font in IBMPlexMono-Regular IBMPlexSans-Italic IBMPlexSans-Medium IBMPlexSans-Regular IBMPlexSans-SemiBold KovaIcons; do
     update "../assets/fonts/$font.ttf" ".resources/$font.ttf"
 done
 update PrivacyInfo.xcprivacy .resources/PrivacyInfo.xcprivacy

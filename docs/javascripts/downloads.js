@@ -1,6 +1,6 @@
-const REPOSITORY = "https://github.com/KithApp/kith";
-const RELEASES = "https://api.github.com/repos/KithApp/kith/releases";
-const INSTALL = "curl -fsSL https://kith.alessiodam.dev/install.sh | sh";
+const REPOSITORY = "https://github.com/KovaChat/Kova";
+const RELEASES = "https://api.github.com/repos/KovaChat/Kova/releases";
+const INSTALL = "curl -fsSL https://kova.alessiodam.dev/install.sh | sh";
 const CHANNELS = [
   { id: "stable", name: "Stable", hint: "Finished and tested. The right choice for most people." },
   { id: "rc", name: "Release candidate", hint: "Almost finished. Try the next version early." },
@@ -11,7 +11,7 @@ const AGES = [
   ["hour", 3600],
   ["minute", 60],
 ];
-const BUILT_FROM = /\[`(\w+)`\]\((https:\/\/github\.com\/KithApp\/kith\/commit\/\w+)\)[^]*?^> (.+)$/m;
+const BUILT_FROM = /\[`(\w+)`\]\((https:\/\/github\.com\/KovaApp\/kova\/commit\/\w+)\)[^]*?^> (.+)$/m;
 const MEGABYTE = 1024 * 1024;
 
 let known;
@@ -51,7 +51,7 @@ function ageOf(release) {
 }
 
 function factsOf(release, newest) {
-  const facts = [element("strong", { textContent: release.name.replace(/^Kith /, "") }), ageOf(release)];
+  const facts = [element("strong", { textContent: release.name.replace(/^Kova /, "") }), ageOf(release)];
   const commit = release.body?.match(BUILT_FROM);
   if (commit) {
     const [, id, href, subject] = commit;
@@ -67,7 +67,7 @@ function factsOf(release, newest) {
 }
 
 function picker(newest, show) {
-  const about = element("div", { className: "kith-about" });
+  const about = element("div", { className: "kova-about" });
   about.setAttribute("aria-live", "polite");
   const choices = CHANNELS.map(({ id, name }) => {
     const input = element("input", { type: "radio", name: "channel", checked: id === chosen, disabled: !newest[id] });
@@ -81,7 +81,7 @@ function picker(newest, show) {
     const facts = element("ul", {}, ...factsOf(newest[id], newest).map((fact) => element("li", {}, fact)));
     about.replaceChildren(element("p", { textContent: hint }), facts);
   };
-  return { nodes: [element("div", { className: "kith-channels" }, ...choices), about], describe };
+  return { nodes: [element("div", { className: "kova-channels" }, ...choices), about], describe };
 }
 
 function point(release) {
@@ -107,11 +107,11 @@ function systemOf(visitor) {
 }
 
 function ownSystemFirst() {
-  const own = document.querySelector(`.kith-platform[data-system="${systemOf(navigator)}"]`);
+  const own = document.querySelector(`.kova-platform[data-system="${systemOf(navigator)}"]`);
   if (!own) return;
-  own.classList.add("kith-own");
+  own.classList.add("kova-own");
   own.querySelector(".md-button[data-asset]")?.classList.add("md-button--primary");
-  own.parentElement.querySelector(".kith-platform").before(own);
+  own.parentElement.querySelector(".kova-platform").before(own);
 }
 
 // The links keep pointing to the release page when GitHub can't be asked.

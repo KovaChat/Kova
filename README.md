@@ -2,8 +2,8 @@
 
 <h1>
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/kith-wordmark.svg">
-<img src="assets/kith-wordmark-dark.svg" height="96" alt="Kith">
+<source media="(prefers-color-scheme: dark)" srcset="assets/kova-wordmark.svg">
+<img src="assets/kova-wordmark-dark.svg" height="96" alt="Kova">
 </picture>
 </h1>
 
@@ -16,32 +16,32 @@ A Matrix client for text, voice and video, written in Rust.
 
 </div>
 
-Kith brings spaces, rooms, direct messages, calls and screen sharing into one small app that stays quiet in the background. It works with your own homeserver or a public one like matrix.org.
+Kova brings spaces, rooms, direct messages, calls and screen sharing into one small app that stays quiet in the background. It works with your own homeserver or a public one like matrix.org.
 
 ## Install
 
-**[Download Kith at kith.alessiodam.dev](https://kith.alessiodam.dev)** for Windows, macOS, Linux and Android. There is no download for iOS yet, but you can [build it yourself](https://kith.alessiodam.dev/build/#ios).
+**[Download Kova at kova.alessiodam.dev](https://kova.alessiodam.dev)** for Windows, macOS, Linux and Android. There is no download for iOS yet, but you can [build it yourself](https://kova.alessiodam.dev/build/#ios).
 
 On Linux, this installs the newest version:
 
 ```sh
-curl -fsSL https://kith.alessiodam.dev/install.sh | sh
+curl -fsSL https://kova.alessiodam.dev/install.sh | sh
 ```
 
-The site also has the [guide](https://kith.alessiodam.dev/start/) and shows how to [build Kith from source](https://kith.alessiodam.dev/build/). [Matrix support](https://kith.alessiodam.dev/matrix/) lists the spec version and the proposals that Kith uses.
+The site also has the [guide](https://kova.alessiodam.dev/start/) and shows how to [build Kova from source](https://kova.alessiodam.dev/build/). [Matrix support](https://kova.alessiodam.dev/matrix/) lists the spec version and the proposals that Kova uses.
 
 ## Community
 
-Join the Matrix space **[#kith:alessiodam.dev](https://matrix.to/#/%23kith%3Aalessiodam.dev)** for questions, ideas and news.
+Join the Matrix space **[#kova:alessiodam.dev](https://matrix.to/#/%23kova%3Aalessiodam.dev)** for questions, ideas and news.
 
 ## Contributing
 
 Bug reports, ideas and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to start.
 
-Sponsor Kith through [GitHub Sponsors](https://github.com/sponsors/alessiodam) or [Ko-fi](https://ko-fi.com/alessiodam).
+Sponsor Kova through [GitHub Sponsors](https://github.com/sponsors/alessiodam) or [Ko-fi](https://ko-fi.com/alessiodam).
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). You can use, change and share Kith for any noncommercial purpose. The bundled fonts keep their own licenses, which are in [`assets/fonts`](assets/fonts).
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You can use, change and share Kova for any noncommercial purpose. The bundled fonts keep their own licenses, which are in [`assets/fonts`](assets/fonts).
 
-Required Notice: Copyright 2026 Alessio D'Ambrosio (https://github.com/KithApp/kith)
+Required Notice: Copyright 2026 Alessio D'Ambrosio (https://github.com/KovaChat/Kova)

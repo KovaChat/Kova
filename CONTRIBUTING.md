@@ -1,17 +1,17 @@
 # Contributing
 
-Thanks for helping with Kith. Bug reports, ideas, fixes and tests on systems we don't have are all welcome.
+Thanks for helping with Kova. Bug reports, ideas, fixes and tests on systems we don't have are all welcome.
 
-- **Found a bug or want a feature?** Open an [issue](https://github.com/KithApp/kith/issues/new/choose).
-- **Have a question?** Ask in the [discussions](https://github.com/KithApp/kith/discussions).
-- **Want to write code?** Issues marked [good first issue](https://github.com/KithApp/kith/labels/good%20first%20issue) are a good start. For anything bigger than a fix, open an issue first, so you don't build something that doesn't fit.
+- **Found a bug or want a feature?** Open an [issue](https://github.com/KovaChat/Kova/issues/new/choose).
+- **Have a question?** Ask in the [discussions](https://github.com/KovaChat/Kova/discussions) or the Matrix space [#kova:alessiodam.dev](https://matrix.to/#/%23kova%3Aalessiodam.dev).
+- **Want to write code?** Issues marked [good first issue](https://github.com/KovaChat/Kova/labels/good%20first%20issue) are a good start. For anything bigger than a fix, open an issue first, so you don't build something that doesn't fit.
 
 ## Set up
 
-Install the newest stable [Rust](https://rustup.rs) and the libraries of your system, as described in [Build it yourself](https://kith.alessiodam.dev/build/). On Debian and Ubuntu, `packaging/linux/dependencies.sh` installs them. Then start Kith:
+Install the newest stable [Rust](https://rustup.rs) and the libraries of your system, as described in [Build it yourself](https://kova.alessiodam.dev/build/). On Debian and Ubuntu, `packaging/linux/dependencies.sh` installs them. Then start Kova:
 
 ```sh
-cargo run -p kith-desktop
+cargo run -p kova-desktop
 ```
 
 The first build takes a while.
@@ -20,9 +20,9 @@ With [just](https://just.systems) installed, `just` lists short commands for eve
 
 | Path | What is in it |
 | --- | --- |
-| `crates/kith-core` | Everything about Matrix, without any interface |
-| `crates/kith-desktop` | The desktop app, made with GPUI |
-| `crates/kith-mobile` | The bridge between the core and phones |
+| `crates/kova-core` | Everything about Matrix, without any interface |
+| `crates/kova-desktop` | The desktop app, made with GPUI |
+| `crates/kova-mobile` | The bridge between the core and phones |
 | `android` | The Android app, made with Jetpack Compose |
 | `ios` | The iOS app, made with SwiftUI |
 | `docs` | The documentation site |
@@ -42,20 +42,20 @@ dev/seed.sh
 
 ```sh
 cargo fmt --check
-cargo clippy --workspace --exclude kith-mobile --all-targets -- -D warnings
-cargo test --workspace --exclude kith-mobile
+cargo clippy --workspace --exclude kova-mobile --all-targets -- -D warnings
+cargo test --workspace --exclude kova-mobile
 ```
 
-If you changed `kith-core`, `kith-mobile` or `android`, run these too. They need the Android SDK with NDK, `cargo-ndk`, and `ANDROID_HOME` and `ANDROID_NDK_HOME`.
+If you changed `kova-core`, `kova-mobile` or `android`, run these too. They need the Android SDK with NDK, `cargo-ndk`, and `ANDROID_HOME` and `ANDROID_NDK_HOME`.
 
 ```sh
-cargo ndk -t x86_64 -P 29 clippy -p kith-mobile -- -D warnings
+cargo ndk -t x86_64 -P 29 clippy -p kova-mobile -- -D warnings
 cd android && ./gradlew testDebugUnitTest lintDebug
 ```
 
 ## Documentation
 
-The site at [kith.alessiodam.dev](https://kith.alessiodam.dev) is built from `docs` with [Zensical](https://zensical.org). With [uv](https://docs.astral.sh/uv/) you can preview it while you write:
+The site at [kova.alessiodam.dev](https://kova.alessiodam.dev) is built from `docs` with [Zensical](https://zensical.org). With [uv](https://docs.astral.sh/uv/) you can preview it while you write:
 
 ```sh
 uvx zensical@0.1.6 serve
@@ -85,4 +85,4 @@ The desktop app has three update channels:
 
 ## License
 
-By contributing you agree that your work is published under the [license of Kith](LICENSE.md), which does not allow commercial use.
+By contributing you agree that your work is published under the [license of Kova](LICENSE.md), which does not allow commercial use.

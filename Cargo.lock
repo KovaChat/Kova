@@ -4658,14 +4658,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
-name = "kith-bindgen"
+name = "konst"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f660d5f887e3562f9ab6f4a14988795b694099d66b4f5dedc02d197ba9becb1d"
+dependencies = [
+ "const_panic",
+ "typewit",
+]
+
+[[package]]
+name = "kova-bindgen"
 version = "1.0.0-rc.4"
 dependencies = [
  "uniffi",
 ]
 
 [[package]]
-name = "kith-core"
+name = "kova-core"
 version = "1.0.0-rc.4"
 dependencies = [
  "argon2",
@@ -4725,7 +4735,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kith-desktop"
+name = "kova-desktop"
 version = "1.0.0-rc.4"
 dependencies = [
  "dirs 7.0.0",
@@ -4736,7 +4746,7 @@ dependencies = [
  "gstreamer-app",
  "image",
  "jiff 1.1.1",
- "kith-core",
+ "kova-core",
  "log",
  "os_info",
  "rustc-hash 2.1.4",
@@ -4754,28 +4764,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "kith-mobile"
+name = "kova-mobile"
 version = "1.0.0-rc.4"
 dependencies = [
  "bytemuck",
  "jni 0.21.1",
  "jni 0.22.4",
- "kith-core",
+ "kova-core",
  "livekit",
  "rustc-hash 2.1.4",
  "rustls-platform-verifier",
  "uniffi",
  "webrtc-sys-build",
-]
-
-[[package]]
-name = "konst"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f660d5f887e3562f9ab6f4a14988795b694099d66b4f5dedc02d197ba9becb1d"
-dependencies = [
- "const_panic",
- "typewit",
 ]
 
 [[package]]

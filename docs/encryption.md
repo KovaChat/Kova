@@ -21,7 +21,7 @@ Verifying proves that a device or a person is who they claim to be. Both sides s
 
 ## Who can read your messages
 
-Kith only sends encrypted messages to devices that their owner has verified. So a device that somebody added to an account without permission gets nothing. A line below the message field names the people who have such a device.
+Kova only sends encrypted messages to devices that their owner has verified. So a device that somebody added to an account without permission gets nothing. A line below the message field names the people who have such a device.
 
 Your own device has to be verified too before you can write in encrypted rooms.
 
@@ -41,7 +41,7 @@ Add more accounts under **Settings**, **Accounts**, on any homeserver. You stay 
 
 ## App password
 
-Kith keeps your login in the keyring of your system. On Linux without a keyring it goes into a file that only your user can read. **Ask for a password when Kith starts** under **Settings**, **Accounts** encrypts that file.
+Kova keeps your login in the keyring of your system. On Linux without a keyring it goes into a file that only your user can read. **Ask for a password when Kova starts** under **Settings**, **Accounts** encrypts that file.
 
 Nobody can recover the app password. If you forget it, you have to log in again and unlock your messages with your recovery key.
 

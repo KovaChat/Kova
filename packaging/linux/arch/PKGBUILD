@@ -1,10 +1,10 @@
-pkgname=kith
+pkgname=kova
 _version=@VERSION@
 pkgver=${_version//-/}
 pkgrel=1
 pkgdesc='Matrix client with voice, video and screen sharing'
 arch=(x86_64)
-url='https://github.com/KithApp/kith'
+url='https://github.com/KovaChat/Kova'
 license=(LicenseRef-PolyForm-Noncommercial-1.0.0)
 depends=(
   alsa-lib
@@ -32,12 +32,12 @@ optdepends=(
   'xdg-desktop-portal: screen sharing on Wayland'
 )
 options=(!strip !debug)
-source=("$url/releases/download/v$_version/kith-$_version-linux-x86_64.tar.gz")
+source=("$url/releases/download/v$_version/kova-$_version-linux-x86_64.tar.gz")
 sha256sums=(@CHECKSUM@)
 
 package() {
   cp -a usr "$pkgdir/"
-  install -d "$pkgdir/usr/share/licenses/kith"
-  mv "$pkgdir/usr/share/doc/kith/copyright" "$pkgdir/usr/share/licenses/kith/LICENSE"
+  install -d "$pkgdir/usr/share/licenses/kova"
+  mv "$pkgdir/usr/share/doc/kova/copyright" "$pkgdir/usr/share/licenses/kova/LICENSE"
   rm -r "$pkgdir/usr/share/doc"
 }

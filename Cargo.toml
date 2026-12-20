@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/kith-core", "crates/kith-desktop", "crates/kith-mobile", "crates/kith-bindgen"]
-default-members = ["crates/kith-core", "crates/kith-desktop"]
+members = ["crates/kova-core", "crates/kova-desktop", "crates/kova-mobile", "crates/kova-bindgen"]
+default-members = ["crates/kova-core", "crates/kova-desktop"]
 
 [workspace.package]
 edition = "2024"
@@ -9,7 +9,7 @@ version = "1.0.0-rc.4"
 license = "PolyForm-Noncommercial-1.0.0"
 
 [workspace.dependencies]
-kith-core = { path = "crates/kith-core" }
+kova-core = { path = "crates/kova-core" }
 matrix-sdk = { version = "0.20.0", features = ["markdown", "experimental-send-custom-to-device", "qrcode", "unstable-msc4354", "unstable-msc4388"] }
 matrix-sdk-ui = { version = "0.20.0", features = ["unstable-msc4354"] }
 matrix-sdk-base = { version = "0.20.0", default-features = false }

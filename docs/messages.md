@@ -6,7 +6,7 @@ Right-click a message for everything you can do with it. On the phone, press and
 
 ++enter++ sends, ++shift+enter++ starts a new line. To fix your last message, press ++up++ in an empty message box.
 
-Kith understands Markdown:
+Kova understands Markdown:
 
 | You write | You get |
 | --- | --- |
@@ -42,7 +42,7 @@ To show one of these characters as it is, write `\` before it.
 
 ### Code
 
-Three backticks before and after several lines make a code block. Write the language after the first three, like ` ```rust `, and Kith colors the code. It knows about 40 languages and formats, such as Python, JavaScript, C, Java, Kotlin, Swift, Go, SQL, shell scripts, JSON, YAML, HTML and diffs.
+Three backticks before and after several lines make a code block. Write the language after the first three, like ` ```rust `, and Kova colors the code. It knows about 40 languages and formats, such as Python, JavaScript, C, Java, Kotlin, Swift, Go, SQL, shell scripts, JSON, YAML, HTML and diffs.
 
 A long block shows its first lines. Choose **Show more lines** below them to open it. The copy button always copies the whole block.
 
@@ -52,15 +52,15 @@ Type `@` to mention a person, `@room` to mention everyone, `#` to link a room an
 
 Use the buttons next to the message box to send files, voice messages of up to 30 minutes, polls and places. On a computer you can also drop files into the chat or paste them with ++ctrl+v++.
 
-Kith never reads where you are. To share a place, paste a map link or coordinates.
+Kova never reads where you are. To share a place, paste a map link or coordinates.
 
 ## Continue on another device
 
-A message you started on one device waits in the message box on your others. Kith encrypts these drafts, so your homeserver can't read them. This works on devices that have your [recovery key](encryption.md). Files you attached stay on the device.
+A message you started on one device waits in the message box on your others. Kova encrypts these drafts, so your homeserver can't read them. This works on devices that have your [recovery key](encryption.md). Files you attached stay on the device.
 
 ## Send a file directly
 
-In a direct message, **Send directly** sends a file of any size straight to the other person, without storing it on a homeserver. It shows up in the conversation like a message, and the other person presses **Save** there. Both of you need Kith open, and the other person has 2 minutes to answer. Only your two devices remember these files in the conversation, other Matrix apps don't show them.
+In a direct message, **Send directly** sends a file of any size straight to the other person, without storing it on a homeserver. It shows up in the conversation like a message, and the other person presses **Save** there. Both of you need Kova open, and the other person has 2 minutes to answer. Only your two devices remember these files in the conversation, other Matrix apps don't show them.
 
 To send a file to yourself, open **My devices** above your direct messages.
 
@@ -70,7 +70,7 @@ The two devices connect to each other, so each one sees the IP address of the ot
 
 - **Reply** answers a message in the room. **Create thread** starts a side conversation, so the room stays tidy.
 - **React** with any emoji. You choose the ones shown first under **Settings**, **Emoji**.
-- **Forward** sends a message to another room. Kith asks first if that room is not encrypted.
+- **Forward** sends a message to another room. Kova asks first if that room is not encrypted.
 - **Pin** keeps a message in the list of pinned messages at the top of the room.
 - **Edit** and **Delete** change it for everyone. Click **Edited** to see the older versions.
 
@@ -87,7 +87,7 @@ Press ++ctrl+f++ to search this room, this space or all rooms. Add filters to fi
 
 Use quotes for words that belong together: `in:"Old Workshop" "lunch plans"`.
 
-Your homeserver can't read encrypted rooms, so Kith searches those on your device, newest messages first. Choose **Keep looking** to go further back.
+Your homeserver can't read encrypted rooms, so Kova searches those on your device, newest messages first. Choose **Keep looking** to go further back.
 
 ## Commands
 

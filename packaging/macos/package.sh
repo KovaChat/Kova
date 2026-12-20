@@ -1,19 +1,19 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-binary=${1:-target/release/kith}
+binary=${1:-target/release/kova}
 output=${2:-dist}
 gstreamer=${GSTREAMER_ROOT:-/Library/Frameworks/GStreamer.framework/Versions/1.0}
 architecture=$(uname -m)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-app=$output/Kith.app
+app=$output/Kova.app
 libraries=$app/Contents/Frameworks
 plugins=$libraries/gstreamer
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$plugins"
-cp "$binary" "$app/Contents/MacOS/kith"
-cp assets/kith.icns "$app/Contents/Resources/kith.icns"
+cp "$binary" "$app/Contents/MacOS/kova"
+cp assets/kova.icns "$app/Contents/Resources/kova.icns"
 sed -e "s/@VERSION@/${version%%-*}/g" -e "s/@MINIMUM@/${MACOSX_DEPLOYMENT_TARGET:-13.0}/g" \
     packaging/macos/Info.plist > "$app/Contents/Info.plist"
 
@@ -51,7 +51,7 @@ bundle() {
 }
 
 chmod -R u+w "$app"
-bundle "$app/Contents/MacOS/kith" "@executable_path/../Frameworks"
+bundle "$app/Contents/MacOS/kova" "@executable_path/../Frameworks"
 for plugin in "$plugins"/*.dylib; do
     install_name_tool -id "@rpath/$(basename "$plugin")" "$plugin"
     bundle "$plugin" "@loader_path/.."
@@ -74,7 +74,7 @@ check() {
     done
 }
 
-for file in "$app/Contents/MacOS/kith" "$libraries"/*.dylib "$plugins"/*.dylib; do
+for file in "$app/Contents/MacOS/kova" "$libraries"/*.dylib "$plugins"/*.dylib; do
     check "$file"
 done
 
@@ -85,9 +85,9 @@ rm -rf "$output/disk"
 mkdir "$output/disk"
 cp -R "$app" "$output/disk/"
 ln -s /Applications "$output/disk/Applications"
-image=$output/kith-$version-macos-$architecture.dmg
+image=$output/kova-$version-macos-$architecture.dmg
 for attempt in 1 2 3; do
-    if hdiutil create -quiet -volname Kith -srcfolder "$output/disk" -ov -format UDZO "$image"; then
+    if hdiutil create -quiet -volname Kova -srcfolder "$output/disk" -ov -format UDZO "$image"; then
         break
     fi
     echo "hdiutil failed, attempt $attempt" >&2

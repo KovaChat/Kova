@@ -11,7 +11,7 @@ else
 fi
 sed -i.old "s/^version = \"$version\"/version = \"$dev\"/" "$root/Cargo.toml"
 awk -v old="version = \"$version\"" -v new="version = \"$dev\"" '
-    /^name = / { own = /^name = "kith-/ }
+    /^name = / { own = /^name = "kova-/ }
     own && $0 == old { $0 = new }
     { print }
 ' "$root/Cargo.lock" > "$root/Cargo.lock.new"

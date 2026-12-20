@@ -1,5 +1,5 @@
 [alias]
-install-kith = "install --path crates/kith-desktop --locked"
+install-kova = "install --path crates/kova-desktop --locked"
 
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,5 +1,5 @@
 name: GStreamer
-description: Installs the GStreamer that Kith is built with on Windows and macOS
+description: Installs the GStreamer that Kova is built with on Windows and macOS
 runs:
   using: composite
   steps:

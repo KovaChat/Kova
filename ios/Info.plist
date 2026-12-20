@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>Kith</string>
+    <string>Kova</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>dev.alessiodam.kith.login</string>
+            <string>dev.alessiodam.kova.login</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>com.github.alessiodam.kith</string>
+                <string>com.github.alessiodam.kova</string>
             </array>
         </dict>
     </array>
@@ -27,13 +27,13 @@
         <true/>
     </dict>
     <key>NSCameraUsageDescription</key>
-    <string>Kith uses the camera for video calls and to scan QR codes.</string>
+    <string>Kova uses the camera for video calls and to scan QR codes.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Kith needs this to reach a homeserver in your own network.</string>
+    <string>Kova needs this to reach a homeserver in your own network.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Kith uses the microphone for calls and voice messages.</string>
+    <string>Kova uses the microphone for calls and voice messages.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Kith saves pictures and videos to your photos when you ask it to.</string>
+    <string>Kova saves pictures and videos to your photos when you ask it to.</string>
     <key>UIAppFonts</key>
     <array>
         <string>IBMPlexMono-Regular.ttf</string>
@@ -41,7 +41,7 @@
         <string>IBMPlexSans-Medium.ttf</string>
         <string>IBMPlexSans-Regular.ttf</string>
         <string>IBMPlexSans-SemiBold.ttf</string>
-        <string>KithIcons.ttf</string>
+        <string>KovaIcons.ttf</string>
     </array>
     <key>UIBackgroundModes</key>
     <array>

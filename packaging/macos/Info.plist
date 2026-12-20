@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>dev.alessiodam.kith</string>
+    <string>dev.alessiodam.kova</string>
     <key>CFBundleName</key>
-    <string>Kith</string>
+    <string>Kova</string>
     <key>CFBundleDisplayName</key>
-    <string>Kith</string>
+    <string>Kova</string>
     <key>CFBundleExecutable</key>
-    <string>kith</string>
+    <string>kova</string>
     <key>CFBundleIconFile</key>
-    <string>kith</string>
+    <string>kova</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -25,10 +25,10 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Kith uses the microphone for calls and voice messages.</string>
+    <string>Kova uses the microphone for calls and voice messages.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Kith uses the camera for video calls.</string>
+    <string>Kova uses the camera for video calls.</string>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Kith records the sound of your Mac when you share your screen with audio.</string>
+    <string>Kova records the sound of your Mac when you share your screen with audio.</string>
 </dict>
 </plist>

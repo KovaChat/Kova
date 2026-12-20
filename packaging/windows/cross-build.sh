@@ -7,7 +7,7 @@ tools=$target_directory/tools/windows
 gstreamer=$tools/gstreamer
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 gstreamer_version=$(cat packaging/gstreamer-version.txt)
-name=kith-$version-windows-x86_64
+name=kova-$version-windows-x86_64
 root=$output/$name
 
 in_wine() (
@@ -61,11 +61,11 @@ for module in quad opaque_quad shadow path_tile underline monochrome_sprite subp
 done
 
 GPUI_SHADERS_DIR=$shaders PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG_PATH='' PKG_CONFIG_LIBDIR=$gstreamer/lib/pkgconfig \
-    cargo xwin build --release --locked -p kith-desktop --target x86_64-pc-windows-msvc
+    cargo xwin build --release --locked -p kova-desktop --target x86_64-pc-windows-msvc
 
 rm -rf "$root" "$root.zip"
 mkdir -p "$root/bin" "$root/lib/gstreamer-1.0"
-cp "$target_directory/x86_64-pc-windows-msvc/release/kith.exe" "$root/bin/"
+cp "$target_directory/x86_64-pc-windows-msvc/release/kova.exe" "$root/bin/"
 while read -r plugin; do
     file=$gstreamer/lib/gstreamer-1.0/gst$plugin.dll
     if [ -f "$file" ]; then
@@ -75,7 +75,7 @@ while read -r plugin; do
     fi
 done <packaging/gstreamer-plugins.txt
 
-pending=("$root/bin/kith.exe" "$root"/lib/gstreamer-1.0/*.dll)
+pending=("$root/bin/kova.exe" "$root"/lib/gstreamer-1.0/*.dll)
 while [ ${#pending[@]} -gt 0 ]; do
     imports=$(llvm-readobj --coff-imports "${pending[@]}" | sed -n 's/^  Name: //p' | sort -u)
     pending=()
@@ -95,8 +95,8 @@ if command -v vpk >/dev/null; then
     rm -rf "$flat" "$output/installer"
     mkdir "$flat"
     cp -R "$root"/bin/* "$root/lib" "$flat/"
-    vpk '[win]' pack --packId KithApp --packTitle Kith --packAuthors Kith --packVersion "$version" --packDir "$flat" \
-        --mainExe kith.exe --icon assets/kith.ico --aumid kith --runtime win-x64 --noPortable --outputDir "$output/installer"
+    vpk '[win]' pack --packId KovaApp --packTitle Kova --packAuthors Kova --packVersion "$version" --packDir "$flat" \
+        --mainExe kova.exe --icon assets/kova.ico --aumid kova --runtime win-x64 --noPortable --outputDir "$output/installer"
     rm -r "$flat"
 else
     echo "vpk is not installed, so there is no installer"

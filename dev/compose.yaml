@@ -1,4 +1,4 @@
-name: kith
+name: kova
 services:
   synapse:
     image: matrixdotorg/synapse:v1.167.0

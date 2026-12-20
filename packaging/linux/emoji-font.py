@@ -6,8 +6,8 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-FAMILY = "Kith Emoji"
-OUTPUT = Path(__file__).resolve().parents[2] / "assets/fonts/KithEmoji.ttf"
+FAMILY = "Kova Emoji"
+OUTPUT = Path(__file__).resolve().parents[2] / "assets/fonts/KovaEmoji.ttf"
 EMOTICONS = range(0x1F600, 0x1F650)
 SYMBOLS = range(0x2000, 0x10000)
 GEOMETRIC = {0x25AA, 0x25AB, 0x25B6, 0x25C0, 0x25FB, 0x25FC, 0x25FD, 0x25FE}

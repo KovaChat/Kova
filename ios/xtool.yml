@@ -1,9 +1,9 @@
 version: 1
-bundleID: dev.alessiodam.kith
-product: Kith
+bundleID: dev.alessiodam.kova
+product: Kova
 extensions:
-  - product: KithWidget
-    infoPath: KithWidget-Info.plist
+  - product: KovaWidget
+    infoPath: KovaWidget-Info.plist
 infoPath: Info.plist
 iconPath: .resources/AppIcon.png
 resources:
@@ -12,7 +12,7 @@ resources:
   - .resources/IBMPlexSans-Medium.ttf
   - .resources/IBMPlexSans-Regular.ttf
   - .resources/IBMPlexSans-SemiBold.ttf
-  - .resources/KithIcons.ttf
+  - .resources/KovaIcons.ttf
   - .resources/Ringtone.wav
   - .resources/Message.wav
   - .resources/Invite.wav

@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 
-repository=https://github.com/KithApp/kith
-api=https://api.github.com/repos/KithApp/kith
-site=https://kith.alessiodam.dev
+repository=https://github.com/KovaChat/Kova
+api=https://api.github.com/repos/KovaChat/Kova
+site=https://kova.alessiodam.dev
 arch_key=2A0404C6C0F3C03452DAFF58F141F31E38C35B6C
 minimum_glibc=2.39
 minimum_clang=21
@@ -25,7 +25,7 @@ as_root() {
     elif command -v sudo >/dev/null; then
         sudo "$@"
     else
-        fail "Installing Kith needs root rights. Install sudo or run this as root."
+        fail "Installing Kova needs root rights. Install sudo or run this as root."
     fi
 }
 
@@ -48,7 +48,7 @@ choose_channel() {
         channel=stable
         return
     }
-    printf '%s\n' "Which Kith do you want?" \
+    printf '%s\n' "Which Kova do you want?" \
         "  1) Stable: finished versions" \
         "  2) Release candidate: almost finished versions, to try them early" \
         "  3) Development: every change as soon as it is made, things can break"
@@ -78,8 +78,8 @@ find_version() {
             tag=$(newest_release "$number") || tag=
             if [ -z "$tag" ]; then
                 candidate=$(newest_release "$number-rc[.0-9]*") || candidate=
-                [ -n "$candidate" ] || fail "Could not find a version of Kith. Try again later, or see $site/install/"
-                [ -t 0 ] || fail "There is no stable version of Kith yet. To install $candidate, end the command with: sh -s -- rc"
+                [ -n "$candidate" ] || fail "Could not find a version of Kova. Try again later, or see $site/install/"
+                [ -t 0 ] || fail "There is no stable version of Kova yet. To install $candidate, end the command with: sh -s -- rc"
                 printf 'There is no stable version yet. Install the release candidate %s instead? [y/N] ' "$candidate"
                 answer=
                 read -r answer || say
@@ -98,8 +98,8 @@ find_version() {
         dev)
             tag=dev
             release=$(curl -fsSL "$api/releases/tags/dev" 2>/dev/null) || release=
-            version=$(say "$release" | sed -n 's/.*"name": *"Kith \([^"]*\)".*/\1/p' | head -n 1)
-            [ -n "$version" ] || fail "There is no dev build of Kith right now. Try again later, or choose another kind."
+            version=$(say "$release" | sed -n 's/.*"name": *"Kova \([^"]*\)".*/\1/p' | head -n 1)
+            [ -n "$version" ] || fail "There is no dev build of Kova right now. Try again later, or choose another kind."
             commit=$(say "$release" | sed -n 's/.*\/commit\/\([0-9a-f]\{7\}\).*/\1/p' | head -n 1)
             released=$(say "$release" | sed -n 's/.* released \([0-9-]* [0-9:]* UTC\).*/\1/p' | head -n 1)
             [ -z "$commit" ] || say "This dev build is from commit $commit${released:+, released $released}."
@@ -111,7 +111,7 @@ find_version() {
 }
 
 install_deb() {
-    package=kith_${version}_amd64.deb
+    package=kova_${version}_amd64.deb
     download "$package"
     as_root apt-get update
     as_root apt-get install -y "$work/$package"
@@ -122,21 +122,21 @@ install_arch() {
     [ -t 0 ] || confirm=--noconfirm
     case $version in
         *-*)
-            package=kith-$(say "$version" | tr -d -)-1-x86_64.pkg.tar.zst
+            package=kova-$(say "$version" | tr -d -)-1-x86_64.pkg.tar.zst
             download "$package"
             as_root pacman -U $confirm "$work/$package"
             ;;
         *)
-            if ! grep -q '^\[kith\]' /etc/pacman.conf; then
-                say "Adding the Kith repository to /etc/pacman.conf, so pacman keeps Kith up to date."
-                curl -fsSL --retry 3 -o "$work/kith.asc" \
-                    "https://raw.githubusercontent.com/KithApp/kith/$tag/packaging/linux/arch/kith.asc"
-                as_root pacman-key --add "$work/kith.asc"
+            if ! grep -q '^\[kova\]' /etc/pacman.conf; then
+                say "Adding the Kova repository to /etc/pacman.conf, so pacman keeps Kova up to date."
+                curl -fsSL --retry 3 -o "$work/kova.asc" \
+                    "https://raw.githubusercontent.com/KovaChat/Kova/$tag/packaging/linux/arch/kova.asc"
+                as_root pacman-key --add "$work/kova.asc"
                 as_root pacman-key --lsign-key "$arch_key"
-                printf '\n[kith]\nServer = %s/releases/latest/download\n' "$repository" |
+                printf '\n[kova]\nServer = %s/releases/latest/download\n' "$repository" |
                     as_root tee -a /etc/pacman.conf >/dev/null
             fi
-            as_root pacman -Syu $confirm kith
+            as_root pacman -Syu $confirm kova
             ;;
     esac
 }
@@ -151,12 +151,12 @@ install_archive() {
                 gstreamer-plugins-base gstreamer-plugins-good gstreamer-plugins-bad
         fi
     fi
-    archive=kith-$version-linux-x86_64.tar.gz
+    archive=kova-$version-linux-x86_64.tar.gz
     download "$archive"
     tar -xzf "$work/$archive" -C "$work"
-    libraries=$(ldd "$work/usr/bin/kith" 2>&1 | sed -n 's/^[[:space:]]*\(.*\) => not found.*/\1/p')
+    libraries=$(ldd "$work/usr/bin/kova" 2>&1 | sed -n 's/^[[:space:]]*\(.*\) => not found.*/\1/p')
     if [ -n "$libraries" ]; then
-        build "The ready-made Kith needs libraries that are missing here:" $libraries
+        build "The ready-made Kova needs libraries that are missing here:" $libraries
         return
     fi
     as_root tar -xzf "$work/$archive" -C /usr/local --strip-components=1 --no-same-owner
@@ -178,11 +178,11 @@ build() {
         done
     fi
     if [ -n "$missing" ]; then
-        fail "You can build Kith yourself, but these are missing:$missing
+        fail "You can build Kova yourself, but these are missing:$missing
 Install them and run this again, or follow $site/build/#linux"
     fi
 
-    printf 'Build Kith from source instead? It takes a while and about 5 GB of disk space. [y/N] '
+    printf 'Build Kova from source instead? It takes a while and about 5 GB of disk space. [y/N] '
     answer=
     read -r answer || say
     case $answer in
@@ -192,16 +192,16 @@ Install them and run this again, or follow $site/build/#linux"
 
     cache=${XDG_CACHE_HOME:-$HOME/.cache}
     mkdir -p "$cache"
-    source=$(mktemp -d "$cache/kith-build.XXXXXX")
+    source=$(mktemp -d "$cache/kova-build.XXXXXX")
     git -c advice.detachedHead=false clone --depth 1 --branch "$tag" "$repository.git" "$source"
     programs=${CARGO_INSTALL_ROOT:-${CARGO_HOME:-$HOME/.cargo}}
-    (cd "$source" && CARGO_TARGET_DIR="$source/target" cargo install-kith --root "$programs")
+    (cd "$source" && CARGO_TARGET_DIR="$source/target" cargo install-kova --root "$programs")
     data=${XDG_DATA_HOME:-$HOME/.local/share}
     mkdir -p "$data/applications" "$data/icons/hicolor/scalable/apps"
-    sed "s|^Exec=.*|Exec=\"$programs/bin/kith\"|" "$source/packaging/linux/kith.desktop" \
-        >"$data/applications/kith.desktop"
-    cp "$source/assets/kith-icon.svg" "$data/icons/hicolor/scalable/apps/kith.svg"
-    say "Kith is in $programs/bin."
+    sed "s|^Exec=.*|Exec=\"$programs/bin/kova\"|" "$source/packaging/linux/kova.desktop" \
+        >"$data/applications/kova.desktop"
+    cp "$source/assets/kova-icon.svg" "$data/icons/hicolor/scalable/apps/kova.svg"
+    say "Kova is in $programs/bin."
     mention_plugins
 }
 
@@ -210,10 +210,10 @@ main() {
     machine=$(uname -m)
     case $machine in
         x86_64 | aarch64) ;;
-        *) fail "Kith does not run on $machine processors." ;;
+        *) fail "Kova does not run on $machine processors." ;;
     esac
     glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | cut -d' ' -f2)
-    [ -n "$glibc" ] || fail "Kith needs a Linux with glibc, and this one does not have it."
+    [ -n "$glibc" ] || fail "Kova needs a Linux with glibc, and this one does not have it."
 
     work=$(mktemp -d)
     source=
@@ -226,9 +226,9 @@ main() {
     system=$(. /etc/os-release && say " ${ID:-} ${ID_LIKE:-} ")
 
     if [ "$machine" != x86_64 ]; then
-        build "There is no ready-made Kith for $machine processors."
+        build "There is no ready-made Kova for $machine processors."
     elif ! at_least "$minimum_glibc" "$glibc"; then
-        build "The ready-made Kith needs glibc $minimum_glibc or newer, and this system has $glibc."
+        build "The ready-made Kova needs glibc $minimum_glibc or newer, and this system has $glibc."
     else
         case $system in
             *' debian '* | *' ubuntu '*) install_deb ;;
@@ -236,7 +236,7 @@ main() {
             *) install_archive ;;
         esac
     fi
-    say "Kith $version is installed. Open it from your app menu."
+    say "Kova $version is installed. Open it from your app menu."
 }
 
 case ${1:-} in

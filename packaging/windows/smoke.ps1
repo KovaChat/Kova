@@ -5,9 +5,9 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..\..")
 New-Item -ItemType Directory -Force $Screenshots | Out-Null
-$exe = (Get-ChildItem $Output -Recurse -Filter kith.exe | Select-Object -First 1).FullName
+$exe = (Get-ChildItem $Output -Recurse -Filter kova.exe | Select-Object -First 1).FullName
 $errors = Join-Path $Screenshots "errors.txt"
-$env:KITH_LOG = "warn"
+$env:KOVA_LOG = "warn"
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -TypeDefinition @"
@@ -48,7 +48,7 @@ public static class Letters {
 }
 "@
 
-function Start-Kith([string[]]$Arguments) {
+function Start-Kova([string[]]$Arguments) {
     $options = @{ FilePath = $exe; PassThru = $true; RedirectStandardError = $errors }
     if ($Arguments) { $options.ArgumentList = $Arguments }
     $app = Start-Process @options
@@ -57,7 +57,7 @@ function Start-Kith([string[]]$Arguments) {
 }
 
 function Assert-Running($App) {
-    if ($App.HasExited) { throw "kith exited with $($App.ExitCode): $(Get-Content $errors -Raw)" }
+    if ($App.HasExited) { throw "kova exited with $($App.ExitCode): $(Get-Content $errors -Raw)" }
 }
 
 function Wait-Window($App) {
@@ -75,7 +75,7 @@ function Wait-Window($App) {
             return
         }
     }
-    throw "kith runs but has no window: $(Get-Content $errors -Raw)"
+    throw "kova runs but has no window: $(Get-Content $errors -Raw)"
 }
 
 function Save-Screenshot([string]$Name) {
@@ -103,7 +103,7 @@ Get-CimInstance Win32_VideoController | ForEach-Object { Write-Host "display ada
 
 $inspect = Join-Path (Split-Path $exe) "gst-inspect-1.0.exe"
 Copy-Item (Join-Path $env:GSTREAMER_ROOT "bin\gst-inspect-1.0.exe") $inspect
-$env:GST_REGISTRY = Join-Path $env:RUNNER_TEMP "kith-smoke-registry.bin"
+$env:GST_REGISTRY = Join-Path $env:RUNNER_TEMP "kova-smoke-registry.bin"
 Get-ChildItem env: | Where-Object Name -Match '^GST(REAMER)?_.*(ROOT|PATH)' | ForEach-Object { Remove-Item "env:$($_.Name)" }
 Rename-Item C:\gstreamer gstreamer-hidden
 $missing = foreach ($element in "playbin", "opusenc", "oggmux", "autoaudiosrc", "appsink", "qtdemux", "matroskademux", "vp8dec", "avdec_h264", "wasapi2sink") {
@@ -114,14 +114,14 @@ Remove-Item $inspect
 if ($missing) { throw "the bundled GStreamer does not find: $($missing -join ', ')" }
 Write-Host "the bundled GStreamer finds its plugins"
 
-$settings = Join-Path $env:APPDATA "kith\settings.toml"
+$settings = Join-Path $env:APPDATA "kova\settings.toml"
 if (-not (Test-Path $settings)) {
     New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
     Set-Content $settings "problem_reports = false"
 }
 
 [System.Windows.Forms.Cursor]::Position = [System.Drawing.Point]::Empty
-$app = Start-Kith
+$app = Start-Kova
 Wait-Window $app
 Start-Sleep 5
 Save-Screenshot "started"
@@ -129,11 +129,11 @@ Assert-Running $app
 $app.Kill()
 $app.WaitForExit()
 
-$app = Start-Kith "--background"
+$app = Start-Kova "--background"
 Start-Sleep 10
 Assert-Running $app
 $app.Refresh()
-if ($app.MainWindowHandle -ne 0) { throw "kith opened a window in the background" }
+if ($app.MainWindowHandle -ne 0) { throw "kova opened a window in the background" }
 $second = Start-Process $exe -PassThru
 $null = $second.Handle
 if (-not $second.WaitForExit(20000)) { throw "the second launch does not exit" }

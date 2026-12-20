@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Matrix space
+    url: https://matrix.to/#/%23kova%3Aalessiodam.dev
+    about: Chat about Kova in #kova:alessiodam.dev
   - name: Question or help
-    url: https://github.com/KithApp/kith/discussions/new?category=q-a
-    about: Ask how something works or get help with building Kith
+    url: https://github.com/KovaChat/Kova/discussions/new?category=q-a
+    about: Ask how something works or get help with building Kova
   - name: Security problem
-    url: https://github.com/KithApp/kith/security/advisories/new
+    url: https://github.com/KovaChat/Kova/security/advisories/new
     about: Report it in private, so it can be fixed before others know about it

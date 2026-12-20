@@ -9,39 +9,39 @@ let frameworks = [
 ]
 
 let package = Package(
-    name: "Kith",
+    name: "Kova",
     platforms: [.iOS(.v18)],
     products: [
-        .library(name: "Kith", targets: ["Kith"]),
-        .library(name: "KithWidget", targets: ["KithWidget"]),
+        .library(name: "Kova", targets: ["Kova"]),
+        .library(name: "KovaWidget", targets: ["KovaWidget"]),
     ],
     targets: [
-        .target(name: "kithFFI"),
+        .target(name: "kovaFFI"),
         .target(
-            name: "KithCore",
-            dependencies: ["kithFFI"],
+            name: "KovaCore",
+            dependencies: ["kovaFFI"],
             swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [
                 .unsafeFlags(["-L\(Context.packageDirectory)/.library", "-Xlinker", "-ObjC"]),
-                .linkedLibrary("kith"),
+                .linkedLibrary("kova"),
                 .linkedLibrary("c++"),
                 .linkedLibrary("sqlite3"),
             ] + frameworks.map { .linkedFramework($0) }
         ),
-        .target(name: "KithActivity"),
+        .target(name: "KovaActivity"),
         .target(
-            name: "KithWidget",
-            dependencies: ["KithActivity"],
+            name: "KovaWidget",
+            dependencies: ["KovaActivity"],
             linkerSettings: [.unsafeFlags(["-Xlinker", "-u", "-Xlinker", "_main"])]
         ),
         .target(
-            name: "Kith",
-            dependencies: ["KithCore", "KithActivity"],
+            name: "Kova",
+            dependencies: ["KovaCore", "KovaActivity"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
-            name: "KithTests",
-            dependencies: ["Kith"],
+            name: "KovaTests",
+            dependencies: ["Kova"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]

@@ -1,12 +1,12 @@
 param(
-    [string]$Binary = "target\release\kith.exe",
+    [string]$Binary = "target\release\kova.exe",
     [string]$Output = "dist"
 )
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..\..")
 $gstreamer = $env:GSTREAMER_ROOT
 $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches.Groups[1].Value
-$root = Join-Path $Output "kith-$version-windows-x86_64"
+$root = Join-Path $Output "kova-$version-windows-x86_64"
 $bin = Join-Path $root "bin"
 $plugins = Join-Path $root "lib\gstreamer-1.0"
 $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
@@ -46,7 +46,7 @@ if (Test-Path $flat) { Remove-Item -Recurse -Force $flat }
 New-Item -ItemType Directory -Force $flat | Out-Null
 Copy-Item "$bin\*" $flat
 Copy-Item -Recurse (Join-Path $root "lib") $flat
-vpk pack --packId KithApp --packTitle Kith --packAuthors Kith --packVersion $version --packDir $flat --mainExe kith.exe --icon assets\kith.ico --aumid kith --runtime win-x64 --noPortable --outputDir (Join-Path $Output "installer")
+vpk pack --packId KovaApp --packTitle Kova --packAuthors Kova --packVersion $version --packDir $flat --mainExe kova.exe --icon assets\kova.ico --aumid kova --runtime win-x64 --noPortable --outputDir (Join-Path $Output "installer")
 if ($LASTEXITCODE -ne 0) { throw "vpk failed" }
 Remove-Item -Recurse -Force $flat
 

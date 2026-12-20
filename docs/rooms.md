@@ -31,7 +31,7 @@ Open the settings of a room or space and choose **Roles**. A role is a Matrix po
 
 For each role you choose who can, for example, invite, remove or ban people, delete messages, join calls or mention everyone. A change in a space can also be applied to the rooms in it.
 
-Kith only shows what your own role allows. You can still read settings that you may not change, and a room where you may not write has no message box.
+Kova only shows what your own role allows. You can still read settings that you may not change, and a room where you may not write has no message box.
 
 Nobody can change people with the same role or a higher one. Make sure that a room always has an admin.
 
@@ -40,7 +40,7 @@ Nobody can change people with the same role or a higher one. Make sure that a ro
 - **Remove** someone from a room or **ban** them in the member list. Banned people can't come back until you unban them.
 - **Report** a message, person or room to the admins of your homeserver.
 - **Ignore** a person to hide their messages and invites. Only you notice.
-- **Block lists** under **Settings** are shared lists of people, rooms and homeservers. Follow one, or make your own. If you follow none, Kith suggests one that many communities share.
+- **Block lists** under **Settings** are shared lists of people, rooms and homeservers. Follow one, or make your own. If you follow none, Kova suggests one that many communities share.
 - **Homeservers** in the settings of a room chooses which homeservers can take part.
 - **Block all invites** under **Settings**, **Login and contact** stops every new invite, if your homeserver supports it.
 

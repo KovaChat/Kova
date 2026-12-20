@@ -6,5 +6,5 @@ Closes #
 
 Name the systems you tried it on. Add screenshots for anything people can see.
 
-- [ ] The [checks](https://github.com/KithApp/kith/blob/main/CONTRIBUTING.md#checks) pass
+- [ ] The [checks](https://github.com/KovaChat/Kova/blob/main/CONTRIBUTING.md#checks) pass
 - [ ] I tried the change in the running app

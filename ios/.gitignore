@@ -1,6 +1,6 @@
 /.build/
 /.library/
 /.resources/
-/Sources/KithCore/
-/Sources/kithFFI/
+/Sources/KovaCore/
+/Sources/kovaFFI/
 /xtool/

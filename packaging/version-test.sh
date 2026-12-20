@@ -32,7 +32,7 @@ fi
 for versions in "1.0.0-rc.2 1.0.0-rc.2.dev.7" "1.2.9 1.2.10-dev.7"; do
     read -r version wanted <<< "$versions"
     printf '[workspace.package]\nversion = "%s"\n' "$version" > "$folder/Cargo.toml"
-    printf 'name = "other"\nversion = "%s"\nname = "kith-core"\nversion = "%s"\n' "$version" "$version" > "$folder/Cargo.lock"
+    printf 'name = "other"\nversion = "%s"\nname = "kova-core"\nversion = "%s"\n' "$version" "$version" > "$folder/Cargo.lock"
     ./dev-version.sh 7 "$folder" > /dev/null
     if ! grep -q "^version = \"$wanted\"$" "$folder/Cargo.toml" ||
         [ "$(tail -1 "$folder/Cargo.lock")" != "version = \"$wanted\"" ] ||

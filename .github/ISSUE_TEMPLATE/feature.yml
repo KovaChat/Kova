@@ -1,11 +1,11 @@
 name: Feature
-description: Something Kith should do, or do better
+description: Something Kova should do, or do better
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What do you want to do that Kith makes hard or impossible?
+      label: What do you want to do that Kova makes hard or impossible?
       description: Describe the situation, not only the solution.
     validations:
       required: true

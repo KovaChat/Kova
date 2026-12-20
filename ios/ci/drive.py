@@ -114,7 +114,7 @@ def flow():
     shot("members")
     step("leave members", swipe_back)
     step("leave chat", swipe_back)
-    step("space", lambda: tap("Kith Club"))
+    step("space", lambda: tap("Kova Club"))
     shot("space")
     step("general", lambda: tap("General"))
     shot("chat")

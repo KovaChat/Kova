@@ -30,7 +30,7 @@ jobs:
           xtool dev build --triple arm64-apple-ios18.0-simulator || true
           out=.build/arm64-apple-ios-simulator/debug
           ls "$out" | grep -v '\.' | head -20
-          ci/pack.sh "$out" xtool/Kith.app
+          ci/pack.sh "$out" xtool/Kova.app
       - run: ios/ci/homeserver.sh
       - run: python3 ios/ci/seed.py
       - name: Screenshots
@@ -38,8 +38,8 @@ jobs:
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
           xcrun simctl boot "$device"
           idb connect "$device"
-          xcrun simctl install "$device" ios/xtool/Kith.app
-          xcrun simctl launch "$device" dev.alessiodam.kith
+          xcrun simctl install "$device" ios/xtool/Kova.app
+          xcrun simctl launch "$device" dev.alessiodam.kova
           mkdir -p shots
           python3 ios/ci/drive.py shots
       - if: always()

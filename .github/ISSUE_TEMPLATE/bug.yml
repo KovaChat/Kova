@@ -1,11 +1,11 @@
 name: Bug
-description: Something in Kith is broken or behaves in an unexpected way
+description: Something in Kova is broken or behaves in an unexpected way
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Please look through the open issues first. Report security problems [in private](https://github.com/KithApp/kith/security/advisories/new), not here.
+        Please look through the open issues first. Report security problems [in private](https://github.com/KovaChat/Kova/security/advisories/new), not here.
   - type: textarea
     id: what
     attributes:
@@ -20,7 +20,7 @@ body:
       placeholder: |
         1. Open a room with a poll
         2. Vote
-        3. Restart Kith
+        3. Restart Kova
     validations:
       required: true
   - type: dropdown
@@ -38,8 +38,8 @@ body:
   - type: textarea
     id: about
     attributes:
-      label: About your Kith
-      description: Open the settings, go to About and press "Copy all". If Kith doesn't start, write down its version and your system.
+      label: About your Kova
+      description: Open the settings, go to About and press "Copy all". If Kova doesn't start, write down its version and your system.
       render: text
     validations:
       required: true
@@ -47,5 +47,5 @@ body:
     id: log
     attributes:
       label: Log
-      description: On the desktop, start Kith from a terminal with `KITH_LOG=warn`. Read the log before you paste it, it can contain room and user IDs.
+      description: On the desktop, start Kova from a terminal with `KOVA_LOG=warn`. Read the log before you paste it, it can contain room and user IDs.
       render: text

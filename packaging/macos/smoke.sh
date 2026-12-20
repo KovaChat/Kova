@@ -2,10 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 screenshots=${1:-screenshots}
-kith=dist/Kith.app/Contents/MacOS/kith
+kova=dist/Kova.app/Contents/MacOS/kova
 errors=$screenshots/errors.txt
 mkdir -p "$screenshots"
-export KITH_LOG=warn
+export KOVA_LOG=warn
 
 cat > "$screenshots/windows.swift" <<'SWIFT'
 import CoreGraphics
@@ -57,7 +57,7 @@ fail() {
 }
 
 running() {
-    kill -0 "$app" 2>/dev/null || fail "kith exited"
+    kill -0 "$app" 2>/dev/null || fail "kova exited"
 }
 
 wait_for_window() {
@@ -74,7 +74,7 @@ wait_for_window() {
     done
     sample "$app" 3 -file "$screenshots/stack.txt" > /dev/null || true
     screencapture -x "$screenshots/no-window.png" || true
-    fail "kith runs but has no window"
+    fail "kova runs but has no window"
 }
 
 capture() {
@@ -95,27 +95,27 @@ stop() {
     wait "$app" || true
 }
 
-settings="$HOME/Library/Application Support/kith/settings.toml"
+settings="$HOME/Library/Application Support/kova/settings.toml"
 if [ ! -f "$settings" ]; then
     mkdir -p "$(dirname "$settings")"
     echo "problem_reports = false" > "$settings"
 fi
 
-"$kith" 2> "$errors" &
+"$kova" 2> "$errors" &
 app=$!
 wait_for_window
 capture started
 running
 stop
 
-"$kith" --background 2> "$errors" &
+"$kova" --background 2> "$errors" &
 app=$!
 sleep 10
 running
 if [ -n "$("$screenshots/windows" "$app")" ]; then
-    fail "kith opened a window in the background"
+    fail "kova opened a window in the background"
 fi
-"$kith" &
+"$kova" &
 second=$!
 for _ in $(seq 20); do
     kill -0 "$second" 2>/dev/null || break

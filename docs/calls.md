@@ -5,7 +5,7 @@
 - **Voice rooms** are always open. Click one to join, and leave whenever you want.
 - In any other room or direct message, use the call button at the top.
 
-Kith can call people who use Element and other apps with Matrix calls. Group calls need a homeserver that offers them. If yours doesn't, you can still join calls that somebody from another homeserver started, if that homeserver lets you in. Calls between two people in a direct message work without it: both devices then connect directly.
+Kova can call people who use Element and other apps with Matrix calls. Group calls need a homeserver that offers them. If yours doesn't, you can still join calls that somebody from another homeserver started, if that homeserver lets you in. Calls between two people in a direct message work without it: both devices then connect directly.
 
 In an encrypted room, calls are end-to-end encrypted too.
 
@@ -23,11 +23,11 @@ Right-click a person to change their volume, or to mute them just for you.
 
 ## Use two devices
 
-While you are in a call on another device, Kith shows that call where a running call normally is. Press **Move here** to continue on this device. The other one leaves by itself, and your microphone stays on or off as it was.
+While you are in a call on another device, Kova shows that call where a running call normally is. Press **Move here** to continue on this device. The other one leaves by itself, and your microphone stays on or off as it was.
 
 To use both devices, join the same call with the join button and choose **Use both**. This device then starts with the microphone and sound off, so you don't hear an echo.
 
-Moving a call needs Kith on both devices, and both [verified](encryption.md). It does not work for calls on a homeserver without a LiveKit server.
+Moving a call needs Kova on both devices, and both [verified](encryption.md). It does not work for calls on a homeserver without a LiveKit server.
 
 ## Soundboard
 

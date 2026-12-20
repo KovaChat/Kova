@@ -16,7 +16,7 @@ if [ ${#packages[@]} -eq 0 ]; then
 fi
 
 if ! gh release view dev > /dev/null 2>&1; then
-    gh release create dev --target "$commit" --prerelease --title "Kith dev" --notes "The first dev build is on its way."
+    gh release create dev --target "$commit" --prerelease --title "Kova dev" --notes "The first dev build is on its way."
 fi
 old=$(gh release view dev --json assets --jq '.assets[].name')
 gh release upload dev "${packages[@]}" --clobber
@@ -34,7 +34,7 @@ fi
     echo
     echo "Every change on main replaces this build. Things can break."
 } > "$notes"
-gh release edit dev --prerelease --latest=false --title "Kith $version" --notes-file "$notes"
+gh release edit dev --prerelease --latest=false --title "Kova $version" --notes-file "$notes"
 
 new=$(printf '%s\n' "${packages[@]}" "${feeds[@]}" | xargs -d '\n' -n 1 basename)
 while read -r name; do

@@ -36,11 +36,11 @@ jobs:
         with:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo build --release --locked -p kith-desktop
+      - run: cargo build --release --locked -p kova-desktop
       - run: packaging/linux/package.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: kith-linux-x86_64
+          name: kova-linux-x86_64
           path: dist/*
           if-no-files-found: error
 
@@ -57,7 +57,7 @@ jobs:
         run: packaging/dev-version.sh ${{ inputs.dev }}
       - uses: actions/download-artifact@v8
         with:
-          name: kith-linux-x86_64
+          name: kova-linux-x86_64
           path: linux
       - name: Package
         env:
@@ -71,7 +71,7 @@ jobs:
           packaging/linux/arch/package.sh linux/*.tar.gz dist ${{ inputs.release && '/tmp/key.asc' || '' }}
       - uses: actions/upload-artifact@v7
         with:
-          name: kith-arch-x86_64
+          name: kova-arch-x86_64
           path: dist/*
           if-no-files-found: error
 
@@ -90,7 +90,7 @@ jobs:
         with:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo build --release --locked -p kith-desktop
+      - run: cargo build --release --locked -p kova-desktop
       - name: Install the packer for the installer
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^velopack = "(.*)"').Matches.Groups[1].Value
@@ -99,7 +99,7 @@ jobs:
       - run: packaging\windows\package.ps1
       - uses: actions/upload-artifact@v7
         with:
-          name: kith-windows-x86_64
+          name: kova-windows-x86_64
           path: |
             dist/*.zip
             dist/installer/*
@@ -128,11 +128,11 @@ jobs:
         with:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo build --release --locked -p kith-desktop
+      - run: cargo build --release --locked -p kova-desktop
       - run: packaging/macos/package.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: kith-macos-arm64
+          name: kova-macos-arm64
           path: dist/*.dmg
           if-no-files-found: error
       - name: Start the packaged app
@@ -172,7 +172,7 @@ jobs:
       - run: packaging/android/package.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: kith-android-arm64
+          name: kova-android-arm64
           path: dist/*.apk
           if-no-files-found: error
       - if: always()

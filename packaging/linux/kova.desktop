@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kova
+GenericName=Matrix client
+Comment=Chat, calls and screen sharing over Matrix
+Exec=kova
+Icon=kova
+Terminal=false
+Categories=Network;InstantMessaging;
+Keywords=matrix;chat;voice;video;
+StartupWMClass=kova

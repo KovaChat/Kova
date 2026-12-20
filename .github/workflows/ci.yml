@@ -52,7 +52,7 @@ jobs:
           if ! git rev-parse --quiet --verify "${base:-none}^{commit}" > /dev/null; then
             exit 0
           fi
-          if git diff --quiet "$base" HEAD -- ios assets crates/kith-core crates/kith-mobile crates/kith-bindgen Cargo.toml Cargo.lock .github/workflows/ci.yml; then
+          if git diff --quiet "$base" HEAD -- ios assets crates/kova-core crates/kova-mobile crates/kova-bindgen Cargo.toml Cargo.lock .github/workflows/ci.yml; then
             echo "ios=false" >> "$GITHUB_OUTPUT"
           fi
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet "$base" HEAD -- . ':!*.md' ':!.github' ':!dev' ':!docs' ':!zensical.toml' ':!.gitignore'; then
@@ -73,8 +73,8 @@ jobs:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
-      - run: cargo clippy --locked --workspace --exclude kith-mobile --all-targets -- -D warnings
-      - run: cargo test --locked --workspace --exclude kith-mobile
+      - run: cargo clippy --locked --workspace --exclude kova-mobile --all-targets -- -D warnings
+      - run: cargo test --locked --workspace --exclude kova-mobile
       - name: Version rules
         run: packaging/version-test.sh
 
@@ -94,11 +94,11 @@ jobs:
           key: tests # the packages jobs have the same names
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo clippy --locked --workspace --exclude kith-mobile --all-targets -- -D warnings
+      - run: cargo clippy --locked --workspace --exclude kova-mobile --all-targets -- -D warnings
       - name: Find the GStreamer libraries
         if: runner.os == 'Windows'
         run: Add-Content $env:GITHUB_PATH "$env:GSTREAMER_ROOT\bin"
-      - run: cargo test --locked --workspace --exclude kith-mobile
+      - run: cargo test --locked --workspace --exclude kova-mobile
       - name: Check, build and test the iPhone app
         if: ${{ !cancelled() && runner.os == 'macOS' && needs.changes.outputs.ios != 'false' }}
         env:
@@ -106,11 +106,11 @@ jobs:
         run: |
           unset RUSTFLAGS MACOSX_DEPLOYMENT_TARGET PKG_CONFIG PKG_CONFIG_PATH
           rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-          cargo clippy --locked --target aarch64-apple-ios -p kith-mobile -- -D warnings
+          cargo clippy --locked --target aarch64-apple-ios -p kova-mobile -- -D warnings
           ios/prepare.sh debug aarch64-apple-ios-sim
           cd ios
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
-          xcodebuild build test -scheme Kith-Package -destination "id=$device"
+          xcodebuild build test -scheme Kova-Package -destination "id=$device"
 
   macos:
     needs: changes
@@ -129,7 +129,7 @@ jobs:
       - uses: ./.github/actions/android
         with:
           target: x86_64-linux-android
-      - run: cargo ndk -t x86_64 -P 29 clippy --locked -p kith-mobile -- -D warnings
+      - run: cargo ndk -t x86_64 -P 29 clippy --locked -p kova-mobile -- -D warnings
       - run: ./gradlew testDebugUnitTest lintDebug
         working-directory: android
 
@@ -156,7 +156,7 @@ jobs:
         run: echo "dev=$(packaging/dev-version.sh ${{ github.run_number }})" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
         with:
-          pattern: kith-*
+          pattern: kova-*
           path: files
           merge-multiple: true
       - uses: actions/attest-build-provenance@v4

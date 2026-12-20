@@ -1,12 +1,12 @@
 [project]
-site_name = "Kith"
-site_url = "https://kith.alessiodam.dev/"
+site_name = "Kova"
+site_url = "https://kova.alessiodam.dev/"
 site_description = "A Matrix client for text, voice and video, written in Rust."
 copyright = "Copyright &copy; 2026 Alessio D'Ambrosio"
-repo_url = "https://github.com/KithApp/kith"
-repo_name = "KithApp/kith"
+repo_url = "https://github.com/KovaChat/Kova"
+repo_name = "KovaChat/Kova"
 edit_uri = "edit/main/docs/"
-extra_css = ["stylesheets/kith.css"]
+extra_css = ["stylesheets/kova.css"]
 extra_javascript = ["javascripts/downloads.js"]
 nav = [
   { "Download" = "index.md" },
@@ -29,8 +29,8 @@ nav = [
 
 [project.theme]
 language = "en"
-logo = "assets/kith-wordmark-dark.svg"
-favicon = "assets/kith-icon.svg"
+logo = "assets/kova-wordmark-dark.svg"
+favicon = "assets/kova-icon.svg"
 font = false
 features = [
   "content.action.edit",

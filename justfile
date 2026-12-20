@@ -6,31 +6,31 @@ default:
 
 [doc('Start the desktop app from the code')]
 run *args:
-    cargo run -p kith-desktop -- {{ args }}
+    cargo run -p kova-desktop -- {{ args }}
 
-[doc('Install the release on this computer and restart Kith')]
+[doc('Install the release on this computer and restart Kova')]
 install:
     #!/usr/bin/env bash
     set -euo pipefail
-    cargo install-kith
-    pkill -x kith || true
-    while pgrep -x kith >/dev/null; do sleep 0.2; done
-    nohup "${CARGO_HOME:-$HOME/.cargo}/bin/kith" >/dev/null 2>&1 &
+    cargo install-kova
+    pkill -x kova || true
+    while pgrep -x kova >/dev/null; do sleep 0.2; done
+    nohup "${CARGO_HOME:-$HOME/.cargo}/bin/kova" >/dev/null 2>&1 &
 
 [doc('Format, lint and test the core and the desktop app')]
 check:
     cargo fmt --check
-    cargo clippy --workspace --exclude kith-mobile --all-targets -- -D warnings
-    cargo test --workspace --exclude kith-mobile
+    cargo clippy --workspace --exclude kova-mobile --all-targets -- -D warnings
+    cargo test --workspace --exclude kova-mobile
 
 [doc('Lint the bridge, then lint and test the Android app')]
 check-android: _ndk
-    cargo ndk -t x86_64 -P 29 clippy -p kith-mobile -- -D warnings
+    cargo ndk -t x86_64 -P 29 clippy -p kova-mobile -- -D warnings
     cd android && ./gradlew testDebugUnitTest lintDebug
 
 [doc('Build the Android app and install it on the connected device')]
 android targets='arm64-v8a': _ndk
-    cd android && ./gradlew assembleDebug -Pkith.targets={{ targets }}
+    cd android && ./gradlew assembleDebug -Pkova.targets={{ targets }}
     adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 [doc('Start the local homeserver')]

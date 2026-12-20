@@ -6,13 +6,13 @@ plugins {
 }
 
 val bridgeFolder = layout.buildDirectory.dir("bridge").get().asFile.path
-val bridgeTargets = providers.gradleProperty("kith.targets").orElse("x86_64")
-val bridgeProfile = providers.gradleProperty("kith.profile").orElse("dev")
+val bridgeTargets = providers.gradleProperty("kova.targets").orElse("x86_64")
+val bridgeProfile = providers.gradleProperty("kova.profile").orElse("dev")
 
 val buildBridge = tasks.register<Exec>("buildBridge") {
     commandLine(
         listOf(
-            "$rootDir/../crates/kith-mobile/build-android.sh",
+            "$rootDir/../crates/kova-mobile/build-android.sh",
             "$bridgeFolder/libraries",
             "$bridgeFolder/kotlin",
             bridgeProfile.get(),
@@ -34,7 +34,7 @@ val certificateCheckVersion = providers
 
 val finalStep = 99
 
-val kithVersion = providers
+val kovaVersion = providers
     .fileContents(layout.projectDirectory.file("../../Cargo.toml"))
     .asText
     .map { manifest ->
@@ -76,7 +76,7 @@ val pushSettings = providers
     }
 
 android {
-    namespace = "dev.alessiodam.kith"
+    namespace = "dev.alessiodam.kova"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -85,11 +85,11 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "dev.alessiodam.kith"
+        applicationId = "dev.alessiodam.kova"
         minSdk = 29
         targetSdk = 37
-        versionCode = versionCodeOf(kithVersion)
-        versionName = kithVersion
+        versionCode = versionCodeOf(kovaVersion)
+        versionName = kovaVersion
         pushSettings.orNull?.forEach { (name, value) -> resValue("string", name, "$value") }
         ndk {
             abiFilters += bridgeTargets.get().split(",")
@@ -101,7 +101,7 @@ android {
             create("release") {
                 storeFile = keystore
                 storePassword = keystorePassword.get().trim()
-                keyAlias = "kith"
+                keyAlias = "kova"
                 keyPassword = keystorePassword.get().trim()
             }
         }
@@ -129,7 +129,7 @@ android {
     }
 
     androidResources {
-        ignoreAssetsPattern = "!KithEmoji.ttf:!NotoColorEmoji-OFL.txt"
+        ignoreAssetsPattern = "!KovaEmoji.ttf:!NotoColorEmoji-OFL.txt"
     }
 
     buildFeatures {
