@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
-    AnyElement, Context, MouseButton, MouseDownEvent, Pixels, SharedString, div, prelude::*, px,
-    rgb,
+    AnyElement, Context, MouseButton, MouseDownEvent, Pixels, SharedString, div, prelude::*, rgb,
 };
 use kith_core::{MAX_VOLUME, MediaDevice, MediaDevices};
 

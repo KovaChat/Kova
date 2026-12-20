@@ -83,6 +83,7 @@ sealed interface Overlay {
     data object Accounts : Overlay
     data object ScanToLink : Overlay
     data object ScanToLogIn : Overlay
+    data object Unverified : Overlay
     class Asked(val form: Form) : Overlay
     class JoinCall(val roomId: String) : Overlay
     class Transfer(val id: String, val name: String) : Overlay

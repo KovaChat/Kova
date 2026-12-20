@@ -1,8 +1,9 @@
 use std::{sync::Arc, time::Duration};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, Div, Entity, FontWeight, SharedString, Stateful, Subscription,
-    Window, div, prelude::*, px, rgb,
+    Window, div, prelude::*, rgb,
 };
 use kith_core::{ExploreCommand, MembershipChange, Person, Places, RoomCommand, RoomPreview};
 

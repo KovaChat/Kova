@@ -1,8 +1,8 @@
 use std::{ops::Range, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
-    FontStyle, FontWeight, HighlightStyle, SharedString, StrikethroughStyle, UnderlineStyle, px,
-    rgb,
+    FontStyle, FontWeight, HighlightStyle, SharedString, StrikethroughStyle, UnderlineStyle, rgb,
 };
 use kith_core::{MediaRef, NicknameMap, Span, SpanStyle, Token};
 

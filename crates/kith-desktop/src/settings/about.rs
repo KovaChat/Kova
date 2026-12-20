@@ -1,6 +1,5 @@
-use gpui::{
-    AnyElement, App, ClipboardItem, Context, Empty, SharedString, Window, div, prelude::*, px,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, App, ClipboardItem, Context, Empty, SharedString, Window, div, prelude::*};
 
 use super::{
     controls::{Page, button, group, page, row},
@@ -8,8 +7,8 @@ use super::{
 };
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const SOURCE: &str = "https://github.com/KithApp/kith";
-const NEW_BUG: &str = "https://github.com/KithApp/kith/issues/new?template=bug.yml";
+pub(super) const SOURCE: &str = "https://github.com/KithApp/kith";
+pub(super) const NEW_BUG: &str = "https://github.com/KithApp/kith/issues/new?template=bug.yml";
 const UNKNOWN: &str = "Unknown";
 const BUTTON_GAP: f32 = 8.0;
 

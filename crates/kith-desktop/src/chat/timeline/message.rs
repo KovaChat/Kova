@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, FontWeight, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
-    px, relative, rgb,
+    relative, rgb,
 };
 use kith_core::{AlbumPart, SendState};
 

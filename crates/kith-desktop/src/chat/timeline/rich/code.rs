@@ -1,6 +1,5 @@
-use gpui::{
-    AnyElement, App, ClipboardItem, Pixels, TextLayout, div, prelude::*, px, relative, rgb,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, App, ClipboardItem, Pixels, TextLayout, div, prelude::*, relative, rgb};
 
 use crate::{icons, theme, ui::icon_button};
 

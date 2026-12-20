@@ -7,9 +7,10 @@ mod text;
 
 use std::{ops::Range, path::PathBuf};
 
+use crate::zoom::px;
 use gpui::{
     App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Focusable, Image, KeyBinding,
-    MouseButton, Pixels, Point, SharedString, Window, actions, div, prelude::*, px, rgb,
+    MouseButton, Pixels, Point, SharedString, Window, actions, div, prelude::*, rgb,
 };
 
 use crate::theme;

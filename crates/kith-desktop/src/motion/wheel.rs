@@ -1,8 +1,9 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
+use crate::zoom::px;
 use gpui::{
     App, DispatchPhase, IsZero, KeyDownEvent, MouseDownEvent, Pixels, PlatformInput, ScrollDelta,
-    ScrollEvent, ScrollSource, TouchPhase, Window, canvas, point, prelude::*, px,
+    ScrollEvent, ScrollSource, TouchPhase, Window, canvas, point, prelude::*,
 };
 
 use super::Glide;

@@ -32,6 +32,7 @@ import dev.alessiodam.kith.rooms.RoomCard
 import dev.alessiodam.kith.rooms.RoomMenu
 import dev.alessiodam.kith.rooms.SpaceMenu
 import dev.alessiodam.kith.security.QrScanPrompt
+import dev.alessiodam.kith.security.UnverifiedPrompt
 import dev.alessiodam.kith.settings.AccountsSheet
 import dev.alessiodam.kith.settings.FormPrompt
 import dev.alessiodam.kith.settings.StatusForm
@@ -143,6 +144,7 @@ fun Overlays(state: AppState) {
             state.client::loginByScanning,
             close,
         )
+        Overlay.Unverified -> UnverifiedPrompt(state, close)
         is Overlay.Leave -> LeavePrompt(state, overlay, close)
         is Overlay.RoomCard -> RoomCard(state, overlay.address, close)
         is Overlay.Sound -> SoundSheet(state, overlay.userId, overlay.name, close)

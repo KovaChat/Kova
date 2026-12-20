@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, Entity, FontWeight, Image, SharedString, Window, div, img,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::LoginMethods;
 

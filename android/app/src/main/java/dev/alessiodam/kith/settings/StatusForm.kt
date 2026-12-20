@@ -21,20 +21,20 @@ import dev.alessiodam.kith.ui.RadioRow
 import dev.alessiodam.kith.ui.SheetForm
 
 private val Presences = listOf(
-    Presence.ONLINE to "Online",
-    Presence.IDLE to "Idle",
-    Presence.DO_NOT_DISTURB to "Do not disturb",
-    Presence.OFFLINE to "Invisible",
+    Triple(Presence.ONLINE, "Online", null),
+    Triple(Presence.IDLE, "Idle", "After 10 min"),
+    Triple(Presence.DO_NOT_DISTURB, "Do not disturb", "Mutes alerts"),
+    Triple(Presence.OFFLINE, "Invisible", "Appear offline"),
 )
 
 @Composable
 fun PresenceRows(chosen: Presence, onChoose: (Presence) -> Unit) = Column {
-    Presences.forEach { (choice, label) ->
+    Presences.forEach { (choice, label, meaning) ->
         RadioRow(
             label,
             chosen == choice,
             { onChoose(choice) },
-            detail = "You look offline to everyone else.".takeIf { choice == Presence.OFFLINE },
+            detail = meaning,
             color = presenceColor(choice) ?: Palette.Dim,
         )
     }

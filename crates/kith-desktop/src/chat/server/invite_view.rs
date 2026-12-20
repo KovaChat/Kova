@@ -1,6 +1,7 @@
 use std::ops::Range;
 
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, px, rgb, uniform_list};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, rgb, uniform_list};
 
 use crate::{avatar::Avatars, icons, theme, ui::check_box, ui::tooltip};
 

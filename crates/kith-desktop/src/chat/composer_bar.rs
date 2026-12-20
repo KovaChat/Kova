@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, MouseButton, MouseDownEvent, SharedString, Stateful, div, prelude::*,
-    px, rgb,
+    rgb,
 };
 
 use crate::{

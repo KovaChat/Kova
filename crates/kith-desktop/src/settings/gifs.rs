@@ -1,4 +1,5 @@
-use gpui::{AnyElement, ClipboardItem, Context, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClipboardItem, Context, div, prelude::*, rgb};
 use kith_core::{GifCommand, GifEvent, MAX_TILE_SIZE, MIN_TILE_SIZE};
 
 use crate::{files, gifs::import_summary, theme, ui::drag_slider};

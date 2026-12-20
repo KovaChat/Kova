@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -21,13 +22,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alessiodam.kith.core.MediaRef
-import dev.alessiodam.kith.core.MutualRoom
 import dev.alessiodam.kith.core.Presence
 import dev.alessiodam.kith.core.PresenceInfo
 import dev.alessiodam.kith.core.UserCard
@@ -47,6 +49,7 @@ import dev.alessiodam.kith.ui.ListRow
 import dev.alessiodam.kith.ui.MenuRow
 import dev.alessiodam.kith.ui.Separator
 import dev.alessiodam.kith.ui.Sheet
+import dev.alessiodam.kith.ui.Tab
 import dev.alessiodam.kith.ui.Text
 import java.time.Instant
 import java.time.ZoneId
@@ -54,7 +57,6 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val MAX_LISTED = 4
 private const val MINUTE_MS = 60_000L
 private const val HOUR_MS = 60 * MINUTE_MS
 private const val DAY_MS = 24 * HOUR_MS
@@ -150,9 +152,7 @@ fun ProfileSheet(
                 Chips(it, time)
                 Details(it, inSpace)
             }
-            card?.mutualRooms?.takeIf { it.isNotEmpty() }?.let { rooms ->
-                MutualRooms(rooms) { sheet.close { onRoom(it) } }
-            }
+            card?.let { InCommon(userId, it) { room -> sheet.close { onRoom(room) } } }
         }
         Separator(Modifier.padding(vertical = Sizes.Gap))
         rows.forEach { row ->
@@ -250,20 +250,55 @@ private fun Details(card: UserCard, inSpace: Boolean) {
         val since = Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault())
         Detail("Member since", DateFormat.format(since))
     }
-    listed(card.mutualServers)?.let { Detail("Mutual spaces", it) }
-    listed(card.mutualDirect)?.let { Detail("Mutual DMs", it) }
 }
 
+private enum class Mutual(val label: String) { Rooms("Rooms"), Spaces("Spaces"), Direct("DMs") }
+
 @Composable
-private fun MutualRooms(rooms: List<MutualRoom>, onRoom: (String) -> Unit) = Column {
-    Text("Mutual rooms (${rooms.size})", style = LocalType.current.label, color = Palette.Muted)
-    LazyColumn(Modifier.heightIn(max = RoomsHeight)) {
-        items(rooms) { room ->
-            ListRow(
-                room.name,
-                onClick = { onRoom(room.id) },
-                leading = { Avatar(room.id, room.avatar, Sizes.AvatarList) },
+private fun InCommon(userId: String, card: UserCard, onRoom: (String) -> Unit) {
+    var open by remember(userId) { mutableStateOf<Mutual?>(null) }
+    val rooms = card.mutualRooms.orEmpty()
+    val counts = mapOf(
+        Mutual.Rooms to rooms.size,
+        Mutual.Spaces to card.mutualServers.size,
+        Mutual.Direct to card.mutualDirect.size,
+    ).filterValues { it > 0 }
+    if (counts.isEmpty()) {
+        return
+    }
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(Sizes.Row)
+                .drawBehind {
+                    drawRect(Palette.Line, Offset(0f, size.height - Sizes.Line.toPx()))
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "In common",
+                Modifier.padding(end = Sizes.Gap),
+                style = LocalType.current.small,
+                color = Palette.Muted,
             )
+            counts.forEach { (kind, count) ->
+                Tab("${kind.label} $count", open == kind) { open = kind.takeIf { open != kind } }
+            }
+        }
+        LazyColumn(Modifier.heightIn(max = RoomsHeight)) {
+            when (open) {
+                Mutual.Rooms -> items(rooms) { room ->
+                    ListRow(
+                        room.name,
+                        onClick = { onRoom(room.id) },
+                        leading = { Avatar(room.id, room.avatar, Sizes.AvatarList) },
+                    )
+                }
+                Mutual.Spaces -> items(card.mutualServers) { ListRow(it) }
+                Mutual.Direct -> items(card.mutualDirect) { ListRow(it) }
+                null -> Unit
+            }
         }
     }
 }
@@ -278,14 +313,6 @@ private fun Detail(label: String, value: String) {
 
 private fun localTime(zone: String?): ZonedDateTime? = zone?.let { given ->
     runCatching { ZonedDateTime.now(ZoneId.of(given)) }.getOrNull()
-}
-
-private fun listed(names: List<String>): String? {
-    if (names.isEmpty()) {
-        return null
-    }
-    val more = names.size - MAX_LISTED
-    return names.take(MAX_LISTED).joinToString() + if (more > 0) " and $more more" else ""
 }
 
 fun presenceLabel(info: PresenceInfo, nowMs: Long = System.currentTimeMillis()): String =

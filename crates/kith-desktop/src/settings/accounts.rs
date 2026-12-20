@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::*, rgb};
 use kith_core::StorageProtection;
 
 use crate::{avatar::Avatar, people, profile::ProfileStore, theme, ui};

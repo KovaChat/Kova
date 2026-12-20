@@ -35,7 +35,7 @@ func placeCrop(frame: CGSize, picture: CGSize, zoom: CGFloat, center: CGPoint) -
 }
 
 struct Cropper: View {
-    let slot: PictureSlot
+    let slot: KithCore.PictureSlot
     let path: String
     let onDone: (Crop?) -> Void
     let onFailed: () -> Void

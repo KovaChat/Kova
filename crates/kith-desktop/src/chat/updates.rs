@@ -1,4 +1,5 @@
-use gpui::{Context, FollowMode, px};
+use crate::zoom::px;
+use gpui::{Context, FollowMode};
 use kith_core::{Applied, ListChange, ListKind, TimelineItem};
 
 use crate::settings::Settings;
@@ -25,6 +26,11 @@ impl ChatView {
         self.hide_muted_rooms = hide_muted;
         self.rebuild_navigation();
         self.list_state.remeasure();
+        self.sidebar_list.remeasure();
+        self.inbox.list.remeasure();
+        if let Some(thread) = &self.thread {
+            thread.list_state.remeasure();
+        }
         cx.notify();
     }
 
@@ -106,7 +112,7 @@ impl ChatView {
         cx.notify();
     }
 
-    pub fn history_loaded(&mut self, room_id: &str, reached_start: bool) {
+    pub fn history_loaded(&mut self, room_id: &str, reached_start: bool, cx: &mut Context<Self>) {
         if !self.is_open(room_id) {
             return;
         }
@@ -117,5 +123,6 @@ impl ChatView {
             self.load_older();
         }
         self.continue_jump();
+        cx.notify();
     }
 }

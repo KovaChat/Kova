@@ -24,7 +24,6 @@ struct RoomsView: Equatable {
     var arriving: [Arriving] = []
     var own: OwnPerson?
     var connection = Connection.online
-    var recovery = RecoveryStatus.unknown
 
     var space: String? { place.space }
     var title: String { navigation.rail.first { $0.place == place }?.name ?? directMessages }
@@ -42,7 +41,6 @@ struct RoomsActions {
     let newMessage: () -> Void
     let profile: () -> Void
     let settings: () -> Void
-    let encryption: (RecoveryStatus) -> Void
 }
 
 func presenceColor(_ presence: Presence?) -> Color? {

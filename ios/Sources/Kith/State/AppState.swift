@@ -58,6 +58,7 @@ final class AppState {
     @ObservationIgnored var device: DeviceEvents?
     @ObservationIgnored var followed: String?
     @ObservationIgnored var pendingOpen: String?
+    @ObservationIgnored var encryptionPrompted = false
     private var before: Screen?
     @ObservationIgnored private var reports: ProblemReports?
 

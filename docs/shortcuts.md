@@ -14,6 +14,8 @@ Kith uses the same keys on Linux, Windows and macOS. On a Mac, too, it is ++ctrl
 | ++ctrl+u++ | Show who is in the room |
 | ++shift+escape++ | Mark all rooms of the open space as read |
 | ++ctrl+comma++ | Open settings |
+| ++ctrl+equal++ / ++ctrl+minus++ | Zoom in or out |
+| ++ctrl+0++ | Reset the zoom |
 | ++ctrl+q++ | Quit |
 
 In ++ctrl+k++, start with `#` for rooms, `@` for people or `*` for spaces.

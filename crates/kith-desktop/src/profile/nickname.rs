@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, BorrowAppContext, Context, Entity, Focusable, Subscription, Window, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 
 use crate::{

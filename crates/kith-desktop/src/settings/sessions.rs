@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, rgb};
 use jiff::{Timestamp, tz::TimeZone};
 use kith_core::{Device, QrLoginCommand, SecurityCommand};
 

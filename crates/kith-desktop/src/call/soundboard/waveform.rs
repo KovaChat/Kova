@@ -1,9 +1,10 @@
 use std::{cell::Cell, ops::RangeInclusive, rc::Rc};
 
+use crate::zoom::{px, unzoom};
 use gpui::{
     AnyElement, Bounds, Context, CursorStyle, FocusHandle, KeyDownEvent, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Window, canvas, div, fill, point,
-    prelude::*, px, relative, rgb, size,
+    prelude::*, relative, rgb, size,
 };
 
 use crate::theme;
@@ -143,8 +144,8 @@ fn paint_bars(
     bright: RangeInclusive<f32>,
     window: &mut Window,
 ) {
-    let count = (f32::from(bounds.size.width) / BAR_STEP) as usize;
-    let tallest = f32::from(bounds.size.height) - 2.0 * inset;
+    let count = (unzoom(bounds.size.width) / BAR_STEP) as usize;
+    let tallest = unzoom(bounds.size.height) - 2.0 * inset;
     let middle = bounds.origin.y + bounds.size.height / 2.0;
     for bar in 0..count {
         let from = bar * peaks.len() / count;

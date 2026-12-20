@@ -29,7 +29,7 @@ import java.io.File
 import kotlinx.coroutines.launch
 
 private const val KEY_FILE = "kith-keys.txt"
-const val RESET_WARNING =
+private const val RESET_WARNING =
     "Only do this if you have no other device and no recovery key. Messages you can't read now stay unreadable for good, and people you talk to need to verify you again."
 
 @Composable
@@ -97,22 +97,24 @@ fun EncryptionPage(state: AppState, back: () -> Unit) {
                 "Reset encryption",
                 "Last resort when you have no other device and no recovery key. Messages you could not read before stay unreadable.",
                 if (model.making == KeyPlace.Reset) WORKING else "Reset",
-                {
-                    state.overlay = Overlay.Confirm(
-                        "Reset encryption?",
-                        "Reset encryption",
-                        RESET_WARNING,
-                        danger = true,
-                    ) {
-                        model.make(KeyPlace.Reset) {
-                            client.security(SecurityCommand.ResetEncryption(null))
-                        }
-                    }
-                },
+                state::askReset,
                 danger = true,
                 enabled = model.making == null,
             )
             KeyBlock(state, KeyPlace.Reset)
+        }
+    }
+}
+
+fun AppState.askReset() {
+    overlay = Overlay.Confirm(
+        "Reset encryption?",
+        "Reset encryption",
+        RESET_WARNING,
+        danger = true,
+    ) {
+        settings.make(KeyPlace.Reset) {
+            client.security(SecurityCommand.ResetEncryption(null))
         }
     }
 }

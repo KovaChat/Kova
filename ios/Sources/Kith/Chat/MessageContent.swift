@@ -74,8 +74,8 @@ struct MessageContent: View {
         case .text, .gallery: EmptyView()
         case .image where message.media == .hidden, .video where message.media == .hidden:
             HiddenMedia(message: message)
-        case .image(let image): PictureAttachment(image: image)
-        case .video(let video): VideoAttachment(video: video)
+        case .image(let image): PictureAttachment(image: image, row: row)
+        case .video(let video): VideoAttachment(video: video, row: row)
         case .audio(let audio): AudioCard(audio: audio)
         case .file(let file): FileCard(file: file)
         case .poll(let poll): PollCard(poll: poll, id: message.id, own: message.own)

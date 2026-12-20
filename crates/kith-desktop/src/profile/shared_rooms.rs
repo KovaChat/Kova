@@ -1,4 +1,7 @@
-use gpui::{AnyElement, Context, div, prelude::*, px, rgb};
+use std::sync::Arc;
+
+use crate::zoom::px;
+use gpui::{AnyElement, Context, div, prelude::*, rgb};
 use kith_core::MutualRoom;
 
 use crate::{
@@ -12,14 +15,7 @@ const LIST_HEIGHT: f32 = 160.0;
 const ROW_HEIGHT: f32 = 28.0;
 const GAP: f32 = 8.0;
 
-pub fn render(
-    rooms: &[MutualRoom],
-    avatars: &Avatars,
-    cx: &mut Context<ChatView>,
-) -> Option<AnyElement> {
-    if rooms.is_empty() {
-        return None;
-    }
+pub fn render(rooms: &[MutualRoom], avatars: &Avatars, cx: &mut Context<ChatView>) -> AnyElement {
     let rows = rooms.iter().enumerate().map(|(index, room)| {
         let room_id = room.id.clone();
         div()
@@ -39,25 +35,32 @@ pub fn render(
                 this.close_profile(cx);
                 this.open_anywhere(room_id.clone(), window, cx);
             }))
+            .into_any_element()
     });
-    Some(
+    list("shared-rooms", rows.collect())
+}
+
+pub fn render_names(id: &'static str, names: &[Arc<str>]) -> AnyElement {
+    let rows = names.iter().map(|name| {
         div()
+            .flex_none()
             .flex()
-            .flex_col()
-            .child(
-                div()
-                    .text_color(rgb(theme::MUTED))
-                    .child(format!("Mutual rooms ({})", rooms.len())),
-            )
-            .child(
-                div()
-                    .id("shared-rooms")
-                    .flex()
-                    .flex_col()
-                    .max_h(px(LIST_HEIGHT))
-                    .overflow_y_scroll()
-                    .children(rows.collect::<Vec<_>>()),
-            )
-            .into_any_element(),
-    )
+            .items_center()
+            .h(px(ROW_HEIGHT))
+            .px(px(GAP))
+            .child(div().min_w_0().truncate().child(name.to_string()))
+            .into_any_element()
+    });
+    list(id, rows.collect())
+}
+
+fn list(id: &'static str, rows: Vec<AnyElement>) -> AnyElement {
+    div()
+        .id(id)
+        .flex()
+        .flex_col()
+        .max_h(px(LIST_HEIGHT))
+        .overflow_y_scroll()
+        .children(rows)
+        .into_any_element()
 }

@@ -123,6 +123,11 @@ fun ProfilePage(state: AppState, back: () -> Unit) {
             Modifier.padding(Sizes.FieldPadding),
             verticalArrangement = Arrangement.spacedBy(Sizes.Padding),
         ) {
+            if (support?.presence != false) {
+                Group("Status") {
+                    PresenceRows(own.presence) { client.profile(ProfileCommand.SetPresence(it, own.status)) }
+                }
+            }
             if (support?.timeZone == true) {
                 Column {
                     SwitchRow(

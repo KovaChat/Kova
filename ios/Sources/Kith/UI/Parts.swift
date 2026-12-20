@@ -141,6 +141,26 @@ struct Wordmark: View {
     }
 }
 
+struct KithMark: View {
+    let size: CGFloat
+    private let box: CGFloat = 96
+    private let stem = CGRect(x: 19, y: 18, width: 14, height: 60)
+    private let arrow: [CGPoint] = [
+        CGPoint(x: 60, y: 18), CGPoint(x: 77, y: 18), CGPoint(x: 56, y: 43), CGPoint(x: 56, y: 53),
+        CGPoint(x: 77, y: 78), CGPoint(x: 60, y: 78), CGPoint(x: 39, y: 53), CGPoint(x: 39, y: 43),
+    ]
+
+    var body: some View {
+        Canvas { context, canvas in
+            context.scaleBy(x: canvas.width / box, y: canvas.height / box)
+            context.fill(Path(stem), with: .color(Palette.text))
+            context.fill(Path { $0.addLines(arrow) }, with: .color(Palette.accent))
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("Kith")
+    }
+}
+
 extension View {
     func measuringRoom(_ room: Binding<CGFloat>) -> some View {
         // Without minWidth, content wider than the room would widen the frame that measures it.

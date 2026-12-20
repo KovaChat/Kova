@@ -1,4 +1,5 @@
-use gpui::{Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*, rgb};
 
 use crate::{icons, theme};
 
@@ -10,6 +11,8 @@ const SWITCH_HEIGHT: f32 = 18.0;
 const CHOICE_HEIGHT: f32 = 30.0;
 const CHOICE_PADDING: f32 = 10.0;
 const KNOB_INSET: f32 = 2.0;
+const TAB_PADDING: f32 = 8.0;
+const TAB_LINE: f32 = 2.0;
 
 pub fn switch(id: impl Into<ElementId>, on: bool) -> Stateful<Div> {
     let knob = SWITCH_HEIGHT - 2.0 * KNOB_INSET;
@@ -107,4 +110,40 @@ pub fn section_label() -> Div {
         .text_size(px(theme::LABEL_TEXT_SIZE))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(theme::TEXT_SECONDARY))
+}
+
+pub fn tab(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    selected: bool,
+) -> Stateful<Div> {
+    div()
+        .id(id)
+        .tab_index(0)
+        .relative()
+        .flex()
+        .flex_none()
+        .items_center()
+        .h_full()
+        .px(px(TAB_PADDING))
+        .text_color(rgb(if selected {
+            theme::TEXT_BRIGHT
+        } else {
+            theme::TEXT_SECONDARY
+        }))
+        .cursor_pointer()
+        .hover(|style| style.text_color(rgb(theme::TEXT_BRIGHT)))
+        .focus_visible(|style| style.text_color(rgb(theme::TEXT_BRIGHT)).underline())
+        .child(label.into())
+        .when(selected, |this| {
+            this.child(
+                div()
+                    .absolute()
+                    .bottom_0()
+                    .left_0()
+                    .right_0()
+                    .h(px(TAB_LINE))
+                    .bg(rgb(theme::ACCENT)),
+            )
+        })
 }

@@ -1,8 +1,9 @@
 use std::ops::Range;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, MouseButton, MouseDownEvent, ObjectFit, SharedString, Window, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::{AlbumPart, MediaVisibility, SendState};
 
@@ -157,11 +158,13 @@ fn slide(row: &MessageRow, index: usize) -> Option<Slide> {
     let media = match &row.content {
         Content::Image {
             media,
+            name,
             size,
             animated,
             ..
         } => SlideMedia::Picture {
             media: media.clone(),
+            name: name.clone(),
             size: *size,
             animated: *animated,
         },

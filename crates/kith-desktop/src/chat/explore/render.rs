@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, FontWeight, SharedString, div, list, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, SharedString, div, list, prelude::*, rgb};
 
 use crate::{
     icons::{self, Icon},

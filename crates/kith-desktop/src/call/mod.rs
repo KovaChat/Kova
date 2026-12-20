@@ -14,9 +14,10 @@ pub mod volumes;
 
 use std::{rc::Rc, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, Div, ElementId, Entity, EventEmitter, KeyBinding, MouseButton,
-    MouseDownEvent, Pixels, Point, SharedString, Stateful, actions, div, prelude::*, px, rgb,
+    MouseDownEvent, Pixels, Point, SharedString, Stateful, actions, div, point, prelude::*, rgb,
 };
 use kith_core::{CallState, Client, IncomingCall, RoomSummary};
 
@@ -40,10 +41,7 @@ const BUTTON_SIZE: f32 = 28.0;
 const CHAT_PANEL_WIDTH: f32 = 380.0;
 const ICON_SIZE: f32 = 18.0;
 const GAP: f32 = 4.0;
-const BELOW_BUTTON: Point<Pixels> = Point {
-    x: px(14.0),
-    y: px(22.0),
-};
+const BELOW_BUTTON: (f32, f32) = (14.0, 22.0);
 const MUTE_SHORTCUT: &str = "Ctrl+Shift+M";
 const DEAFEN_SHORTCUT: &str = "Ctrl+Shift+D";
 
@@ -492,7 +490,7 @@ pub fn header_actions(
                                 room_id.clone(),
                                 room_name.clone(),
                                 members.clone(),
-                                event.position + BELOW_BUTTON,
+                                event.position + point(px(BELOW_BUTTON.0), px(BELOW_BUTTON.1)),
                                 cx,
                             )
                         })

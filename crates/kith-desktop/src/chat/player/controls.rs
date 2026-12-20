@@ -1,8 +1,9 @@
 use std::{cell::Cell, rc::Rc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, MouseButton, MouseDownEvent, SharedString, Stateful, canvas, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::MediaRef;
 

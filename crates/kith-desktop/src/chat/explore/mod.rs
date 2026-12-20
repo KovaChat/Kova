@@ -3,9 +3,10 @@ mod render;
 
 use std::{sync::Arc, time::Duration};
 
+use crate::zoom::px;
 use gpui::{
     Context, Entity, FocusHandle, Focusable, ListAlignment, ListState, SharedString, Window,
-    prelude::*, px,
+    prelude::*,
 };
 use kith_core::{DirectoryPage, DirectoryQuery, Error, ExploreCommand, ExploreEvent, PublicRoom};
 use rustc_hash::FxHashSet;

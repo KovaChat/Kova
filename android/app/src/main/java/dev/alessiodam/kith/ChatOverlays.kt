@@ -19,6 +19,7 @@ import dev.alessiodam.kith.core.ReportTarget
 import dev.alessiodam.kith.core.RoomCommand
 import dev.alessiodam.kith.core.RoomRights
 import dev.alessiodam.kith.core.SecurityCommand
+import dev.alessiodam.kith.media.Caption
 import dev.alessiodam.kith.media.Shown
 import dev.alessiodam.kith.media.Slide
 import dev.alessiodam.kith.members.ProfileRow
@@ -127,7 +128,8 @@ fun ProfileOf(state: AppState, shown: Overlay.Profile, onClosed: () -> Unit) {
         onEdit = { state.page = Page.Settings(Section.Profile) }.takeIf { shown.userId == people.userId },
         onPicture = { media ->
             val image = Image(media, shown.name, null, null, null, false, null, null, false)
-            state.overlay = Overlay.Viewer(listOf(Shown(Slide.Picture(media.key, image))), 0)
+            val caption = Caption(people.name(shown.userId, shown.name))
+            state.overlay = Overlay.Viewer(listOf(Shown(Slide.Picture(media.key, image), caption = caption)), 0)
         },
     )
 }

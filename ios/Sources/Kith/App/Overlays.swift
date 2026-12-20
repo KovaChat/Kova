@@ -108,6 +108,7 @@ struct Overlays: View {
             MediaViewer(state: state, slides: slides, at: index, spot: spot, onClosed: close)
         case .status: StatusSheet(state: state, onClosed: close)
         case .unlock: UnlockPrompt(state: state, onClosed: close)
+        case .unverified: UnverifiedPrompt(state: state, onClosed: close)
         case .scanToLink:
             QrScanPrompt(
                 hint: "Choose to log in with a QR code on the new device, then scan the code it shows.",

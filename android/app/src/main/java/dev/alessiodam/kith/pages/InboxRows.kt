@@ -101,8 +101,10 @@ fun InboxEntryRow(state: AppState, entry: InboxEntry, onOpen: () -> Unit) {
             )
         }
         if (state.rooms.room(entry.roomId)?.directUser != null) {
-            text(Modifier.weight(1f).alignByBaseline())
-            Line(time, Modifier.alignByBaseline(), style = LocalType.current.small)
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Sizes.Gap)) {
+                text(shrinking().alignByBaseline())
+                Line(time, Modifier.alignByBaseline(), style = LocalType.current.small)
+            }
             return@Row
         }
         Avatar(entry.senderId, entry.senderAvatar, Sizes.AvatarTimeline)

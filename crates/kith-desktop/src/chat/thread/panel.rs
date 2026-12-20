@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, ExternalPaths, div, list, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, ExternalPaths, div, list, prelude::*, rgb};
 
 use crate::{skeleton, theme};
 

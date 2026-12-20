@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, App, Context, Div, SharedString, Stateful, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, App, Context, Div, SharedString, Stateful, div, prelude::*, rgb};
 use kith_core::{MediaVisibility, MessageCommand, SendState};
 
 use crate::{

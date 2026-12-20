@@ -7,9 +7,10 @@ mod wheel;
 
 use std::time::{Duration, Instant};
 
+use crate::zoom::px;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, Bounds, ElementId, Global, Pixels, point, prelude::*,
-    px, size,
+    size,
 };
 
 use crate::settings::Settings;

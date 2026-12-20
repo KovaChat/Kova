@@ -22,7 +22,7 @@ private let bannerOverlap: CGFloat = 40
 private let bannerRatio: CGFloat = 3
 
 private struct Picked: Identifiable {
-    let slot: PictureSlot
+    let slot: KithCore.PictureSlot
     let path: String
     var id: String { path }
 }
@@ -76,6 +76,10 @@ private struct ProfileForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Sizes.padding) {
             card
+            if support?.presence == true {
+                Separator()
+                presenceChoices
+            }
             if support?.timeZone == true {
                 Separator()
                 time
@@ -201,6 +205,17 @@ private struct ProfileForm: View {
                 }
             }
             .picturePicker($pickingBanner, toasts: state.toasts) { cropping = Picked(slot: .banner, path: $0) }
+    }
+
+    private var presenceChoices: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLabel("Status")
+            ForEach(presences, id: \.1) { choice, label in
+                RadioRow(label, selected: own.presence == choice, detail: meaning(choice)) {
+                    send(.setPresence(presence: choice, status: own.status))
+                }
+            }
+        }
     }
 
     private var time: some View {

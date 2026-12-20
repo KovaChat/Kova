@@ -1,4 +1,5 @@
-use gpui::{Context, Window, point, px};
+use crate::zoom::{px, unzoom};
+use gpui::{Context, Window, point};
 use kith_core::Gif;
 
 use super::{ChosenGif, GifBrowser, VIEWS, View, grid, layout::Direction, random_index};
@@ -123,7 +124,7 @@ impl GifBrowser {
             return;
         };
         let offset = self.scroll.offset();
-        let top = -f32::from(offset.y);
+        let top = -unzoom(offset.y);
         let height = self.viewport.1;
         let start = rect.y;
         let end = rect.y + rect.height + 2.0 * grid::PADDING;

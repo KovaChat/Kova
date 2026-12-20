@@ -16,9 +16,10 @@ use std::{
     sync::Arc,
 };
 
+use crate::zoom::px;
 use gpui::{
     App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, ScrollHandle,
-    SharedString, Subscription, Task, Window, point, px,
+    SharedString, Subscription, Task, Window, point,
 };
 use kith_core::{Client, Collection, Gif, GifCommand, GifEvent, GifLibrary, ImportReport};
 use rustc_hash::FxHashMap;

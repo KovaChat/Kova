@@ -38,6 +38,7 @@ mod transfers;
 mod tray;
 mod ui;
 mod updates;
+mod zoom;
 
 use std::{process::ExitCode, rc::Rc};
 

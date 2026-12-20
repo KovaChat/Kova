@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, MouseButton, SharedString, Window, anchored, deferred, div, prelude::*,
-    px, rgb,
+    rgb,
 };
 use kith_core::{PackRef, PackUsage, one_line, shortcode_problem, unique_shortcode};
 

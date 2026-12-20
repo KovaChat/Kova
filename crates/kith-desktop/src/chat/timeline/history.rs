@@ -1,8 +1,9 @@
 use std::{cell::Cell, ops::Range, rc::Rc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Bounds, Context, HighlightStyle, ListOffset, ListState, Pixels, SharedString,
-    StrikethroughStyle, StyledText, canvas, div, prelude::*, px, rgb,
+    StrikethroughStyle, StyledText, canvas, div, prelude::*, rgb,
 };
 use jiff::tz::TimeZone;
 use kith_core::{MessageCommand, MessageId, Revision};

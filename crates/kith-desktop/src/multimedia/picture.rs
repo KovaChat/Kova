@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{Context, ObjectFit, RenderImage, Window, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{Context, ObjectFit, RenderImage, Window, div, prelude::*};
 use image::{Frame, RgbaImage};
 
 use crate::ui::picture;

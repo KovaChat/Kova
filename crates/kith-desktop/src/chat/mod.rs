@@ -62,9 +62,10 @@ mod voice;
 
 use std::{rc::Rc, sync::Arc, time::Instant};
 
+use crate::zoom::px;
 use gpui::{
     App, Context, Entity, FocusHandle, Focusable, FollowMode, KeyBinding, ListAlignment, ListState,
-    SharedString, Subscription, Task, Window, actions, prelude::*, px,
+    SharedString, Subscription, Task, Window, actions, prelude::*,
 };
 use jiff::tz::TimeZone;
 use kith_core::{
@@ -90,7 +91,7 @@ use timeline::Row;
 pub use join::change_for;
 pub use media::size_label;
 pub use media_cache::image_format;
-pub use timeline::{GROUP, Start, format_time, side_time};
+pub use timeline::{GROUP, Start, format_time, side_time, time_label};
 
 const CONTEXT: &str = "Chat";
 const OVERDRAW: f32 = 800.0;
@@ -210,6 +211,7 @@ pub struct ChatView {
     send_after_probe: bool,
     parked_files: FxHashMap<Arc<str>, Vec<attachments::Pending>>,
     recovery: RecoveryStatus,
+    encryption_prompted: bool,
     encryption_dialog: Option<encryption::EncryptionDialog>,
     verification: Option<verification::VerificationView>,
     transfers_shape: u64,
@@ -497,6 +499,7 @@ impl ChatView {
             refocus_composer: false,
             send_after_probe: false,
             recovery: RecoveryStatus::Unknown,
+            encryption_prompted: false,
             encryption_dialog: None,
             verification: None,
             transfers_shape: 0,

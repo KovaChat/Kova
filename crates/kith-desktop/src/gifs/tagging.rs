@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, ClickEvent, Context, Entity, Focusable, MouseButton, Pixels, Point, SharedString,
-    Subscription, Window, anchored, deferred, div, prelude::*, px, rgb,
+    Subscription, Window, anchored, deferred, div, prelude::*, rgb,
 };
 use kith_core::{Gif, GifCommand};
 

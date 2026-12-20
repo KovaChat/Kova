@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, ClipboardItem, Context, Div, MouseButton, Pixels, Point, SharedString, Stateful,
-    anchored, deferred, div, prelude::*, px, rgb,
+    anchored, deferred, div, prelude::*, rgb,
 };
-use kith_core::MembershipChange;
+use kith_core::{MembershipChange, MutualRoom};
 
 use crate::{
     avatar::Avatars,
@@ -13,15 +14,20 @@ use crate::{
     motion, people,
     settings::EditProfile,
     theme,
-    ui::{ButtonKind, button, popover, tooltip},
+    ui::{ButtonKind, button, popover, tab, tooltip},
 };
 
-use super::{CONTEXT, CloseProfile, ProfileStore, card, nickname, server, shared_rooms};
+use super::{
+    CONTEXT, CloseProfile, ProfileStore,
+    card::{self, Mutual},
+    nickname, server, shared_rooms,
+};
 
 const LAYER: usize = 3;
 const WINDOW_MARGIN: f32 = 8.0;
 const GAP: f32 = 8.0;
 const BUTTON_SIZE: f32 = 32.0;
+const TAB_HEIGHT: f32 = 30.0;
 
 pub fn render_overlay(avatars: &Avatars, cx: &mut Context<ChatView>) -> Option<AnyElement> {
     let store = cx.global::<ProfileStore>();
@@ -55,14 +61,20 @@ pub fn render_overlay(avatars: &Avatars, cx: &mut Context<ChatView>) -> Option<A
             .as_ref()
             .and_then(|banner| store.banners.render(banner)),
         card.view.avatar.media().cloned().map(|media| {
+            let name = card.view.name.clone();
             Box::new(cx.listener(move |this, _, _, cx| {
                 this.close_profile(cx);
-                this.open_viewer(media.clone(), None, None, cx);
+                this.open_viewer(media.clone(), None, None, Some(name.clone()), cx);
             })) as card::AvatarClick
         }),
     )
     .w(px(card::WIDTH));
-    let shared = shared_rooms::render(&card.view.mutual_rooms.clone(), avatars, cx);
+    let lists = (
+        card.view.mutual_rooms.clone(),
+        card.view.mutual_servers.clone(),
+        card.view.mutual_direct.clone(),
+    );
+    let mutual = render_mutual(lists, card.mutual, avatars, cx);
     let footer = match nickname::render(cx) {
         Some(field) => field,
         None => render_buttons(user_id, name, own, personal.is_some(), cx).into_any_element(),
@@ -70,9 +82,74 @@ pub fn render_overlay(avatars: &Avatars, cx: &mut Context<ChatView>) -> Option<A
     Some(beside(
         "profile-card",
         position,
-        body.children(shared).child(footer),
+        body.children(mutual).child(footer),
         cx,
     ))
+}
+
+fn render_mutual(
+    (rooms, spaces, direct): (Vec<MutualRoom>, Vec<Arc<str>>, Vec<Arc<str>>),
+    open: Option<Mutual>,
+    avatars: &Avatars,
+    cx: &mut Context<ChatView>,
+) -> Option<AnyElement> {
+    let tabs = [
+        (Mutual::Rooms, "Rooms", rooms.len()),
+        (Mutual::Spaces, "Spaces", spaces.len()),
+        (Mutual::Direct, "DMs", direct.len()),
+    ]
+    .into_iter()
+    .filter(|(_, _, count)| *count > 0)
+    .map(|(kind, label, count)| {
+        tab(
+            ("mutual-tab", kind as usize),
+            format!("{label} {count}"),
+            open == Some(kind),
+        )
+        .h(px(TAB_HEIGHT))
+        .on_click(cx.listener(move |_, _, _, cx| {
+            cx.update_global::<ProfileStore, _>(|store, _| {
+                if let Some(card) = &mut store.card {
+                    card.mutual = (card.mutual != Some(kind)).then_some(kind);
+                }
+            });
+            cx.notify();
+        }))
+        .into_any_element()
+    })
+    .collect::<Vec<_>>();
+    if tabs.is_empty() {
+        return None;
+    }
+    let content = open.map(|kind| match kind {
+        Mutual::Rooms => shared_rooms::render(&rooms, avatars, cx),
+        Mutual::Spaces => shared_rooms::render_names("shared-spaces", &spaces),
+        Mutual::Direct => shared_rooms::render_names("shared-direct", &direct),
+    });
+    Some(
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(GAP / 2.0))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .border_b_1()
+                    .border_color(rgb(theme::LINE))
+                    .child(
+                        div()
+                            .flex_none()
+                            .pr(px(GAP))
+                            .text_size(px(theme::SMALL_TEXT_SIZE))
+                            .text_color(rgb(theme::MUTED))
+                            .child("In common"),
+                    )
+                    .children(tabs),
+            )
+            .children(content)
+            .into_any_element(),
+    )
 }
 
 pub fn beside(

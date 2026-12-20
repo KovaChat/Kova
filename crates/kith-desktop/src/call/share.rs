@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnchoredPositionMode, AnyElement, Context, ElementId, FontWeight, SharedString, Window,
-    anchored, deferred, div, point, prelude::*, px, rgb,
+    anchored, deferred, div, point, prelude::*, rgb,
 };
 use kith_core::{
     ShareAudio, ShareFrameRate, ShareOptions, ShareResolution, ShareSettings, ShareSource,

@@ -1,5 +1,6 @@
+use crate::zoom::px;
 use gpui::{
-    AnyElement, ClickEvent, Context, ElementId, SharedString, Window, div, prelude::*, px, rgb,
+    AnyElement, ClickEvent, Context, ElementId, SharedString, Window, div, prelude::*, rgb,
 };
 
 use crate::{

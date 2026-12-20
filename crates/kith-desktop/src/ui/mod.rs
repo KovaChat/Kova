@@ -1,6 +1,7 @@
 mod button;
 mod control;
 mod dialog;
+pub mod empty;
 mod page;
 mod picture;
 mod popover;
@@ -11,7 +12,7 @@ mod volume_slider;
 pub use button::{
     ButtonKind, button, icon_button, pressed_left, suppress_tooltips, tooltip, track_presses,
 };
-pub use control::{check_box, choice, radio, section_label, switch};
+pub use control::{check_box, choice, radio, section_label, switch, tab};
 pub use dialog::{dialog, dialog_layer};
 pub use page::{
     PAGE_WIDTH, is_compact, nav_divider, nav_group, nav_head, nav_row, page_back, page_close,

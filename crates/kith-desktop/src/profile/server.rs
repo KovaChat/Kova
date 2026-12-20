@@ -1,8 +1,9 @@
 use std::{path::PathBuf, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, AppContext, BorrowAppContext, Context, Entity, Focusable, FontWeight, Pixels,
-    Point, SharedString, Subscription, Window, div, prelude::*, px, rgb,
+    Point, SharedString, Subscription, Window, div, prelude::*, rgb,
 };
 use kith_core::{AvatarChange, ProfileCommand, one_line};
 

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, Div, SharedString, div, img, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Div, SharedString, div, img, prelude::*, rgb};
 use kith_core::{Access, AvatarChange, History, RoomSettings};
 
 use crate::{

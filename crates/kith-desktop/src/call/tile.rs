@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
-    AnyElement, App, Div, Entity, MouseButton, SharedString, Stateful, canvas, div, prelude::*, px,
+    AnyElement, App, Div, Entity, MouseButton, SharedString, Stateful, canvas, div, prelude::*,
     relative, rgb,
 };
 use kith_core::{CallParticipant, MediaRef, VideoFeed};

@@ -51,8 +51,13 @@ final class ChatActions {
 
     func openThread(_ rootId: String) { chat.openThread(rootId) }
 
-    func view(_ slides: [AlbumMedia], at index: Int = 0, _ spot: PictureSpot? = nil) {
-        state.show(.viewer(slides, at: index, spot ?? PictureSpot()))
+    func view(_ tiles: [AlbumTile], at index: Int = 0, _ spot: PictureSpot? = nil) {
+        let people = state.people
+        let pages = tiles.map { tile in
+            let message = tile.row.message
+            return ViewerPage(slide: tile.slide, title: people.name(message.senderId, message.senderName), time: tile.row.time)
+        }
+        state.show(.viewer(pages, at: index, spot ?? PictureSpot()))
     }
 
     func useFile(_ media: MediaRef, _ name: String, _ use: Use) { state.files.use(media, name, use) }

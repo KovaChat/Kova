@@ -1,9 +1,10 @@
 use std::{path::PathBuf, sync::Arc};
 
+use crate::zoom::{px, unzoom};
 use gpui::{
     App, Context, EventEmitter, FocusHandle, Focusable, KeyDownEvent, MouseButton, MouseMoveEvent,
     Pixels, Point, RenderImage, ScrollEvent, Window, anchored, deferred, div, img, point,
-    prelude::*, px, rgb, rgba,
+    prelude::*, rgb, rgba,
 };
 use kith_core::{Crop, PictureSlot};
 
@@ -153,8 +154,8 @@ impl Cropper {
             let moved = event.position - last;
             self.pan(
                 point(
-                    -f32::from(moved.x) / scale / width,
-                    -f32::from(moved.y) / scale / height,
+                    -unzoom(moved.x) / scale / width,
+                    -unzoom(moved.y) / scale / height,
                 ),
                 cx,
             );

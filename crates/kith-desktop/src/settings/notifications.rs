@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*};
 use kith_core::{NotificationCommand, NotificationMode};
 
 use crate::{notifications, ui::radio_row};

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, ClickEvent, Context, Div, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClickEvent, Context, Div, SharedString, Window, div, prelude::*, rgb};
 use kith_core::{Gif, GifCommand};
 use rustc_hash::FxHashMap;
 

@@ -1,8 +1,9 @@
 use std::{path::PathBuf, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, BorrowAppContext, Context, Pixels, Point, SharedString, Window, div,
-    prelude::*, px, rgb,
+    prelude::*,
 };
 use kith_core::{Transfer, TransferCommand};
 
@@ -27,7 +28,6 @@ const PADDING: f32 = 20.0;
 const BAR_PADDING: f32 = 18.0;
 const THIS_DEVICE: &str = "This device";
 const OTHER_DEVICE: &str = "Your other device";
-const EMPTY: &str = "Files you send here go straight to your other device.";
 
 impl ChatView {
     pub fn transfer(&self, command: TransferCommand) {
@@ -180,7 +180,9 @@ impl ChatView {
     pub(super) fn render_devices(&self, cx: &mut Context<Self>) -> AnyElement {
         let own_id: Arc<str> = people::own_id(cx).unwrap_or_default();
         let rows = self.all_transfers(&own_id, cx);
-        let empty = rows.is_empty();
+        if rows.is_empty() {
+            return self.render_no_transfers(cx);
+        }
         div()
             .flex()
             .flex_col()
@@ -196,14 +198,6 @@ impl ChatView {
                     .justify_end()
                     .pb(px(PADDING))
                     .overflow_y_scroll()
-                    .when(empty, |this| {
-                        this.items_center().justify_center().child(
-                            div()
-                                .text_color(rgb(theme::MUTED))
-                                .px(px(PADDING))
-                                .child(EMPTY),
-                        )
-                    })
                     .children(rows),
             )
             .child(

@@ -43,6 +43,7 @@ struct Fitted<Content: View>: View {
 
 struct PictureAttachment: View {
     let image: CoreImage
+    let row: TextRow
     @Environment(\.chatActions) private var actions
     @State private var spot = PictureSpot()
 
@@ -57,7 +58,7 @@ struct PictureAttachment: View {
                 blurhash: image.blurhash,
                 spot: spot
             ) {
-                if !image.sticker { actions?.view([.picture(image)], spot) }
+                if !image.sticker { actions?.view([AlbumTile(id: row.key, slide: .picture(image), row: row)], spot) }
             }
         }
     }
@@ -154,12 +155,13 @@ private func blurImage(_ hash: String) -> UIImage? {
 
 struct VideoAttachment: View {
     let video: Video
+    let row: TextRow
     @Environment(\.chatActions) private var actions
 
     var body: some View {
         Fitted(width: video.width, height: video.height) { width, ratio in
             VideoPoster(video: video, width: width, ratio: ratio, label: "Video, \(video.name)") {
-                actions?.view([.video(video)])
+                actions?.view([AlbumTile(id: row.key, slide: .video(video), row: row)])
             }
             .overlay(alignment: .bottomTrailing) {
                 if let duration = video.durationMs {

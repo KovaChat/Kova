@@ -26,9 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import dev.alessiodam.kith.core.Connection
-import dev.alessiodam.kith.core.RecoveryStatus
 import dev.alessiodam.kith.theme.Icon
 import dev.alessiodam.kith.theme.Icons
 import dev.alessiodam.kith.theme.LocalType
@@ -43,8 +41,6 @@ import dev.alessiodam.kith.ui.MenuRow
 import dev.alessiodam.kith.ui.MessageSkeleton
 import dev.alessiodam.kith.ui.Note
 import dev.alessiodam.kith.ui.Separator
-
-private const val TALL_ENOUGH = 480
 
 @Composable
 fun RoomsScreen(
@@ -76,9 +72,6 @@ fun RoomsScreen(
             SidebarHeader(view, actions)
             Box(Modifier.weight(1f)) { SidebarList(view, actions) }
             ConnectionLine(view.connection)
-            if (LocalConfiguration.current.screenHeightDp >= TALL_ENOUGH) {
-                EncryptionLine(view.recovery, actions.encryption)
-            }
             requests()
             newVersion?.let {
                 AskLine(Icons.Package, "Get Kith $it", null, actions.download, actions.dismissVersion)
@@ -156,18 +149,6 @@ fun ConnectionLine(connection: Connection) {
         Glyph(Icons.AlertCircle, size = Sizes.AvatarSmall, color = Palette.Idle)
         Line(text, style = LocalType.current.label, color = Palette.Idle)
     }
-}
-
-@Composable
-private fun EncryptionLine(recovery: RecoveryStatus, onOpen: (RecoveryStatus) -> Unit) {
-    val (icon, text) = when (recovery) {
-        RecoveryStatus.INCOMPLETE -> Icons.Key to "Unlock encrypted messages"
-        RecoveryStatus.DISABLED -> Icons.ShieldLock to "Set up recovery"
-        RecoveryStatus.UNVERIFIED -> Icons.ShieldAlert to "Verify this device"
-        else -> return
-    }
-    Separator()
-    MenuRow(icon, text, { onOpen(recovery) }, opens = true)
 }
 
 @Composable

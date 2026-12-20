@@ -1,6 +1,7 @@
 use std::{borrow::Cow, ops::Range};
 
-use gpui::{App, FontFallbacks, Pixels, px};
+use crate::zoom::px;
+use gpui::{App, FontFallbacks, Pixels};
 use kith_core::TokenKind;
 
 pub const BACKGROUND: u32 = 0x000000;

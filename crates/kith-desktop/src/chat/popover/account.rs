@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, div, prelude::*, px, relative, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, div, prelude::*, relative, rgb};
 use kith_core::AccountInfo;
 
 use crate::{

@@ -1,8 +1,9 @@
 use std::ops::Range;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
-    px, rgb, uniform_list,
+    rgb, uniform_list,
 };
 
 use crate::{

@@ -1,4 +1,5 @@
-use gpui::{Bounds, Div, canvas, div, fill, point, prelude::*, px, rgb, size};
+use crate::zoom::px;
+use gpui::{Bounds, Div, canvas, div, fill, point, prelude::*, rgb, size};
 use kith_core::QrImage;
 
 use crate::theme;

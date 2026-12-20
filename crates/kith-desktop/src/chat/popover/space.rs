@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, div, prelude::*};
 use jiff::{Timestamp, ToSpan, tz::TimeZone};
 use kith_core::{ChannelKind, MembershipChange, NotificationCommand, NotificationMode};
 

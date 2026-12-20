@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, Entity, Focusable, ScrollHandle, SharedString, Subscription, Window,
-    div, prelude::*, px,
+    div, prelude::*,
 };
 use kith_core::{MAX_POLL_ANSWERS, MIN_POLL_ANSWERS, MessageId, PollCommand, ThreadCommand};
 

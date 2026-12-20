@@ -1,8 +1,9 @@
 use std::time::Duration;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, FocusHandle, KeyBinding, SharedString, Task, Window, actions, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::{MediaDetails, PickedFile, UploadSource};
 

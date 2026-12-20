@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, Empty, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Empty, div, prelude::*};
 use kith_core::UpdateChannel;
 
 use crate::{

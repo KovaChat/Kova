@@ -4,9 +4,10 @@ mod request;
 
 use std::{sync::Arc, time::Duration};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Entity, Focusable, ListAlignment, ListState, SharedString, Window, div,
-    prelude::*, px,
+    prelude::*,
 };
 use kith_core::{Error, SearchPage};
 

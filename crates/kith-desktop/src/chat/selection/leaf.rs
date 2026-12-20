@@ -1,9 +1,10 @@
 use std::{cell::RefCell, ops::Range, rc::Rc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Bounds, CursorStyle, Element, ElementId, GlobalElementId, Hitbox,
     HitboxBehavior, InspectorElementId, LayoutId, Pixels, Point, SharedString, TextLayout, Window,
-    WrappedLineLayout, fill, point, px, rgba,
+    WrappedLineLayout, fill, point, rgba,
 };
 
 use crate::theme;

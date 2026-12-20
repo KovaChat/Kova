@@ -1,8 +1,9 @@
 use std::{path::Path, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, ExternalPaths, Image, ImageFormat, ObjectFit, SharedString, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::{MediaDetails, PersonalData, PickedFile, UploadSource, one_line, personal_data};
 

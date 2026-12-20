@@ -48,7 +48,6 @@ class RoomsActions(
     val newMessage: () -> Unit,
     val profile: () -> Unit,
     val settings: () -> Unit,
-    val encryption: (RecoveryStatus) -> Unit,
     val download: () -> Unit,
     val dismissVersion: () -> Unit,
 )

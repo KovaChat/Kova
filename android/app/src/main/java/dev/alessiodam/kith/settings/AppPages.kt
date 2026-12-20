@@ -41,6 +41,17 @@ private fun filesDetail(offered: Boolean?) = when (offered) {
 }
 
 @Composable
+fun ProblemReportsRow(state: AppState) = SwitchRow(
+    "Send anonymous problem reports",
+    state.preferences.crashReports == true,
+    { share ->
+        state.preferences.shareCrashReports(share)
+        state.applyCrashReports()
+    },
+    detail = "Sent when Kith crashes, freezes or can't do something. They help the development of Kith by a LOT. A report has the place in the code and details of your system, like its version and the model of your phone, never your messages, names or account.",
+)
+
+@Composable
 fun PrivacyPage(state: AppState, back: () -> Unit) = SettingsPage(
     "Privacy",
     "Control what other people can see about your activity.",
@@ -104,17 +115,7 @@ fun PrivacyPage(state: AppState, back: () -> Unit) = SettingsPage(
             { now, on -> now.copy(hidesAddress = on) },
         )
     }
-    Group("Problem reports") {
-        SwitchRow(
-            "Send anonymous problem reports",
-            state.preferences.crashReports == true,
-            { share ->
-                state.preferences.shareCrashReports(share)
-                state.applyCrashReports()
-            },
-            detail = "Sent when Kith crashes, freezes or can't do something. They help the development of Kith by a LOT. A report has the place in the code and details of your system, like its version and the model of your phone, never your messages, names or account.",
-        )
-    }
+    Group("Problem reports") { ProblemReportsRow(state) }
     Group("Links") {
         Toggle(
             state,

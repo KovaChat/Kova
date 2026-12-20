@@ -3,9 +3,10 @@ mod audio;
 mod profile;
 mod space;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, MouseButton, MouseMoveEvent, SharedString, Stateful, Window, div,
-    prelude::*, px,
+    prelude::*,
 };
 
 use crate::{

@@ -1,4 +1,5 @@
-use gpui::{AnyElement, ClickEvent, Context, FontWeight, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClickEvent, Context, FontWeight, SharedString, div, prelude::*, rgb};
 use kith_core::{EmojiCommand, ManagedPack, PackEdit, PackRef};
 
 use crate::{

@@ -18,6 +18,7 @@ mod pages;
 mod prompt;
 mod recovery_key;
 mod sessions;
+mod support;
 mod updates;
 mod view;
 mod voice;
@@ -48,7 +49,10 @@ actions!(
         EditProfile,
         AddAccount,
         VoiceSettings,
-        GifSettings
+        GifSettings,
+        ZoomIn,
+        ZoomOut,
+        ResetZoom
     ]
 );
 
@@ -56,6 +60,7 @@ actions!(
 #[serde(default)]
 pub struct Settings {
     pub text_size: f32,
+    pub zoom: u16,
     pub font_family: String,
     pub notifications: bool,
     pub notification_sounds: bool,
@@ -103,6 +108,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             text_size: DEFAULT_TEXT_SIZE,
+            zoom: crate::zoom::DEFAULT,
             font_family: theme::TEXT_FONT.into(),
             notifications: true,
             notification_sounds: true,
@@ -195,6 +201,7 @@ impl Settings {
 
     fn clamped(mut self) -> Self {
         self.text_size = self.text_size.clamp(MIN_TEXT_SIZE, MAX_TEXT_SIZE);
+        self.zoom = crate::zoom::clamp(self.zoom);
         if self.font_family == PREVIOUS_FONT {
             self.font_family = theme::TEXT_FONT.into();
             if self.text_size == PREVIOUS_TEXT_SIZE {
@@ -218,8 +225,18 @@ pub fn change(change: impl FnOnce(&mut Settings), cx: &mut App) -> Result<(), St
     saved
 }
 
+pub fn zoom(change_zoom: fn(u16) -> u16, cx: &mut App) -> Result<(), String> {
+    let saved = change(
+        |settings| settings.zoom = crate::zoom::clamp(change_zoom(settings.zoom)),
+        cx,
+    );
+    cx.refresh_windows();
+    saved
+}
+
 pub fn install(settings: Settings, cx: &mut App) {
     crate::avatar::set_round(settings.round_avatars);
+    crate::zoom::set(settings.zoom);
     cx.set_global(settings);
 }
 
@@ -230,6 +247,10 @@ pub fn path() -> Option<PathBuf> {
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("ctrl-,", OpenSettings, None),
+        KeyBinding::new("ctrl-=", ZoomIn, None),
+        KeyBinding::new("ctrl-+", ZoomIn, None),
+        KeyBinding::new("ctrl--", ZoomOut, None),
+        KeyBinding::new("ctrl-0", ResetZoom, None),
         KeyBinding::new("escape", CloseSettings, Some(view::CONTEXT)),
     ]);
 }

@@ -1,3 +1,4 @@
+use crate::zoom::unzoom;
 use std::{ops::Range, time::Duration};
 
 use gpui::{App, Context, ListState, Window};
@@ -58,7 +59,7 @@ impl ChatView {
             _ => &self.list_state,
         };
         if list.is_following_tail() {
-            let extra = f32::from(self.composer.read(cx).height()) - composer_bar::HEIGHT;
+            let extra = unzoom(self.composer.read(cx).height()) - composer_bar::HEIGHT;
             let height = self.bar.value() + extra.max(0.0);
             self.bar = Glide::new(height, 0.0, BAR_MOVES, cx).after(wait);
         }

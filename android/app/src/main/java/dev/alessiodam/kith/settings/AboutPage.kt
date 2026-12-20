@@ -12,8 +12,8 @@ import dev.alessiodam.kith.ui.Button
 import dev.alessiodam.kith.ui.ButtonKind
 import dev.alessiodam.kith.ui.ListRow
 
-private const val SOURCE = "https://github.com/KithApp/kith"
-private const val NEW_BUG = "$SOURCE/issues/new?template=bug.yml"
+const val SOURCE = "https://github.com/KithApp/kith"
+const val NEW_BUG = "$SOURCE/issues/new?template=bug.yml"
 private const val UNKNOWN = "Unknown"
 
 private fun facts(state: AppState): List<Pair<String, String>> {

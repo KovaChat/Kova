@@ -31,10 +31,10 @@ use card::{CardView, OpenCard};
 
 pub use banner::loaded as banner_loaded;
 pub use card::WIDTH as CARD_WIDTH;
-pub use editor::settings_section;
+pub use editor::{EditorClosed, ProfileEditor, close_editor, open_editor};
 pub use nickname::edit as edit_nickname;
 pub use overlay::render_overlay;
-pub use presence::{PresenceLine, is_online, status_dot, with_dot};
+pub use presence::{PRESENCES, PresenceLine, is_online, status_dot, with_dot};
 pub use server::open as open_server_profile;
 
 const CONTEXT: &str = "Profile";
@@ -253,6 +253,7 @@ pub fn open_card(request: CardRequest, window: &mut Window, cx: &mut App) {
             position: request.position,
             copied: false,
             server_id: request.server_id,
+            mutual: None,
         });
         store.focus.clone()
     });

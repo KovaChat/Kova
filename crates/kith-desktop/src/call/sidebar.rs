@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Div, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Div, SharedString, div, prelude::*, rgb};
 use kith_core::CallParticipant;
 
 use crate::{

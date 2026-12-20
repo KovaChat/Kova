@@ -38,7 +38,7 @@ Join the Matrix space **[#kith:alessiodam.dev](https://matrix.to/#/%23kith%3Aale
 
 Bug reports, ideas and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to start.
 
-Sponsor Kith through [GitHub Sponsors](https://github.com/sponsors/KithApp) or [Ko-fi](https://ko-fi.com/alessiodam).
+Sponsor Kith through [GitHub Sponsors](https://github.com/sponsors/alessiodam) or [Ko-fi](https://ko-fi.com/alessiodam).
 
 ## License
 

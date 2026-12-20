@@ -1,8 +1,9 @@
 use std::{borrow::Cow, ops::Range, time::Duration};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, AssetSource, Easing, Result, SharedString, Svg, TimedTransformation,
-    Transformation, div, prelude::*, px, rgb, svg,
+    Transformation, div, prelude::*, rgb, svg,
 };
 
 use crate::{avatar, motion, theme};

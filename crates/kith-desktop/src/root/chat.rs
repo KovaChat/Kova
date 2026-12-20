@@ -86,7 +86,7 @@ fn apply(
             chat.avatar_loaded(key, size, bytes, window, cx)
         }
         Event::Profile { name, avatar } => chat.profile_loaded(name, avatar, cx),
-        Event::Recovery(status) => chat.recovery_changed(status, cx),
+        Event::Recovery(status) => chat.recovery_changed(status, window, cx),
         Event::RecoveryKey(key) => chat.recovery_key(key, cx),
         Event::Recovered(error) => chat.recovered(error.map(|error| errors::sentence(&error)), cx),
         Event::Typing { room_id, users } => chat.typing_changed(&room_id, users, cx),
@@ -148,7 +148,7 @@ fn apply(
         Event::HistoryLoaded {
             room_id,
             reached_start,
-        } => chat.history_loaded(&room_id, reached_start),
+        } => chat.history_loaded(&room_id, reached_start, cx),
         Event::UnreadStart {
             room_id,
             read_until_ms,

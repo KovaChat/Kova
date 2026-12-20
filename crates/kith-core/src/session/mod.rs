@@ -330,9 +330,9 @@ impl Session {
         self.subscribe(self.open_id()).await;
     }
 
-    pub fn load_older(&self, events: &UnboundedSender<Event>) {
+    pub fn load_older(&self) {
         if let Some(open) = &self.open_room {
-            open.load_older(events);
+            open.load_older();
         }
     }
 

@@ -1,9 +1,10 @@
 use std::time::Duration;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, CursorStyle, Decorations, Div, EventEmitter, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, ResizeEdge, SharedString, Stateful, Task, Tiling, Window,
-    WindowControlArea, canvas, div, prelude::*, px, rgb,
+    WindowControlArea, canvas, div, prelude::*, rgb,
 };
 
 use kith_core::Work;

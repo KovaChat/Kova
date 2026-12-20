@@ -23,6 +23,7 @@ import dev.alessiodam.kith.login.DeviceCode
 import dev.alessiodam.kith.login.EndedSession
 import dev.alessiodam.kith.login.LoginState
 import dev.alessiodam.kith.rooms.OwnPerson
+import dev.alessiodam.kith.security.promptEncryption
 
 private const val LOGIN_ICON = 96
 
@@ -62,6 +63,7 @@ class AppEvents(private val state: AppState) {
                     client.security(SecurityCommand.LoadDevices)
                 }
                 state.rooms.update { it.copy(recovery = event.value) }
+                state.promptEncryption()
             }
             is Event.RecoveryKey -> {
                 state.settings.keyArrived(event.value)

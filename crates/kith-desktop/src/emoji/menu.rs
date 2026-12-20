@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, BorrowAppContext, FocusHandle, KeyBinding, MouseButton, Pixels, Point, Window,
-    actions, anchored, deferred, div, prelude::*, px,
+    actions, anchored, deferred, div, prelude::*,
 };
 use kith_core::EmojiCommand;
 

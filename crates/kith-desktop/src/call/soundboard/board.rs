@@ -1,6 +1,6 @@
+use crate::zoom::px;
 use gpui::{
-    AnyElement, Context, MouseButton, MouseDownEvent, SharedString, Stateful, div, prelude::*, px,
-    rgb,
+    AnyElement, Context, MouseButton, MouseDownEvent, SharedString, Stateful, div, prelude::*, rgb,
 };
 use kith_core::{Emoji, Sound, SoundPack, SoundPlace};
 

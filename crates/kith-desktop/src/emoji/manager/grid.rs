@@ -1,7 +1,8 @@
 use std::{ops::Range, sync::Arc};
 
+use crate::zoom::{px, unzoom};
 use gpui::{
-    AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, canvas, div, prelude::*, px,
+    AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, canvas, div, prelude::*,
     relative, rgb, uniform_list,
 };
 use kith_core::{EmojiCommand, ManagedPack, PackEdit, PackRef};
@@ -19,6 +20,7 @@ const CELL_HEIGHT: f32 = 84.0;
 const CELL_EMOJI: f32 = 40.0;
 const CELL_GROUP: &str = "emoji-entry";
 const BAR_HEIGHT: f32 = 48.0;
+const EMPTY_WIDTH: f32 = 360.0;
 
 impl EmojiManager {
     pub(super) fn render_toolbar(&self, pack: &ManagedPack, cx: &mut Context<Self>) -> AnyElement {
@@ -137,13 +139,32 @@ impl EmojiManager {
     }
 
     pub(super) fn render_grid(&self, pack: &ManagedPack, cx: &mut Context<Self>) -> AnyElement {
+        if self.filtered.is_empty() && self.query.is_empty() && pack.editable {
+            return div()
+                .flex_1()
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(GAP))
+                        .w(px(EMPTY_WIDTH))
+                        .max_w_full()
+                        .child(ui::empty::big_icon(icons::EMOJI))
+                        .child(ui::empty::title("Add your first emoji"))
+                        .child(ui::empty::text(
+                            "Drop pictures here, or press Add images. Each one becomes an emoji you can use in every room.",
+                        )),
+                )
+                .into_any_element();
+        }
         if self.filtered.is_empty() {
-            let text = if !self.query.is_empty() {
-                "No emoji match."
-            } else if pack.editable {
-                "No emoji yet. Drop images here, or press Add images."
-            } else {
+            let text = if self.query.is_empty() {
                 "This pack is empty."
+            } else {
+                "No emoji match."
             };
             return div()
                 .flex_1()
@@ -158,7 +179,7 @@ impl EmojiManager {
         let known = self.grid_width;
         let probe = canvas(
             move |bounds, _, cx| {
-                let width = f32::from(bounds.size.width);
+                let width = unzoom(bounds.size.width);
                 if width != known {
                     cx.defer(move |cx| {
                         let _ = entity.update(cx, |this, cx| {

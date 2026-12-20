@@ -1,5 +1,6 @@
+use crate::zoom::px;
 use gpui::{
-    AnyElement, Context, Entity, Focusable, SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, Context, Entity, Focusable, SharedString, Subscription, Window, div, prelude::*,
 };
 use kith_core::{MapPlace, MessageCommand, ThreadCommand};
 

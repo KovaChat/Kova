@@ -1,4 +1,5 @@
-use gpui::{App, Context, KeyBinding, Window, actions, canvas, div, point, prelude::*, px, rgb};
+use crate::zoom::{px, unzoom};
+use gpui::{App, Context, KeyBinding, Window, actions, canvas, div, point, prelude::*, rgb};
 
 use crate::{theme, ui::choice};
 
@@ -85,12 +86,12 @@ impl Render for GifBrowser {
             return div().into_any_element();
         }
         let compact = self.width < WIDE;
-        let height = HEIGHT.min(f32::from(window.viewport_size().height) * MAX_SHARE);
+        let height = HEIGHT.min(unzoom(window.viewport_size().height) * MAX_SHARE);
         let entity = cx.entity().downgrade();
         let known = self.width;
         let probe = canvas(
             move |bounds, _, cx| {
-                let width = f32::from(bounds.size.width);
+                let width = unzoom(bounds.size.width);
                 if width != known {
                     cx.defer(move |cx| {
                         let _ = entity.update(cx, |this, cx| {

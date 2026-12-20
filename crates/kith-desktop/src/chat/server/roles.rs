@@ -1,5 +1,6 @@
+use crate::zoom::px;
 use gpui::{
-    AnyElement, Context, Div, Entity, SharedString, Stateful, Window, div, prelude::*, px, rgb,
+    AnyElement, Context, Div, Entity, SharedString, Stateful, Window, div, prelude::*, rgb,
 };
 use kith_core::{CustomRole, Permission, Role, Roles, ServerCommand};
 

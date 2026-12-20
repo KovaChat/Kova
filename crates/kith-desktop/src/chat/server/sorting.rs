@@ -1,7 +1,8 @@
 use std::{ops::Range, sync::Arc};
 
+use crate::zoom::{px, unzoom};
 use gpui::{
-    AnyElement, App, Bounds, Context, DragMoveEvent, Pixels, Point, Window, div, prelude::*, px,
+    AnyElement, App, Bounds, Context, DragMoveEvent, Pixels, Point, Window, div, prelude::*,
 };
 use rustc_hash::FxHashMap;
 
@@ -162,7 +163,7 @@ impl ChatView {
             .as_ref()
             .and_then(|sorting| self.sidebar_list.bounds_for_item(sorting.block.start))
             .map_or(0.0, |home| {
-                f32::from(window.mouse_position().y - home.center().y)
+                unzoom(window.mouse_position().y - home.center().y)
             })
     }
 

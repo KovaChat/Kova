@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, ClickEvent, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClickEvent, Context, SharedString, div, prelude::*, rgb};
 use kith_core::GifCommand;
 
 use crate::{

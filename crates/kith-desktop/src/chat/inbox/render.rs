@@ -1,11 +1,12 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, FontWeight, SharedString, Stateful, StyledText, div, list,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 
 use crate::{
     icons, people, skeleton, theme,
-    ui::{ButtonKind, button, icon_button, section_label, tooltip},
+    ui::{ButtonKind, button, icon_button, section_label, tab, tooltip},
 };
 
 use super::{
@@ -24,8 +25,6 @@ const ROOM_PICTURE: f32 = 20.0;
 const SENDER_PICTURE: f32 = 28.0;
 const DOT_SIZE: f32 = 6.0;
 const DOT_LINE: f32 = 20.0;
-const TAB_PADDING: f32 = 8.0;
-const TAB_LINE: f32 = 2.0;
 const TEXT_LINES: usize = 2;
 const TABS: [(&str, bool); 2] = [("Mentions", true), ("All", false)];
 const NO_MENTIONS: &str = "Nobody needs you right now. Mentions, replies to you and your keywords from all rooms show up here.";
@@ -41,7 +40,7 @@ impl ChatView {
                 .any(|item| item.unread || item.mentions > 0);
         bar.child(header::title("Inbox".into()).mr(px(GAP)))
             .children(TABS.map(|(label, mentions_only)| {
-                tab(label, self.inbox.mentions_only == mentions_only).on_click(cx.listener(
+                tab(label, label, self.inbox.mentions_only == mentions_only).on_click(cx.listener(
                     move |this, _, window, cx| {
                         window.focus(&this.inbox.focus, cx);
                         this.load_inbox(mentions_only, cx);
@@ -146,8 +145,6 @@ impl ChatView {
         };
         div()
             .w_full()
-            .flex()
-            .justify_center()
             .px(px(PADDING - GAP))
             .child(div().w_full().max_w(px(WIDTH)).child(row))
             .into_any_element()
@@ -232,7 +229,6 @@ impl ChatView {
         };
         let text = div()
             .min_w_0()
-            .w_full()
             .line_clamp(TEXT_LINES)
             .text_ellipsis()
             .text_color(rgb(if entry.unread {
@@ -303,8 +299,18 @@ impl ChatView {
             )
             .map(|this| {
                 if direct {
-                    this.child(div().flex_1().min_w_0().child(text))
-                        .child(small(entry.time.clone()).pt(px(1.0)))
+                    this.child(
+                        div()
+                            .flex()
+                            .flex_1()
+                            .min_w_0()
+                            .items_baseline()
+                            .gap(px(GAP))
+                            .child(text)
+                            .child(
+                                small(entry.time.clone()).pb(theme::lift(theme::SMALL_TEXT_SIZE)),
+                            ),
+                    )
                 } else {
                     this.child(self.avatars.render(&entry.avatar, SENDER_PICTURE))
                         .child(
@@ -314,7 +320,7 @@ impl ChatView {
                                 .flex_1()
                                 .min_w_0()
                                 .child(head)
-                                .child(text),
+                                .child(text.w_full()),
                         )
                 }
             })
@@ -335,38 +341,6 @@ impl ChatView {
             }
         })
     }
-}
-
-fn tab(label: &'static str, selected: bool) -> Stateful<Div> {
-    div()
-        .id(label)
-        .tab_index(0)
-        .relative()
-        .flex()
-        .flex_none()
-        .items_center()
-        .h_full()
-        .px(px(TAB_PADDING))
-        .text_color(rgb(if selected {
-            theme::TEXT_BRIGHT
-        } else {
-            theme::TEXT_SECONDARY
-        }))
-        .cursor_pointer()
-        .hover(|style| style.text_color(rgb(theme::TEXT_BRIGHT)))
-        .focus_visible(|style| style.text_color(rgb(theme::TEXT_BRIGHT)).underline())
-        .child(label)
-        .when(selected, |this| {
-            this.child(
-                div()
-                    .absolute()
-                    .bottom_0()
-                    .left_0()
-                    .right_0()
-                    .h(px(TAB_LINE))
-                    .bg(rgb(theme::ACCENT)),
-            )
-        })
 }
 
 fn quiet(id: impl Into<gpui::ElementId>, label: &'static str) -> Stateful<Div> {

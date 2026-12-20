@@ -9,9 +9,8 @@ use std::{
     },
 };
 
-use gpui::{
-    AnyElement, FontWeight, ObjectFit, RenderImage, SharedString, div, prelude::*, px, rgb,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, FontWeight, ObjectFit, RenderImage, SharedString, div, prelude::*, rgb};
 use kith_core::{Client, MediaRef};
 
 use crate::{theme, ui::picture};
@@ -145,7 +144,7 @@ impl Avatars {
     }
 
     fn image(&self, media: &MediaRef, size: f32) -> Option<Arc<RenderImage>> {
-        let pixels = cache::thumbnail_size(size, self.scale_factor.get());
+        let pixels = cache::thumbnail_size(size * crate::zoom::factor(), self.scale_factor.get());
         let mut cache = self.cache.borrow_mut();
         match cache.touch(&media.key, pixels) {
             Some(State::Ready(image)) => Some(image.clone()),

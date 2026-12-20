@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, div, prelude::*, rgb};
 use kith_core::RoomCommand;
 
 use crate::{

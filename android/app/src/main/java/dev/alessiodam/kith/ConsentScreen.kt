@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +34,35 @@ private val Edge = 24.dp
 private val TextWidth = 460.dp
 
 @Composable
-fun ConsentScreen(onOpen: (String) -> Unit, onAnswer: (share: Boolean) -> Unit) {
+fun ConsentScreen(onOpen: (String) -> Unit, onAnswer: (share: Boolean) -> Unit) = FirstRunPage(
+    buttons = {
+        Button("No thanks", { onAnswer(false) }, Modifier.fillMaxWidth())
+        Button(
+            "Share reports",
+            { onAnswer(true) },
+            Modifier.fillMaxWidth(),
+            kind = ButtonKind.Primary,
+        )
+    },
+) {
+    Wordmark()
+    Text(
+        "Help make Kith better?",
+        Modifier.semantics { heading() },
+        style = LocalType.current.page,
+    )
+    Text("When Kith crashes, freezes or can't do something, it can send an anonymous report. That helps the development of Kith by a LOT, because without it nobody knows what went wrong.")
+    Fact("Sent", "What went wrong and where in the code, the version of Kith, and details of your system, like its version and the model of your phone.")
+    Fact("Never sent", "Your messages, names, rooms, files and account.")
+    Text("Reports go to our own server, not to an analytics company. You can change your mind in the settings under Privacy.")
+    TextLink("Read exactly what is sent", { onOpen(DETAILS) })
+}
+
+@Composable
+fun FirstRunPage(
+    buttons: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     BackHandler {}
     Box(
         Modifier
@@ -54,28 +83,9 @@ fun ConsentScreen(onOpen: (String) -> Unit, onAnswer: (share: Boolean) -> Unit) 
                     .weight(1f)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Sizes.Padding, Alignment.CenterVertically),
-            ) {
-                Wordmark()
-                Text(
-                    "Help make Kith better?",
-                    Modifier.semantics { heading() },
-                    style = LocalType.current.page,
-                )
-                Text("When Kith crashes, freezes or can't do something, it can send an anonymous report. That helps the development of Kith by a LOT, because without it nobody knows what went wrong.")
-                Fact("Sent", "What went wrong and where in the code, the version of Kith, and details of your system, like its version and the model of your phone.")
-                Fact("Never sent", "Your messages, names, rooms, files and account.")
-                Text("Reports go to our own server, not to an analytics company. You can change your mind in the settings under Privacy.")
-                TextLink("Read exactly what is sent", { onOpen(DETAILS) })
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(Sizes.Gap)) {
-                Button("No thanks", { onAnswer(false) }, Modifier.fillMaxWidth())
-                Button(
-                    "Share reports",
-                    { onAnswer(true) },
-                    Modifier.fillMaxWidth(),
-                    kind = ButtonKind.Primary,
-                )
-            }
+                content = content,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(Sizes.Gap), content = buttons)
         }
     }
 }

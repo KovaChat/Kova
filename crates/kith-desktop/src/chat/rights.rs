@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Window, div, prelude::*, rgb};
 use kith_core::{EmojiCommand, RoomRights, RoomSummary, ServerCommand};
 
 use crate::{emoji::EmojiStore, theme};

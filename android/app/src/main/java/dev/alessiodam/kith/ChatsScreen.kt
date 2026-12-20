@@ -1,14 +1,19 @@
 package dev.alessiodam.kith
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import dev.alessiodam.kith.chat.ChatScreen
-import dev.alessiodam.kith.core.RecoveryStatus
 import dev.alessiodam.kith.core.RoomRights
-import dev.alessiodam.kith.core.SecurityCommand
 import dev.alessiodam.kith.login.AskForNetwork
 import dev.alessiodam.kith.login.AuthPage
 import dev.alessiodam.kith.login.PageIntro
@@ -21,7 +26,8 @@ import dev.alessiodam.kith.pages.InvitesPage
 import dev.alessiodam.kith.rooms.RoomsActions
 import dev.alessiodam.kith.rooms.RoomsScreen
 import dev.alessiodam.kith.rooms.SidebarRow
-import dev.alessiodam.kith.settings.Section
+import dev.alessiodam.kith.security.EncryptionBanner
+import dev.alessiodam.kith.security.openEncryption
 import dev.alessiodam.kith.settings.SettingsScreen
 import dev.alessiodam.kith.state.AppState
 import dev.alessiodam.kith.state.Overlay
@@ -91,17 +97,18 @@ private fun Chats(state: AppState) {
                 state.rooms.view.own?.let { state.openProfile(it.userId, it.name, it.avatar) }
             },
             settings = { state.page = Page.Settings() },
-            encryption = { recovery ->
-                when (recovery) {
-                    RecoveryStatus.INCOMPLETE -> state.page = Page.Settings(Section.Encryption)
-                    RecoveryStatus.DISABLED -> state.client.enableRecovery()
-                    else -> state.client.security(SecurityCommand.VerifyOwnDevice(null))
-                }
-            },
             download = { state.openLink(RELEASES) },
             dismissVersion = state.newVersion::dismiss,
         )
     }
+    Column(Modifier.fillMaxSize()) {
+        EncryptionBanner(state.rooms.view.recovery, state::openEncryption)
+        Box(Modifier.consumeWindowInsets(WindowInsets.statusBars)) { ChatPanes(state, actions) }
+    }
+}
+
+@Composable
+private fun ChatPanes(state: AppState, actions: RoomsActions) {
     val chat = state.chat
     var lastChat by remember { mutableStateOf(chat) }
     if ((chat != null || state.devicesOpen) && chat !== lastChat) {

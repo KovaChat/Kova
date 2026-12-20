@@ -42,7 +42,7 @@ final class AppEvents {
         case .security(let value): settings.security(value)
         case .recovery(let value):
             settings.recovery = value
-            state.rooms.update { $0.recovery = value }
+            state.recoveryChanged()
         case .recoveryKey(let value):
             settings.recoveryKey = value
             settings.makingKey = false

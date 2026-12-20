@@ -1,6 +1,7 @@
 use std::time::Duration;
 
-use gpui::{AnyElement, App, Context, Global, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, App, Context, Global, SharedString, div, prelude::*, rgb};
 
 use crate::{icons, theme};
 

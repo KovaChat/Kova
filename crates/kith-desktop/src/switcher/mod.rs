@@ -2,10 +2,11 @@ mod index;
 
 use std::{ops::Range, sync::Arc, time::Duration};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, Entity, EventEmitter, Focusable, FontWeight, KeyBinding, MouseButton,
     ScrollStrategy, Subscription, Task, UniformListScrollHandle, Window, actions, div, prelude::*,
-    px, rgb, uniform_list,
+    rgb, uniform_list,
 };
 use kith_core::{Person, RoomSummary, SpaceSummary};
 use rustc_hash::FxHashSet;

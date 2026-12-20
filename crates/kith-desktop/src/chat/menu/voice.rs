@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{
-    AnyElement, App, Context, Pixels, Point, SharedString, Window, div, prelude::*, px, rgb,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, App, Context, Pixels, Point, SharedString, Window, div, prelude::*, rgb};
 
 use crate::{
     call::volumes,

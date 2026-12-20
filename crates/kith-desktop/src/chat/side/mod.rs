@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{
-    AnyElement, Context, FontWeight, Pixels, SharedString, Window, div, prelude::*, px, rgb,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, Pixels, SharedString, Window, div, prelude::*, rgb};
 use rustc_hash::FxHashSet;
 
 use crate::{

@@ -1,8 +1,9 @@
 use std::ops::Range;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, MouseButton, MouseDownEvent, SharedString, anchored, deferred, div,
-    prelude::*, px, rgb, uniform_list,
+    prelude::*, rgb, uniform_list,
 };
 use kith_core::{Membership, Moderation, Role, Roles};
 

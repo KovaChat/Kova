@@ -1,8 +1,9 @@
 use std::rc::Rc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, FocusHandle, KeyBinding, SharedString, Window, actions, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::MediaRef;
 
@@ -31,6 +32,7 @@ pub fn bind_keys(cx: &mut App) {
 pub enum SlideMedia {
     Picture {
         media: MediaRef,
+        name: SharedString,
         size: Option<(u32, u32)>,
         animated: bool,
     },
@@ -91,7 +93,7 @@ impl ChatView {
         self.viewer = None;
         match slide.media {
             SlideMedia::Picture { media, size, .. } => {
-                self.open_viewer(media, size, Some(slide.spot), cx);
+                self.open_viewer(media, size, Some(slide.spot), None, cx);
             }
             SlideMedia::Video(video) => self.play_fullscreen(&video, slide.spot, window, cx),
         }

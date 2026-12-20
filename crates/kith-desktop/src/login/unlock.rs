@@ -1,8 +1,7 @@
 use std::rc::Rc;
 
-use gpui::{
-    Context, Entity, Focusable, FontWeight, Subscription, Window, div, prelude::*, px, rgb,
-};
+use crate::zoom::px;
+use gpui::{Context, Entity, Focusable, FontWeight, Subscription, Window, div, prelude::*, rgb};
 use kith_core::Client;
 
 use crate::{

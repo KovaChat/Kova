@@ -12,4 +12,7 @@ sealed interface Slide {
     data class Film(override val key: String, val video: Video) : Slide
 }
 
-class Shown(val slide: Slide, val from: Thumbnail? = null)
+@Immutable
+class Caption(val title: String, val detail: String? = null)
+
+class Shown(val slide: Slide, val from: Thumbnail? = null, val caption: Caption? = null)

@@ -72,7 +72,7 @@ pub(crate) struct OpenRoom {
     pub event_id: Option<Arc<str>>,
     timeline: Arc<Timeline>,
     packs: PackLoader,
-    _feed: Feed,
+    feed: Feed,
     again: Arc<Notify>,
     tasks: [JoinHandle<()>; 2],
     _typing_guard: EventHandlerDropGuard,
@@ -162,12 +162,12 @@ impl OpenRoom {
             )
         });
         if enough {
-            let _ = events.send(Event::HistoryLoaded {
+            feed.gate().send(Event::HistoryLoaded {
                 room_id: room_id.clone(),
                 reached_start: false,
             });
         } else {
-            load_history(timeline.clone(), room_id.clone(), events.clone());
+            load_history(timeline.clone(), room_id.clone(), feed.gate());
         }
         let outbox = Outbox::new();
         Ok(Self {
@@ -176,7 +176,7 @@ impl OpenRoom {
             room_id,
             timeline,
             packs,
-            _feed: feed,
+            feed,
             again,
             tasks,
             _typing_guard: typing_guard,
@@ -237,8 +237,12 @@ impl OpenRoom {
         });
     }
 
-    pub fn load_older(&self, events: &UnboundedSender<Event>) {
-        load_history(self.timeline.clone(), self.room_id.clone(), events.clone());
+    pub fn load_older(&self) {
+        load_history(
+            self.timeline.clone(),
+            self.room_id.clone(),
+            self.feed.gate(),
+        );
     }
 
     pub fn message(&self, command: MessageCommand, events: &UnboundedSender<Event>) {
@@ -328,16 +332,16 @@ fn event_id(id: MessageId) -> Option<OwnedEventId> {
     }
 }
 
-fn load_history(timeline: Arc<Timeline>, room_id: Arc<str>, events: UnboundedSender<Event>) {
+fn load_history(timeline: Arc<Timeline>, room_id: Arc<str>, gate: Gate) {
     tokio::spawn(async move {
         let reached_start = match timeline.paginate_backwards(HISTORY_PAGE_EVENTS).await {
             Ok(reached_start) => reached_start,
             Err(error) => {
-                let _ = events.send(Event::Failed(Error::matrix("load older messages")(&error)));
+                gate.send(Event::Failed(Error::matrix("load older messages")(&error)));
                 false
             }
         };
-        let _ = events.send(Event::HistoryLoaded {
+        gate.send(Event::HistoryLoaded {
             room_id,
             reached_start,
         });

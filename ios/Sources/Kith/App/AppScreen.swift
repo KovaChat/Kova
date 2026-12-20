@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AppScreen: View {
     let launch: Launch
+    @State private var choosingLook = false
 
     var body: some View {
         ZStack {
@@ -19,7 +20,12 @@ struct AppScreen: View {
                     ToastHost(toasts: state.toasts)
                 }
                 if state.preferences.now.sharesReports == nil {
-                    ReportQuestion { state.answerReports($0) }
+                    ReportQuestion {
+                        state.answerReports($0)
+                        choosingLook = true
+                    }
+                } else if choosingLook {
+                    LookQuestion(state: state) { choosingLook = false }
                 }
             } else if let problem = launch.problem {
                 PageIntro(title: "Kith couldn't start", hint: problem).padding(Sizes.padding)
@@ -65,6 +71,7 @@ private struct Shown: View {
     @ViewBuilder private var chats: some View {
         VStack(spacing: 0) {
             CallBar(state: state)
+            EncryptionBanner(state: state)
             ChatsScreen(state: state)
         }
         Overlays(state: state)

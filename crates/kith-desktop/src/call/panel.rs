@@ -1,6 +1,7 @@
 use std::time::{Duration, Instant};
 
-use gpui::{AnyElement, Context, Div, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Div, SharedString, Window, div, prelude::*, rgb};
 use kith_core::{CallConnection, CallState, MediaEncryption};
 
 use crate::{

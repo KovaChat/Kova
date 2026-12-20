@@ -21,6 +21,18 @@ struct ChoiceToggle: View {
     }
 }
 
+struct ProblemReportsRow: View {
+    let state: AppState
+
+    var body: some View {
+        SwitchRow(
+            "Send anonymous problem reports",
+            on: state.preferences.now.sharesReports == true,
+            detail: "Sent when Kith crashes, freezes or can't do something. They help the development of Kith by a LOT. A report has the place in the code and the model and system version of your phone, never your messages, names or account."
+        ) { state.answerReports($0) }
+    }
+}
+
 struct PrivacyPage: View {
     let state: AppState
     let back: () -> Void
@@ -62,13 +74,7 @@ struct PrivacyPage: View {
                 ChoiceToggle(state, "In calls", relayDetail.calls, \.hidesAddressInCalls)
                 ChoiceToggle(state, "In direct files", relayDetail.files, \.hidesAddress)
             }
-            SettingsGroup("Problem reports") {
-                SwitchRow(
-                    "Send anonymous problem reports",
-                    on: state.preferences.now.sharesReports == true,
-                    detail: "Sent when Kith crashes, freezes or can't do something. They help the development of Kith by a LOT. A report has the place in the code and the model and system version of your phone, never your messages, names or account."
-                ) { state.answerReports($0) }
-            }
+            SettingsGroup("Problem reports") { ProblemReportsRow(state: state) }
             SettingsGroup("Links") {
                 ChoiceToggle(
                     state,

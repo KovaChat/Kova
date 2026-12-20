@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -34,6 +37,7 @@ import dev.alessiodam.kith.theme.Shapes
 import dev.alessiodam.kith.theme.Sizes
 
 private val DotSize = 10.dp
+private val TabLine = 2.dp
 
 @Composable
 fun ListRow(
@@ -218,6 +222,22 @@ fun Choices(
                 )
             }
         }
+    }
+}
+
+@Composable
+fun Tab(label: String, open: Boolean, onOpen: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxHeight()
+            .selectable(open, role = Role.Tab, onClick = onOpen)
+            .drawBehind {
+                if (open) drawRect(Palette.Accent, Offset(0f, size.height - TabLine.toPx()))
+            }
+            .padding(horizontal = Sizes.Gap),
+        contentAlignment = Alignment.Center,
+    ) {
+        Line(label, color = if (open) Palette.TextBright else Palette.TextSecondary)
     }
 }
 

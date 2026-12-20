@@ -15,6 +15,16 @@ use super::{
 const EMBED_CACHE_LIMIT: usize = 256;
 
 impl ChatView {
+    pub fn release_pictures(&mut self, cx: &mut Context<Self>) {
+        self.media.clear(cx);
+        self.release_embeds(cx);
+    }
+
+    fn release_embeds(&mut self, cx: &mut Context<Self>) {
+        for (_, embed) in self.embeds.drain() {
+            embed.release(cx);
+        }
+    }
     pub fn joined(&mut self, room_id: Arc<str>, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(space) = self.place.space().cloned() {
             self.client.load_channels(space);
@@ -148,7 +158,7 @@ impl ChatView {
         self.recording = None;
         self.composer_error = None;
         if self.embeds.len() > EMBED_CACHE_LIMIT {
-            self.embeds.clear();
+            self.release_embeds(cx);
         }
         self.viewer = None;
         self.typing.clear();

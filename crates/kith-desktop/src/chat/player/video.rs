@@ -1,10 +1,11 @@
 use std::rc::Rc;
 
-use gpui::{AnyElement, Context, ObjectFit, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, ObjectFit, SharedString, div, prelude::*, rgb};
 use kith_core::MediaRef;
 
 use crate::{
-    chat::{ChatView, media, media_cache::MediaState},
+    chat::{ChatView, media, media_cache::MediaState, viewer},
     icons, theme,
     ui::{icon_button, picture},
 };
@@ -12,6 +13,7 @@ use crate::{
 use super::{Clip, Player, Spot, controls};
 
 const GROUP: &str = "video";
+const CAPTION_PADDING: f32 = 20.0;
 const PLAY_BUTTON_SIZE: f32 = 48.0;
 const PLAY_ICON_SIZE: f32 = 24.0;
 const MIN_WIDTH: f32 = 320.0;
@@ -146,6 +148,14 @@ impl ChatView {
                 .flex()
                 .flex_col()
                 .bg(rgb(theme::BACKGROUND))
+                .children(player.caption.as_ref().map(|caption| {
+                    div()
+                        .flex_none()
+                        .px(px(CAPTION_PADDING))
+                        .py(px(CAPTION_PADDING / 2.0))
+                        .bg(rgb(theme::SURFACE))
+                        .child(viewer::caption_text(caption))
+                }))
                 .child(
                     div()
                         .id("player-overlay-picture")

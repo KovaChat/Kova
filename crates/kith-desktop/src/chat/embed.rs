@@ -1,8 +1,9 @@
 use std::{collections::hash_map::Entry, ops::Range, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
-    AnyElement, Context, FontWeight, Image, ImageSource, ObjectFit, SharedString, div, prelude::*,
-    px, rgb,
+    AnyElement, App, Context, FontWeight, Image, ImageSource, ObjectFit, SharedString, div,
+    prelude::*, rgb,
 };
 use kith_core::{Embed, GifCommand, LinkPreview, MediaRef, PreviewLink};
 
@@ -41,6 +42,16 @@ pub struct Ready {
     link: Arc<str>,
     size: Option<(u32, u32)>,
     media_only: bool,
+}
+
+impl EmbedState {
+    pub fn release(self, cx: &mut App) {
+        if let Self::Ready(ready) = self
+            && let Some(image) = ready.image
+        {
+            media_cache::release(ImageSource::Image(image), cx);
+        }
+    }
 }
 
 impl ChatView {

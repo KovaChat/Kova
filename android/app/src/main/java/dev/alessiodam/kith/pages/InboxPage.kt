@@ -3,13 +3,11 @@ package dev.alessiodam.kith.pages
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,11 +18,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import dev.alessiodam.kith.core.InboxEntry
 import dev.alessiodam.kith.state.AppState
 import dev.alessiodam.kith.state.jumpTo
@@ -33,18 +27,17 @@ import dev.alessiodam.kith.theme.Icons
 import dev.alessiodam.kith.theme.Palette
 import dev.alessiodam.kith.theme.Sizes
 import dev.alessiodam.kith.ui.IconButton
-import dev.alessiodam.kith.ui.Line
 import dev.alessiodam.kith.ui.ListPane
 import dev.alessiodam.kith.ui.MessageSkeleton
 import dev.alessiodam.kith.ui.Note
 import dev.alessiodam.kith.ui.SectionLabel
+import dev.alessiodam.kith.ui.Tab
 import dev.alessiodam.kith.ui.Text
 
 private const val LOAD_AHEAD = 6
 private const val NO_MENTIONS =
     "Nobody needs you right now. Mentions, replies to you and your keywords from all rooms show up here."
 private const val NO_MESSAGES = "Nothing new yet. Messages that notify you show up here."
-private val TabLine = 2.dp
 
 @Composable
 fun InboxPage(state: AppState, onBack: () -> Unit) {
@@ -113,22 +106,6 @@ private fun LoadAhead(inbox: InboxModel, list: LazyListState) {
         }
     }
     LaunchedEffect(nearEnd, inbox.next, inbox.loading) { if (nearEnd) inbox.loadMore() }
-}
-
-@Composable
-private fun Tab(label: String, open: Boolean, onOpen: () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxHeight()
-            .selectable(open, role = Role.Tab, onClick = onOpen)
-            .drawBehind {
-                if (open) drawRect(Palette.Accent, Offset(0f, size.height - TabLine.toPx()))
-            }
-            .padding(horizontal = Sizes.Gap),
-        contentAlignment = Alignment.Center,
-    ) {
-        Line(label, color = if (open) Palette.TextBright else Palette.TextSecondary)
-    }
 }
 
 @Composable

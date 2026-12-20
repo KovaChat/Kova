@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, Entity, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Entity, Window, div, prelude::*, rgb};
 use kith_core::{EventLevels, LevelSlot, ServerCommand};
 
 use crate::{icons, input::TextInput, theme};

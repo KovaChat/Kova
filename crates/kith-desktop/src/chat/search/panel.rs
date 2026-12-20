@@ -1,8 +1,9 @@
 use std::{ops::Range, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, FontWeight, HighlightStyle, SharedString, StyledText, div, list,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use jiff::tz::TimeZone;
 use kith_core::{SearchHit, SearchHitKind};

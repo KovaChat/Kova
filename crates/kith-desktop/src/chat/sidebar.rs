@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, FontWeight, MouseButton, MouseDownEvent, SharedString, Stateful, div,
-    list, prelude::*, px, rgb,
+    list, prelude::*, rgb,
 };
 
 use kith_core::Connection;
@@ -75,7 +76,6 @@ pub fn render(view: &ChatView, cx: &mut Context<ChatView>) -> impl IntoElement {
         })
         .when(!empty, |this| this.child(sorted_list(rows, cx)))
         .children(view.render_connection())
-        .children(view.render_encryption_prompt(cx))
         .children(crate::updates::render_notice(cx))
         .child(view.call.clone())
         .child(view.render_user_panel(cx))

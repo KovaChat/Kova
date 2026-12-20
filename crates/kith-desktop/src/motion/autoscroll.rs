@@ -4,10 +4,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+use crate::zoom::{px, unzoom};
 use gpui::{
     App, DispatchPhase, HitboxBehavior, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, PlatformInput, Point, ScrollDelta, ScrollEvent, ScrollSource, TouchPhase,
-    Window, canvas, point, prelude::*, px,
+    Window, canvas, point, prelude::*,
 };
 
 const REST: f32 = 12.0;
@@ -32,7 +33,7 @@ fn speed(distance: f32) -> f32 {
 
 impl Held {
     fn speed(&self) -> f32 {
-        speed(f32::from(self.pointer.y - self.anchor.y))
+        speed(unzoom(self.pointer.y - self.anchor.y))
     }
 }
 

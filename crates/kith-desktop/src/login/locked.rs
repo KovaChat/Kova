@@ -1,6 +1,7 @@
 use std::rc::Rc;
 
-use gpui::{Context, FontWeight, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{Context, FontWeight, SharedString, Window, div, prelude::*, rgb};
 use kith_core::{AccountCommand, Client, ServerSupport, one_line};
 
 use crate::{

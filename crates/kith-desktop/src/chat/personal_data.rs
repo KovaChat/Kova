@@ -1,6 +1,7 @@
 use std::{path::PathBuf, sync::Arc};
 
-use gpui::{AnyElement, Context, Entity, FocusHandle, KeyDownEvent, Window, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Entity, FocusHandle, KeyDownEvent, Window, div, prelude::*};
 use kith_core::{PersonalData, PersonalDataChoice, TransferCommand, UploadSource, personal_data};
 
 use crate::{

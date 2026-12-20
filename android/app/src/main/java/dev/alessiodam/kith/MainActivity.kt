@@ -9,6 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.compositionContext
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import dev.alessiodam.kith.device.notifications.placeIn
@@ -34,10 +38,14 @@ class MainActivity : ComponentActivity() {
             window.decorView.createLifecycleAwareWindowRecomposer(motion, lifecycle)
         setContent {
             KithTheme(kith.type) {
-                if (kith.preferences.crashReports == null) {
-                    ConsentScreen(kith::openInBrowser, kith::answerCrashReports)
-                } else {
-                    AppScreen(kith.state, kith.device, kith.startProblem)
+                var choosingLook by rememberSaveable { mutableStateOf(false) }
+                when {
+                    kith.preferences.crashReports == null -> ConsentScreen(kith::openInBrowser) {
+                        kith.answerCrashReports(it)
+                        choosingLook = true
+                    }
+                    choosingLook -> LookScreen(kith.preferences) { choosingLook = false }
+                    else -> AppScreen(kith.state, kith.device, kith.startProblem)
                 }
             }
         }

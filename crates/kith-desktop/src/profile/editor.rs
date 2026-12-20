@@ -1,19 +1,22 @@
+use crate::zoom::px;
 use gpui::{
-    AnyElement, App, AppContext, BorrowAppContext, Context, Div, Entity, Focusable, FontWeight,
-    SharedString, Subscription, Window, div, prelude::*, px, rgb, rgba,
+    AnyElement, App, AppContext, BorrowAppContext, Context, Div, Entity, EventEmitter, FocusHandle,
+    Focusable, FontWeight, SharedString, Subscription, Window, div, prelude::*, rgb, rgba,
 };
-use kith_core::{AvatarChange, OwnProfile, PictureSlot, ProfileCommand};
+use kith_core::{AvatarChange, OwnProfile, PictureSlot, ProfileCommand, ProfileSupport};
 
 use crate::{
     avatar::{self, Avatar},
     files, icons,
     input::{Submitted, TextInput},
     theme,
-    ui::{ButtonKind, button, icon_button, section_label, switch, tooltip},
+    ui::{
+        ButtonKind, button, dialog_layer, icon_button, radio_row, section_label, switch, tooltip,
+    },
 };
 
 use super::{
-    ProfileStore, banner,
+    CONTEXT, CloseProfile, PRESENCES, ProfileStore, banner,
     card::{self, AVATAR_SIZE, BANNER_OVERLAP, NAME_SIZE},
     crop::{Cropped, Cropper},
     time,
@@ -30,7 +33,11 @@ const BUBBLE_PADDING_X: f32 = 12.0;
 const BUBBLE_PADDING_Y: f32 = 8.0;
 const SHADE: u32 = 0x000000b3;
 const SETTINGS_MIN_WIDTH: f32 = 280.0;
+const DIALOG_WIDTH: f32 = 720.0;
+const DIALOG_PADDING: f32 = 24.0;
+const DIALOG_MARGIN: f32 = 32.0;
 const NOT_A_PICTURE: &str = "That file isn't a picture. Choose one like a PNG or JPEG.";
+const UNSAVED: &str = "Save or reset your changes.";
 const UNKNOWN_ZONE: &str = "That time zone isn't known. Use a name like Europe/Rome.";
 
 #[derive(Clone, Copy, PartialEq)]
@@ -49,22 +56,36 @@ pub struct ProfileEditor {
     editing: Option<Text>,
     cropping: Option<(Entity<Cropper>, Subscription)>,
     known: Option<OwnProfile>,
+    focus: FocusHandle,
     _subscriptions: Vec<Subscription>,
 }
 
-pub fn settings_section(cx: &mut App) -> Vec<AnyElement> {
-    let editor = match cx.global::<ProfileStore>().editor.clone() {
-        Some(editor) => editor,
-        None => {
-            let editor = cx.new(ProfileEditor::new);
-            cx.update_global::<ProfileStore, _>(|store, _| {
-                store.editor = Some(editor.clone());
-                store.client.profile(ProfileCommand::LoadOwn);
-            });
-            editor
+pub struct EditorClosed;
+
+impl EventEmitter<EditorClosed> for ProfileEditor {}
+
+pub fn open_editor(window: &mut Window, cx: &mut App) -> Entity<ProfileEditor> {
+    let editor = cx.new(ProfileEditor::new);
+    let own = cx.update_global::<ProfileStore, _>(|store, _| {
+        store.editor = Some(editor.clone());
+        store.status = None;
+        store.client.profile(ProfileCommand::LoadOwn);
+        store.own.clone()
+    });
+    editor.update(cx, |editor, cx| {
+        if let Some(own) = &own {
+            editor.fill(own, window, cx);
         }
-    };
-    vec![editor.into_any_element()]
+        editor.focus.focus(window, cx);
+    });
+    editor
+}
+
+pub fn close_editor(cx: &mut App) {
+    cx.update_global::<ProfileStore, _>(|store, _| {
+        store.editor = None;
+        store.status = None;
+    });
 }
 
 impl ProfileEditor {
@@ -97,6 +118,7 @@ impl ProfileEditor {
             editing: None,
             cropping: None,
             known: None,
+            focus: cx.focus_handle(),
             _subscriptions: subscriptions,
         }
     }
@@ -115,6 +137,19 @@ impl ProfileEditor {
         }
         if before.is_none_or(|before| before.time_zone.is_some() == self.shows_time) {
             self.shows_time = own.time_zone.is_some();
+        }
+        cx.notify();
+    }
+
+    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.editing.take().is_some() {
+            self.focus.focus(window, cx);
+        } else if self.changes(cx).is_empty() {
+            cx.emit(EditorClosed);
+        } else {
+            cx.update_global::<ProfileStore, _>(|store, _| {
+                store.status = Some(UNSAVED.into());
+            });
         }
         cx.notify();
     }
@@ -364,6 +399,30 @@ impl ProfileEditor {
             .into_any_element()
     }
 
+    fn render_presences(own: &OwnProfile, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .flex()
+            .flex_col()
+            .children(PRESENCES.map(|(id, presence, label, meaning)| {
+                radio_row(id, label, presence == own.presence)
+                    .child(
+                        div()
+                            .flex_none()
+                            .text_color(rgb(theme::MUTED))
+                            .child(meaning),
+                    )
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        let status = cx
+                            .global::<ProfileStore>()
+                            .own
+                            .as_ref()
+                            .and_then(|own| own.status.as_deref().map(str::to_owned));
+                        Self::send(ProfileCommand::SetPresence { presence, status }, cx);
+                    }))
+            }))
+            .into_any_element()
+    }
+
     fn render_time(&self, cx: &mut Context<Self>) -> AnyElement {
         div()
             .flex()
@@ -460,9 +519,73 @@ impl Render for ProfileEditor {
         }
         let store = cx.global::<ProfileStore>();
         let (support, status) = (store.support, store.status.clone());
-        let Some(own) = store.own.clone() else {
-            return hint("Loading your profile.");
+        let content = match store.own.clone() {
+            Some(own) => self.render_content(own, support, status, cx),
+            None => hint("Loading your profile."),
         };
+        dialog_layer("profile-editor-backdrop")
+            .bg(rgba(SHADE))
+            .p(px(DIALOG_MARGIN))
+            .key_context(CONTEXT)
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &CloseProfile, window, cx| this.close(window, cx)))
+            .on_click(cx.listener(|this, _, window, cx| this.close(window, cx)))
+            .child(
+                div()
+                    .id("profile-editor")
+                    .flex()
+                    .flex_col()
+                    .gap(px(PADDING))
+                    .w(px(DIALOG_WIDTH))
+                    .max_w_full()
+                    .max_h_full()
+                    .overflow_y_scroll()
+                    .p(px(DIALOG_PADDING))
+                    .rounded(px(theme::PANEL_RADIUS))
+                    .bg(rgb(theme::BACKGROUND))
+                    .border_1()
+                    .border_color(rgb(theme::POPOVER_LINE))
+                    .on_click(|_, _, cx| cx.stop_propagation())
+                    .child(
+                        div()
+                            .flex()
+                            .items_start()
+                            .gap(px(GAP))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .child(
+                                        div()
+                                            .text_size(px(theme::TITLE_TEXT_SIZE))
+                                            .font_weight(FontWeight::SEMIBOLD)
+                                            .text_color(rgb(theme::TEXT_BRIGHT))
+                                            .child("Profile"),
+                                    )
+                                    .child(hint(
+                                        "How other people see you. Your name and picture are public on your homeserver.",
+                                    )),
+                            )
+                            .child(
+                                icon_button("close-profile-editor", icons::CLOSE, "Close")
+                                    .tab_index(0)
+                                    .on_click(cx.listener(|this, _, window, cx| this.close(window, cx))),
+                            ),
+                    )
+                    .child(content),
+            )
+            .children(self.cropping.as_ref().map(|(cropper, _)| cropper.clone()))
+    }
+}
+
+impl ProfileEditor {
+    fn render_content(
+        &mut self,
+        own: OwnProfile,
+        support: ProfileSupport,
+        status: Option<SharedString>,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let name = if support.display_name {
             self.render_text(Text::Name, "edit-name", "Add a display name", cx)
         } else {
@@ -476,6 +599,7 @@ impl Render for ProfileEditor {
         let bubble = support.presence.then(|| {
             div()
                 .min_w_0()
+                .when(self.editing == Some(Text::Status), |this| this.flex_1())
                 .mt(px(BANNER_OVERLAP + GAP))
                 .px(px(BUBBLE_PADDING_X - EDGE))
                 .py(px(BUBBLE_PADDING_Y))
@@ -494,7 +618,11 @@ impl Render for ProfileEditor {
                 .child(section)
                 .into_any_element()
         };
+        let presences = support
+            .presence
+            .then(|| labelled("Status", Self::render_presences(&own, cx)));
         let sections = [
+            presences,
             time.map(|time| labelled("Local time", time)),
             self.render_footer(status, cx),
         ];
@@ -573,7 +701,6 @@ impl Render for ProfileEditor {
                     .gap(px(PADDING * 1.5))
                     .children(sections.into_iter().flatten()),
             )
-            .children(self.cropping.as_ref().map(|(cropper, _)| cropper.clone()))
             .into_any_element()
     }
 }

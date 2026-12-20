@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, Entity, SharedString, Window, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Entity, SharedString, Window, div, prelude::*};
 use kith_core::{MembershipChange, PolicyCommand, PolicyKind, PolicyList, PolicyRule};
 
 use crate::{

@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, FontWeight, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, div, prelude::*, rgb};
 
 use crate::{
     logo,
@@ -118,6 +119,7 @@ impl Root {
         }
         cx.set_global(settings);
         settings::apply_problem_reports(&self.client, share);
+        self.choosing_look = true;
         cx.notify();
     }
 }

@@ -1,6 +1,7 @@
 use std::time::{Duration, Instant};
 
-use gpui::{AnyElement, ClipboardItem, Context, SharedString, Task, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClipboardItem, Context, SharedString, Task, div, prelude::*, rgb};
 use kith_core::LoginCode;
 
 use crate::{server_features, theme};

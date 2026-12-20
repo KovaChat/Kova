@@ -1,8 +1,9 @@
 use std::ops::Range;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, FontWeight, IntoElement, ListScrollEvent, anchored, canvas, deferred, div,
-    linear_color_stop, linear_gradient, point, prelude::*, px, rgb,
+    linear_color_stop, linear_gradient, point, prelude::*, rgb,
 };
 
 use crate::{

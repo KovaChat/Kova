@@ -34,6 +34,7 @@ enum class ButtonKind(val background: Color, val text: Color) {
     Plain(Palette.Selected, Palette.Text),
     Danger(Palette.Selected, Palette.Error),
     Quiet(Color.Transparent, Palette.Text),
+    Banner(Palette.Background, Palette.TextBright),
 }
 
 @Composable

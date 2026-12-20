@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
-    AnyElement, ClipboardItem, Context, Pixels, Point, SharedString, Window, div, prelude::*, px,
+    AnyElement, ClipboardItem, Context, Pixels, Point, SharedString, Window, div, prelude::*,
 };
 use kith_core::{
     Emoji, Gif, GifCommand, MediaPreviewCommand, MembershipChange, MessageId, Moderation,

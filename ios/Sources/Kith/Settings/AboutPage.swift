@@ -1,8 +1,8 @@
 import KithCore
 import SwiftUI
 
-private let source = "https://github.com/KithApp/kith"
-private let newBug = "\(source)/issues/new?template=bug.yml"
+let kithSource = "https://github.com/KithApp/kith"
+let kithNewBug = "\(kithSource)/issues/new?template=bug.yml"
 private let privacy = "https://kith.alessiodam.dev/privacy/"
 private let unknown = "Unknown"
 
@@ -57,8 +57,8 @@ struct AboutPage: View {
                 state.copy(report(found))
                 state.toasts.info("Copied. Paste it into your bug report.")
             }
-            KithButton("Report a bug", kind: .quiet) { state.openLink(newBug) }
-            KithButton("Source code", kind: .quiet) { state.openLink(source) }
+            KithButton("Report a bug", kind: .quiet) { state.openLink(kithNewBug) }
+            KithButton("Source code", kind: .quiet) { state.openLink(kithSource) }
             KithButton("Privacy policy", kind: .quiet) { state.openLink(privacy) }
             SettingsGroup("This Kith") {
                 ForEach(found, id: \.self) { ListRow($0.label, detail: $0.value) }

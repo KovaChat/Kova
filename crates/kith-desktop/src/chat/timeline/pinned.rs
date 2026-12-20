@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, FontWeight, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, SharedString, div, prelude::*, rgb};
 use kith_core::{
     Applied, ListChange, ListFollower, ListKind, MessageId, TimelineItem, without_small_marks,
 };

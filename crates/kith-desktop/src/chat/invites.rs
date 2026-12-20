@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, SharedString, Window, div, prelude::*, rgb};
 
 use crate::{
     block_lists, icons, people, theme,

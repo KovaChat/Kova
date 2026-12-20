@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
-    AnyElement, App, Context, Entity, Pixels, StyleRefinement, ViewElement, WeakEntity, Window,
-    div, prelude::*, px,
+    AnyElement, App, Context, Entity, StyleRefinement, ViewElement, WeakEntity, Window, div,
+    prelude::*,
 };
 
 use super::{ChatView, header, rail, sidebar};
@@ -72,10 +73,6 @@ impl Render for Pane {
 }
 
 fn column(pane: &Entity<Pane>, width: f32) -> ViewElement<Entity<Pane>> {
-    pane.clone().cached(
-        StyleRefinement::default()
-            .flex_none()
-            .h_full()
-            .w(Pixels::from(width)),
-    )
+    pane.clone()
+        .cached(StyleRefinement::default().flex_none().h_full().w(px(width)))
 }

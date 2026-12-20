@@ -8,10 +8,10 @@ mod report;
 
 use std::{path::PathBuf, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     App, Context, Div, ElementId, Entity, ExternalPaths, Focusable, Pixels, Point, ScrollStrategy,
-    SharedString, Stateful, Subscription, UniformListScrollHandle, Window, div, prelude::*, px,
-    rgb,
+    SharedString, Stateful, Subscription, UniformListScrollHandle, Window, div, prelude::*, rgb,
 };
 use kith_core::{
     EditReport, EmojiCommand, ManagedPack, PackEdit, PackLibrary, PackRef, ShortcodeProblem,

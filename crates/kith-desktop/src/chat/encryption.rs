@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, ClipboardItem, Context, Entity, SharedString, Subscription, Window, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::{RecoveryStatus, SecurityCommand, SecurityEvent};
 
@@ -20,8 +21,9 @@ use super::{
 };
 
 const PADDING: f32 = 8.0;
+const BANNER_ICON_SIZE: f32 = 18.0;
 
-const UNVERIFIED: &str = "Another device holds the keys of this account, and there is no recovery key yet. Confirm this device from the other one. If you lost it, reset encryption as a last resort.";
+const UNVERIFIED: &str = "Your encrypted messages are locked on this device. Open Kith or another Matrix app on a device where you are already logged in, and confirm this one there. Lost every other device? Reset encryption as a last resort.";
 const RESET_WARNING: &str = "Only do this if you have no other device and no recovery key. Messages you can't read now stay unreadable for good, and people you talk to need to verify you again.";
 
 pub enum EncryptionDialog {
@@ -39,11 +41,24 @@ impl ChatView {
         self.recovery
     }
 
-    pub fn recovery_changed(&mut self, status: RecoveryStatus, cx: &mut Context<Self>) {
+    pub fn recovery_changed(
+        &mut self,
+        status: RecoveryStatus,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.recovery == RecoveryStatus::Enabled && status == RecoveryStatus::Incomplete {
             return;
         }
         self.recovery = status;
+        if prompts_now(
+            self.encryption_prompted,
+            self.encryption_dialog.is_some(),
+            status,
+        ) {
+            self.encryption_prompted = true;
+            self.open_encryption(window, cx);
+        }
         if status == RecoveryStatus::Enabled
             && matches!(
                 self.encryption_dialog,
@@ -198,32 +213,66 @@ impl ChatView {
         cx.notify();
     }
 
-    pub fn render_encryption_prompt(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (icon, label) = match self.recovery {
-            RecoveryStatus::Incomplete => (icons::KEY, "Unlock encrypted messages"),
-            RecoveryStatus::Disabled => (icons::SHIELD_LOCK, "Set up recovery"),
-            RecoveryStatus::Unverified => (icons::SHIELD_ALERT, "Verify this device"),
+    pub fn render_encryption_banner(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (color, icon, text, action) = match self.recovery {
+            RecoveryStatus::Incomplete => (
+                theme::ERROR,
+                icons::SHIELD_ALERT,
+                "This device can't read your encrypted messages yet. Messages may look broken until you unlock them.",
+                "Unlock messages",
+            ),
+            RecoveryStatus::Unverified => (
+                theme::ERROR,
+                icons::SHIELD_ALERT,
+                "This device isn't verified, so it can't read your encrypted messages. Messages may look broken until you verify it.",
+                "Verify this device",
+            ),
+            RecoveryStatus::Disabled => (
+                theme::IDLE,
+                icons::SHIELD_LOCK,
+                "Recovery isn't set up. If you lose this device, you lose your encrypted messages.",
+                "Set up recovery",
+            ),
             RecoveryStatus::Enabled | RecoveryStatus::Unfinished | RecoveryStatus::Unknown => {
                 return None;
             }
         };
         Some(
             div()
-                .id("encryption-prompt")
+                .id("encryption-banner")
                 .flex()
+                .flex_none()
                 .items_center()
-                .gap(px(PADDING))
-                .px(px(PADDING * 1.5))
+                .gap(px(PADDING * 1.5))
+                .px(px(PADDING * 2.0))
                 .py(px(PADDING))
-                .border_t_1()
-                .border_color(rgb(theme::LINE))
-                .text_size(px(theme::SMALL_TEXT_SIZE))
-                .text_color(rgb(theme::TEXT_SECONDARY))
-                .cursor_pointer()
-                .hover(|style| style.text_color(rgb(theme::TEXT_BRIGHT)))
-                .on_click(cx.listener(|this, _, window, cx| this.open_encryption(window, cx)))
-                .child(div().flex_none().child(icon))
-                .child(div().flex_1().min_w_0().truncate().child(label))
+                .bg(rgb(color))
+                .text_color(rgb(theme::ON_ACCENT))
+                .child(
+                    div()
+                        .flex_none()
+                        .text_size(px(BANNER_ICON_SIZE))
+                        .child(icon),
+                )
+                .child(div().flex_1().min_w_0().whitespace_normal().child(text))
+                .child(
+                    div()
+                        .id("encryption-banner-action")
+                        .flex_none()
+                        .px(px(PADDING * 1.5))
+                        .py(px(PADDING / 2.0))
+                        .rounded(px(theme::RADIUS))
+                        .bg(rgb(theme::BACKGROUND))
+                        .text_color(rgb(theme::TEXT_BRIGHT))
+                        .cursor_pointer()
+                        .tab_index(0)
+                        .hover(|style| style.bg(rgb(theme::SELECTED)))
+                        .focus_visible(|style| style.bg(rgb(theme::SELECTED)))
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.open_encryption(window, cx)),
+                        )
+                        .child(action),
+                )
                 .into_any_element(),
         )
     }
@@ -237,7 +286,7 @@ impl ChatView {
                 button(
                     "verify-device",
                     "Verify with another device",
-                    ButtonKind::Plain,
+                    ButtonKind::Primary,
                 )
                 .on_click(cx.listener(|this, _, _, cx| this.verify_this_device(cx))),
             )
@@ -315,6 +364,36 @@ impl ChatView {
                     cx,
                 ))
             }
+        }
+    }
+}
+
+fn prompts_now(prompted: bool, dialog_open: bool, status: RecoveryStatus) -> bool {
+    !prompted
+        && !dialog_open
+        && matches!(
+            status,
+            RecoveryStatus::Incomplete | RecoveryStatus::Unverified
+        )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_encryption_prompt_opens_once_for_a_locked_device() {
+        assert!(prompts_now(false, false, RecoveryStatus::Incomplete));
+        assert!(prompts_now(false, false, RecoveryStatus::Unverified));
+        assert!(!prompts_now(true, false, RecoveryStatus::Incomplete));
+        assert!(!prompts_now(false, true, RecoveryStatus::Unverified));
+        for settled in [
+            RecoveryStatus::Enabled,
+            RecoveryStatus::Disabled,
+            RecoveryStatus::Unfinished,
+            RecoveryStatus::Unknown,
+        ] {
+            assert!(!prompts_now(false, false, settled));
         }
     }
 }

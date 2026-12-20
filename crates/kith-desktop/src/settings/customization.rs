@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, div, prelude::*};
 use kith_core::Chime;
 
 use crate::{icons, ui::icon_button};

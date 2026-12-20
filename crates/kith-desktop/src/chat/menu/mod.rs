@@ -9,9 +9,10 @@ mod sound;
 mod space;
 mod voice;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, KeyBinding, Pixels, Point, SharedString, Window, actions, anchored,
-    deferred, div, prelude::*, px, rgb,
+    deferred, div, prelude::*, rgb,
 };
 use kith_core::MessageId;
 

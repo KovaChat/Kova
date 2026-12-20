@@ -1,8 +1,9 @@
 use std::{ops::Range, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AvailableSpace, Context, FollowMode, IntoElement, ListOffset, Pixels, Task, Window, canvas,
-    prelude::*, px, size,
+    prelude::*, size,
 };
 use kith_core::MessageId;
 

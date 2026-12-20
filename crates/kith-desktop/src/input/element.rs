@@ -1,7 +1,8 @@
+use crate::zoom::px;
 use gpui::{
     App, AvailableSpace, Bounds, ContentMask, ElementId, ElementInputHandler, Entity,
     GlobalElementId, InspectorElementId, LayoutId, PaintQuad, Pixels, Point, SharedString, Style,
-    TextRun, UnderlineStyle, Window, fill, point, prelude::*, px, relative, rgb, rgba, size,
+    TextRun, UnderlineStyle, Window, fill, point, prelude::*, relative, rgb, rgba, size,
 };
 
 use crate::theme;

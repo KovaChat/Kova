@@ -1,9 +1,10 @@
 use std::{rc::Rc, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     App, AsyncApp, Context, Entity, Subscription, Task, TitlebarOptions, WeakEntity, Window,
     WindowBackgroundAppearance, WindowBounds, WindowDecorations, WindowHandle, WindowOptions,
-    prelude::*, px, size,
+    prelude::*, size,
 };
 use kith_core::{Chime, Client, Event, Handled, ListKind, ProfileCommand};
 use tokio::sync::mpsc::UnboundedReceiver;

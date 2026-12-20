@@ -1,4 +1,5 @@
-use gpui::{App, IntoElement, RenderOnce, Window, div, prelude::*, px, relative};
+use crate::zoom::px;
+use gpui::{App, IntoElement, RenderOnce, Window, div, prelude::*, relative};
 
 use crate::theme;
 

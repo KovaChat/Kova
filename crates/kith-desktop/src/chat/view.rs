@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     App, Context, ExternalPaths, FocusHandle, Focusable, MouseButton, MouseMoveEvent, Window, div,
-    list, prelude::*, px, rgb,
+    list, prelude::*, rgb,
 };
 
 use crate::{gifs::ToggleGifs, theme};
@@ -111,6 +112,7 @@ div()
                 .min_w_0()
                 .h_full()
                 .children(self.render_verification_banner(cx))
+                .children(self.render_encryption_banner(cx))
                 .child(self.panes.header())
                 .children(self.render_replaced(cx))
                 .child(

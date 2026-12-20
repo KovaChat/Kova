@@ -1,8 +1,9 @@
 use std::{ops::Range, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, FontWeight, HighlightStyle, InteractiveText, MouseButton, StyledText,
-    TextLayout, WeakEntity, Window, div, prelude::*, px, rgb,
+    TextLayout, WeakEntity, Window, div, prelude::*, rgb,
 };
 use kith_core::{BlockKind, Emoji, MessageId};
 use rustc_hash::FxHashSet;

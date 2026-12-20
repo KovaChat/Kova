@@ -11,7 +11,7 @@ use kith_core::{MediaCommand, MediaEvent, one_line};
 
 use crate::multimedia::{Picture, Playback, Update};
 
-use super::{ChatView, media};
+use super::{ChatView, media, viewer::Caption};
 
 pub use audio::{AudioInfo, render_audio, voice_bars};
 pub use spot::{Clip, Spot};
@@ -50,6 +50,7 @@ pub struct Player {
     loading: SharedString,
     fullscreen: bool,
     overlay: Option<Rc<VideoInfo>>,
+    caption: Option<Caption>,
     position_ms: u64,
     duration_ms: Option<u64>,
     time: SharedString,
@@ -151,6 +152,7 @@ impl ChatView {
                 .unwrap_or_default(),
             fullscreen: false,
             overlay: None,
+            caption: None,
             position_ms: 0,
             duration_ms: clip.duration_ms,
             time: time_label(0, clip.duration_ms),
@@ -333,11 +335,17 @@ impl ChatView {
         window: &Window,
         cx: &mut Context<Self>,
     ) {
+        let caption = self
+            .player
+            .as_ref()
+            .filter(|player| !player.fullscreen)
+            .and_then(|player| self.caption(&player.spot));
         let Some(player) = self.player.as_mut() else {
             return;
         };
         player.fullscreen = !player.fullscreen;
         player.overlay = player.fullscreen.then(|| video.clone());
+        player.caption = caption;
         player.frame_size = {
             if player.fullscreen {
                 let screen = window

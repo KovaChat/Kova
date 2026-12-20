@@ -10,6 +10,8 @@ private let labelWidth: CGFloat = 116
 private let chipIcon: CGFloat = 16
 private let aboutSeparator = " · "
 private let mutualHeight: CGFloat = 220
+private let tabHeight: CGFloat = 40
+private let tabLine: CGFloat = 2
 
 @MainActor
 func profileBanner(state: AppState, userId: String) -> MediaRef? {
@@ -30,7 +32,7 @@ extension AppState {
             caption: nil,
             sticker: false
         )
-        show(.viewer([.picture(image)], at: 0, PictureSpot()))
+        show(.viewer([ViewerPage(slide: .picture(image), title: name)], at: 0, PictureSpot()))
     }
 }
 
@@ -143,8 +145,8 @@ struct ProfileSheet: View {
                 onEdit: own ? { sheet.close { state.openSettings(.profile) } } : nil,
                 onPicture: { media in sheet.close { state.showPicture(media, name: name) } }
             )
-            if let rooms = card?.mutualRooms, !rooms.isEmpty {
-                MutualRooms(rooms: rooms) { id in sheet.close { state.openWhenJoined(id) } }
+            if let card {
+                Mutual(card: card) { id in sheet.close { state.openWhenJoined(id) } }
             }
             Separator().padding(.vertical, Sizes.gap)
             let rows = profileRows()
@@ -301,31 +303,76 @@ private struct Details: View {
         if let since = card.memberSinceMs {
             Detail(label: "Member since", value: memberSince(since))
         }
-        if let mutual = listed(card.mutualServers) { Detail(label: "Mutual spaces", value: mutual) }
-        if let mutual = listed(card.mutualDirect) { Detail(label: "Mutual DMs", value: mutual) }
     }
 }
 
-private struct MutualRooms: View {
-    let rooms: [MutualRoom]
+private enum MutualKind { case rooms, spaces, direct }
+
+private struct Mutual: View {
+    let card: UserCard
     let onOpen: (String) -> Void
+    @State private var open: MutualKind?
 
     var body: some View {
-        SectionLabel("Mutual rooms (\(rooms.count))")
-        if rooms.count > maxListed {
-            ScrollView { list }.frame(height: mutualHeight)
-        } else {
-            list
+        let rooms = card.mutualRooms ?? []
+        let tabs = [
+            (MutualKind.rooms, "Rooms", rooms.count),
+            (.spaces, "Spaces", card.mutualServers.count),
+            (.direct, "DMs", card.mutualDirect.count),
+        ].filter { $0.2 > 0 }
+        if !tabs.isEmpty {
+            VStack(alignment: .leading, spacing: Sizes.gap / 2) {
+                HStack(spacing: 0) {
+                    Line("In common", style: .small).padding(.trailing, Sizes.gap)
+                    ForEach(tabs, id: \.1) { kind, label, count in
+                        tab(kind, "\(label) \(count)")
+                    }
+                }
+                .padding(.horizontal, Sizes.gap)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) { Separator() }
+                switch open {
+                case .rooms?:
+                    list(rooms.count) {
+                        ForEach(rooms, id: \.id) { room in
+                            ListRow(room.name, onClick: { onOpen(room.id) }, leading: {
+                                Avatar(room.id, room.avatar, size: Sizes.avatarList)
+                            })
+                        }
+                    }
+                case .spaces?: names(card.mutualServers)
+                case .direct?: names(card.mutualDirect)
+                case nil: EmptyView()
+                }
+            }
         }
     }
 
-    private var list: some View {
-        LazyVStack(spacing: 0) {
-            ForEach(rooms, id: \.id) { room in
-                ListRow(room.name, onClick: { onOpen(room.id) }, leading: {
-                    Avatar(room.id, room.avatar, size: Sizes.avatarList)
-                })
+    private func tab(_ kind: MutualKind, _ label: String) -> some View {
+        let selected = open == kind
+        return Line(label, color: selected ? Palette.textBright : Palette.textSecondary)
+            .padding(.horizontal, Sizes.gap)
+            .frame(minHeight: tabHeight)
+            .overlay(alignment: .bottom) {
+                if selected { Palette.accent.frame(height: tabLine) }
             }
+            .pressable { open = selected ? nil : kind }
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func names(_ names: [String]) -> some View {
+        list(names.count) {
+            ForEach(Array(names.enumerated()), id: \.offset) { _, name in ListRow(name) }
+        }
+    }
+
+    @ViewBuilder
+    private func list(_ count: Int, @ViewBuilder rows: () -> some View) -> some View {
+        let stack = LazyVStack(spacing: 0, content: rows)
+        if count > maxListed {
+            ScrollView { stack }.frame(height: mutualHeight)
+        } else {
+            stack
         }
     }
 }

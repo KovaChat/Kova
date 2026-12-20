@@ -1,13 +1,15 @@
 mod chat;
 mod consent;
 mod events;
+mod look;
 pub mod title_bar;
 
 use std::{rc::Rc, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     App, Context, Entity, FocusHandle, Focusable, Font, FontFallbacks, SharedString, Subscription,
-    Window, div, font, prelude::*, px, relative, rgb,
+    Window, div, font, prelude::*, relative, rgb,
 };
 use kith_core::{AuthPrompt, Client, Connection, IncomingCall, QrLoginEvent};
 
@@ -22,8 +24,8 @@ use crate::{
     logo,
     motion::{self, Wheel},
     settings::{
-        AddAccount, EditProfile, GifSettings, OpenSettings, Section, Settings, SettingsEvent,
-        SettingsView, VoiceSettings,
+        AddAccount, EditProfile, GifSettings, OpenSettings, ResetZoom, Section, Settings,
+        SettingsEvent, SettingsView, VoiceSettings, ZoomIn, ZoomOut,
     },
     skeleton, theme,
     toast::{HasToasts, Toasts},
@@ -65,6 +67,12 @@ pub struct Root {
     previous_chat: Option<Entity<ChatView>>,
     auth: Option<(Entity<AuthDialog>, Subscription)>,
     qr: Option<(Entity<QrDialog>, Subscription)>,
+    choosing_look: bool,
+    profile_editor: Option<(
+        Entity<crate::profile::ProfileEditor>,
+        Subscription,
+        Option<FocusHandle>,
+    )>,
     locked: Option<Entity<LockedView>>,
     emoji_dialog: bool,
     focus_handle: FocusHandle,
@@ -119,6 +127,8 @@ impl Root {
             previous_chat: None,
             auth: None,
             qr: None,
+            profile_editor: None,
+            choosing_look: false,
             locked: None,
             font_fallbacks: theme::font_fallbacks(),
             _settings_subscription: None,
@@ -224,17 +234,65 @@ impl Root {
         cx.notify();
     }
 
+    fn edit_profile(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.profile_editor.is_some() {
+            return;
+        }
+        let previous = window.focused(cx);
+        let editor = crate::profile::open_editor(window, cx);
+        let subscription = cx.subscribe_in(
+            &editor,
+            window,
+            |this, _, _: &crate::profile::EditorClosed, window, cx| {
+                this.close_profile_editor(window, cx)
+            },
+        );
+        self.profile_editor = Some((editor, subscription, previous));
+        cx.notify();
+    }
+
+    fn close_profile_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((_, _, previous)) = self.profile_editor.take() {
+            crate::profile::close_editor(cx);
+            match previous {
+                Some(previous) => window.focus(&previous, cx),
+                None => window.focus(&self.focus_handle, cx),
+            }
+            cx.notify();
+        }
+    }
+
+    fn zoom(&mut self, change: fn(u16) -> u16, cx: &mut Context<Self>) {
+        if let Err(error) = crate::settings::zoom(change, cx) {
+            self.toasts
+                .error(format!("Couldn't save settings: {error}"), cx);
+        }
+        cx.notify();
+    }
+
     fn close_settings(&mut self, cx: &mut Context<Self>) {
         self.settings = None;
         self._settings_subscription = None;
         cx.notify();
     }
 
+    fn release_chats(&mut self, cx: &mut Context<Self>) {
+        let current = match &self.screen {
+            Screen::Chat(chat) => Some(chat.clone()),
+            _ => None,
+        };
+        for chat in current.into_iter().chain(self.previous_chat.take()) {
+            chat.update(cx, |chat, cx| chat.release_pictures(cx));
+        }
+    }
+
     fn leave_account(&mut self, cx: &mut Context<Self>) {
+        self.release_chats(cx);
         crate::people::set_homeserver_admin(false, cx);
         self.locked = None;
         self.auth = None;
         self.incoming = None;
+        self.profile_editor = None;
         self.close_settings(cx);
     }
 
@@ -361,12 +419,18 @@ impl Render for Root {
             .children(self.auth.as_ref().map(|(dialog, _)| dialog.clone()))
             .children(self.qr.as_ref().map(|(dialog, _)| dialog.clone()))
             .children(
+                self.profile_editor
+                    .as_ref()
+                    .map(|(editor, _, _)| editor.clone()),
+            )
+            .children(
                 self.incoming
                     .as_ref()
                     .filter(|_| !self.shows_rooms(cx))
                     .map(|call| call::incoming::render(call, cx)),
             )
             .children(self.render_consent(cx))
+            .children(self.render_look(cx))
             .children(self.toasts.render(cx));
         div()
             .relative()
@@ -380,9 +444,18 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {
                 this.open_settings(None, window, cx)
             }))
-            .on_action(cx.listener(|this, _: &EditProfile, window, cx| {
-                this.open_settings(Some(Section::Profile), window, cx)
+            .on_action(
+                cx.listener(|this, _: &EditProfile, window, cx| this.edit_profile(window, cx)),
+            )
+            .on_action(cx.listener(|this, _: &ZoomIn, _, cx| {
+                this.zoom(|zoom| zoom.saturating_add(crate::zoom::STEP), cx)
             }))
+            .on_action(cx.listener(|this, _: &ZoomOut, _, cx| {
+                this.zoom(|zoom| zoom.saturating_sub(crate::zoom::STEP), cx)
+            }))
+            .on_action(
+                cx.listener(|this, _: &ResetZoom, _, cx| this.zoom(|_| crate::zoom::DEFAULT, cx)),
+            )
             .on_action(cx.listener(|this, _: &VoiceSettings, window, cx| {
                 this.open_settings(Some(Section::Voice), window, cx)
             }))

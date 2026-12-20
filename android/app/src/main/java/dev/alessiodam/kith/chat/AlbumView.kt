@@ -128,7 +128,7 @@ private fun Grid(tiles: List<Tile>, mark: Mark?, finder: TileFinder?) {
     val actions = LocalChatActions.current
     val thumbnails = tiles.map { rememberThumbnail(it.slide.key) }
     val shown = tiles.zip(thumbnails).filter { (tile, _) -> !tile.hidden }
-        .map { (tile, thumbnail) -> Shown(tile.slide, thumbnail) }
+        .map { (tile, thumbnail) -> Shown(tile.slide, thumbnail, captionOf(tile.row)) }
     BoxWithConstraints(Modifier.padding(top = Sizes.Gap / 2)) {
         val width = minOf(maxWidth, MaxWidth)
         val places = tilePlaces(minOf(tiles.size, MOST_TILES), width.value)

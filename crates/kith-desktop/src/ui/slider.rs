@@ -1,6 +1,7 @@
 use std::{cell::Cell, rc::Rc};
 
-use gpui::{Div, ElementId, Pixels, Stateful, canvas, div, prelude::*, px, relative, rgb};
+use crate::zoom::px;
+use gpui::{Div, ElementId, Pixels, Stateful, canvas, div, prelude::*, relative, rgb};
 
 use crate::theme;
 

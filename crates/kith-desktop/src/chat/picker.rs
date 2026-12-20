@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, BorrowAppContext, Context, Entity, Pixels, Point, SharedString, Window, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::{
     MessageId, SUGGESTION_LIMIT, finished_shortcode, mention_query, search_emoji, shortcode_query,

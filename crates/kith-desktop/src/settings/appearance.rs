@@ -1,6 +1,7 @@
-use gpui::{Context, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{Context, div, prelude::*, rgb};
 
-use crate::theme;
+use crate::{theme, zoom};
 
 use super::{
     MAX_TEXT_SIZE, MIN_TEXT_SIZE, Settings,
@@ -17,11 +18,60 @@ impl SettingsView {
     pub(super) fn render_appearance(&self, settings: &Settings, cx: &mut Context<Self>) -> Page {
         page(
             "Appearance",
-            "Text, layout and what shows in the sidebar.",
+            "Size, text, layout and what shows in the sidebar.",
             vec![
                 group(
-                    "Text",
+                    "Size and text",
                     vec![
+                        row(
+                            "Zoom",
+                            "Makes everything in Kith bigger or smaller.",
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(GAP))
+                                .child(button(
+                                    "zoom-out",
+                                    "-",
+                                    false,
+                                    Box::new(|this, _, _, cx| {
+                                        this.update(
+                                            |settings| {
+                                                settings.zoom = zoom::clamp(
+                                                    settings.zoom.saturating_sub(zoom::STEP),
+                                                )
+                                            },
+                                            cx,
+                                        )
+                                    }),
+                                    cx,
+                                ))
+                                .child(
+                                    div()
+                                        .w(px(VALUE_WIDTH))
+                                        .flex()
+                                        .justify_center()
+                                        .text_color(rgb(theme::TEXT))
+                                        .child(format!("{}%", settings.zoom)),
+                                )
+                                .child(button(
+                                    "zoom-in",
+                                    "+",
+                                    false,
+                                    Box::new(|this, _, _, cx| {
+                                        this.update(
+                                            |settings| {
+                                                settings.zoom = zoom::clamp(
+                                                    settings.zoom.saturating_add(zoom::STEP),
+                                                )
+                                            },
+                                            cx,
+                                        )
+                                    }),
+                                    cx,
+                                ))
+                                .into_any_element(),
+                        ),
                         row(
                             "Message text size",
                             "Size of message text and most labels.",

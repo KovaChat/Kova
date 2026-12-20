@@ -3,7 +3,7 @@ import SwiftUI
 
 enum SettingsSection: CaseIterable {
     case accounts, profile, account, privacy, encryption, sessions, identity, blockLists, homeserver
-    case appearance, customization, notifications, voice, gifs, emoji, advanced, about
+    case appearance, customization, notifications, voice, gifs, emoji, advanced, support, about
 
     var group: String {
         switch self {
@@ -31,6 +31,7 @@ enum SettingsSection: CaseIterable {
         case .emoji: "Emoji"
         case .gifs: "GIFs"
         case .advanced: "Advanced"
+        case .support: "Support Kith"
         case .about: "About"
         }
     }
@@ -53,6 +54,7 @@ enum SettingsSection: CaseIterable {
         case .emoji: Icons.emoji
         case .gifs: Icons.star
         case .advanced: Icons.settings
+        case .support: Icons.heart
         case .about: Icons.source
         }
     }
@@ -110,6 +112,7 @@ private struct SectionPage: View {
         case .emoji: PacksPage(state: state, roomId: nil, onBack: back)
         case .gifs: GifsPage(state: state, back: back)
         case .advanced: AdvancedPage(state: state, back: back)
+        case .support: SupportPage(state: state, back: back)
         case .about: AboutPage(state: state, back: back)
         }
     }

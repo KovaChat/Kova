@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, Div, SharedString, Stateful, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Div, SharedString, Stateful, div, prelude::*, rgb};
 
 use crate::{
     theme,

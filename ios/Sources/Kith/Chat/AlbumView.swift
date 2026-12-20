@@ -108,7 +108,7 @@ private struct AlbumGrid: View {
     private func open(_ tile: AlbumTile) {
         let visible = tiles.filter { !$0.hidden }
         guard let at = visible.firstIndex(where: { $0.id == tile.id }) else { return }
-        actions?.view(visible.map(\.slide), at: at, spot)
+        actions?.view(visible, at: at, spot)
     }
 }
 

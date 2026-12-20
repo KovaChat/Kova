@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Entity, FontWeight, SharedString, Subscription, Window, div, prelude::*,
-    px, rgb,
+    rgb,
 };
 use kith_core::{Error, JoinMode, MembershipChange, RoomCommand, RoomPreview, RoomRelation};
 

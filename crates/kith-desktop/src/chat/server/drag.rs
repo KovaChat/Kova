@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     App, Context, Div, Entity, Pixels, Point, SharedString, Stateful, WeakEntity, Window, div,
-    prelude::*, px, rgb,
+    prelude::*, rgb,
 };
 use kith_core::{Channel, ChannelKind, Place};
 

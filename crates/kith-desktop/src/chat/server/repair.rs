@@ -1,4 +1,5 @@
-use gpui::{Context, Div, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{Context, Div, div, prelude::*, rgb};
 use kith_core::ServerCommand;
 
 use crate::theme;

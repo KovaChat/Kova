@@ -1,16 +1,23 @@
 package dev.alessiodam.kith.transfers
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -18,18 +25,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import dev.alessiodam.kith.chat.DayLine
 import dev.alessiodam.kith.state.AppState
 import dev.alessiodam.kith.state.closeRoom
 import dev.alessiodam.kith.theme.Icons
+import dev.alessiodam.kith.theme.LocalType
 import dev.alessiodam.kith.theme.Palette
+import dev.alessiodam.kith.theme.Shapes
 import dev.alessiodam.kith.theme.Sizes
 import dev.alessiodam.kith.ui.Button
+import dev.alessiodam.kith.ui.Glyph
 import dev.alessiodam.kith.ui.Header
 import dev.alessiodam.kith.ui.Text
 
 const val MY_DEVICES = "my-devices"
+private val TextWidth = 420.dp
+private val BigIcon = 32.dp
 
 @Composable
 fun DevicesScreen(state: AppState) {
@@ -52,19 +64,7 @@ fun DevicesScreen(state: AppState) {
     ) {
         Header("My devices", back = state::closeRoom)
         if (newest == null) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(Sizes.Padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "Files you send here go straight to your other device.",
-                    color = Palette.Muted,
-                    align = TextAlign.Center,
-                )
-            }
+            NoTransfers(send, Modifier.weight(1f))
         } else {
             LazyColumn(
                 Modifier
@@ -84,15 +84,45 @@ fun DevicesScreen(state: AppState) {
                     }
                 }
             }
+            Button(
+                "Send a file",
+                send,
+                Modifier
+                    .navigationBarsPadding()
+                    .padding(Sizes.Gap)
+                    .fillMaxWidth(),
+                icon = Icons.Send,
+            )
         }
-        Button(
-            "Send a file",
-            send,
+    }
+}
+
+@Composable
+private fun NoTransfers(send: () -> Unit, modifier: Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        Box(
             Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
                 .navigationBarsPadding()
-                .padding(Sizes.Gap)
-                .fillMaxWidth(),
-            icon = Icons.Send,
-        )
+                .padding(Sizes.Padding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                Modifier.widthIn(max = TextWidth),
+                verticalArrangement = Arrangement.spacedBy(Sizes.FieldPadding),
+            ) {
+                Box(
+                    Modifier
+                        .size(Sizes.AvatarCard)
+                        .background(Palette.Field, Shapes.Panel),
+                    contentAlignment = Alignment.Center,
+                ) { Glyph(Icons.Send, size = BigIcon) }
+                Text("Send files to your other devices", style = LocalType.current.title)
+                Text("Files you send here go straight to your other device.", color = Palette.Muted)
+                Button("Send a file", send, icon = Icons.File)
+            }
+        }
     }
 }

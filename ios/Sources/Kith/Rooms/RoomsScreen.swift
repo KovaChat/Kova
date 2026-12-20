@@ -16,9 +16,6 @@ struct RoomsScreen: View {
                 SidebarHeader(view: view, actions: actions)
                 SidebarList(view: view, actions: actions).frame(maxHeight: .infinity)
                 ConnectionLine(connection: view.connection)
-                if height >= tallEnough {
-                    EncryptionLine(recovery: view.recovery, onOpen: actions.encryption)
-                }
                 if height >= tallEnough, view.own != nil, !view.loading {
                     NotifyLine(preferences: state.preferences)
                 }
@@ -50,14 +47,7 @@ struct RoomsScreen: View {
             switcher: { state.page = .find },
             newMessage: { state.page = .find },
             profile: { state.show(.status) },
-            settings: { state.openSettings() },
-            encryption: { recovery in
-                switch recovery {
-                case .incomplete: state.show(.unlock)
-                case .disabled: state.client.enableRecovery()
-                default: state.client.security(command: .verifyOwnDevice(value: nil))
-                }
-            }
+            settings: { state.openSettings() }
         )
     }
 }
@@ -128,27 +118,6 @@ struct ConnectionLine: View {
         case .online, .locked: nil
         case .offline: "No connection, trying again"
         case .failing: "Your homeserver is not answering"
-        }
-    }
-}
-
-private struct EncryptionLine: View {
-    let recovery: RecoveryStatus
-    let onOpen: (RecoveryStatus) -> Void
-
-    var body: some View {
-        if let shown {
-            Separator()
-            MenuRow(shown.icon, shown.text, opens: true) { onOpen(recovery) }
-        }
-    }
-
-    private var shown: (icon: Icon, text: String)? {
-        switch recovery {
-        case .incomplete: (Icons.key, "Unlock encrypted messages")
-        case .disabled: (Icons.shieldLock, "Set up recovery")
-        case .unverified: (Icons.shieldAlert, "Verify this device")
-        default: nil
         }
     }
 }

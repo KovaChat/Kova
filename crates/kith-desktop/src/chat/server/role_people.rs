@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, rgb};
 use kith_core::{Role, Roles};
 
 use crate::{

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
-    AnyElement, ClipboardEntry, Context, ObjectFit, RenderImage, SharedString, div, prelude::*, px,
-    rgb,
+    AnyElement, ClipboardEntry, Context, ObjectFit, RenderImage, SharedString, div, prelude::*, rgb,
 };
 use image::{Frame, Rgba, RgbaImage};
 use kith_core::{ScanFrame, SecurityCommand};

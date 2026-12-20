@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, rgb};
 use jiff::tz::TimeZone;
 use kith_core::{NicknameMap, Notice, RoleChange, StateChange, Verb};
 

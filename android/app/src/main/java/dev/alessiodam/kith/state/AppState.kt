@@ -139,6 +139,7 @@ class AppState(
     internal var followed: String? = null
     private var before: Screen? = null
     var overlay by mutableStateOf<Overlay?>(null)
+    internal var encryptionPrompted = false
     var people by mutableStateOf(PeopleModel(client, ""))
         internal set
     val newVersion = NewVersion(client, preferences, scope)

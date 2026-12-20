@@ -1,4 +1,5 @@
-use gpui::{AnyElement, ClipboardItem, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClipboardItem, Context, SharedString, div, prelude::*, rgb};
 
 use crate::{autostart, theme};
 
@@ -67,7 +68,15 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
             ("Escape", "Close the screen share dialog"),
         ],
     ),
-    ("App", &[("Ctrl+,", "Open settings"), ("Ctrl+Q", "Quit")]),
+    (
+        "App",
+        &[
+            ("Ctrl+,", "Open settings"),
+            ("Ctrl+= / Ctrl+-", "Zoom in or out"),
+            ("Ctrl+0", "Reset the zoom"),
+            ("Ctrl+Q", "Quit"),
+        ],
+    ),
 ];
 
 pub(super) type Toggle = fn(&mut Settings) -> &mut bool;
@@ -85,12 +94,7 @@ impl SettingsView {
         let settings = cx.global::<Settings>().clone();
         match self.shown_section(cx) {
             Section::Homeserver => self.render_homeserver(cx),
-            Section::Accounts => self.render_accounts(cx),
-            Section::Profile => page(
-                "Profile",
-                "How other people see you. Your name and picture are public on your homeserver.",
-                crate::profile::settings_section(cx).into_iter().collect(),
-            ),
+            Section::Accounts | Section::Profile => self.render_accounts(cx),
             Section::Account => self.render_account_page(cx),
             Section::Sessions => self.render_sessions_page(cx),
             Section::Identity => self.render_identity(cx),
@@ -224,6 +228,7 @@ impl SettingsView {
                     })
                     .collect(),
             ),
+            Section::Support => self.render_support(cx),
             Section::About => self.render_about(cx),
             Section::Advanced => page(
                 "Advanced",
@@ -322,7 +327,10 @@ impl SettingsView {
     }
 }
 
-fn render_problem_reports(settings: &Settings, cx: &mut Context<SettingsView>) -> AnyElement {
+pub(super) fn render_problem_reports(
+    settings: &Settings,
+    cx: &mut Context<SettingsView>,
+) -> AnyElement {
     let on = settings.problem_reports == Some(true);
     row(
         "Send anonymous problem reports",

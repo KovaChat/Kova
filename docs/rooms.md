@@ -48,9 +48,10 @@ If you are an admin of your homeserver, **Settings**, **Homeserver** shows when 
 
 ## Make it yours
 
+- Make everything bigger or smaller with **Zoom** under **Settings**, **Appearance**, or with ++ctrl+equal++, ++ctrl+minus++ and ++ctrl+0++.
 - Turn on **Round profile pictures** under **Settings**, **Appearance** to see people and rooms as circles.
 - Turn off **Show room changes** in the same place to hide lines about who joined or left, and about changed room settings.
-- Add a **banner**, a wide picture at the top of your profile, under **Settings**, **Profile**, if your homeserver supports it.
+- Add a **banner**, a wide picture at the top of your profile, in your profile, opened from **Settings**, **Profile** or from your picture at the bottom left, if your homeserver supports it.
 - Set a **nickname** for a person. Only you see it.
 - Use another name and picture in one space with its **Space profile**.
 - Mark rooms as **Favorite** or **Low priority** to sort them.

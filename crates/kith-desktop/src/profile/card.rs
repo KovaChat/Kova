@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     App, ClickEvent, Div, FontWeight, Img, Pixels, Point, SharedString, Stateful, Window, div,
-    linear_color_stop, linear_gradient, prelude::*, px, rgb,
+    linear_color_stop, linear_gradient, prelude::*, rgb,
 };
 use jiff::{Timestamp, tz::TimeZone};
 use kith_core::{MediaRef, MutualRoom, OwnProfile, Role, UserCard};
@@ -35,7 +36,6 @@ const SECTION_GAP: f32 = 12.0;
 const ROW_GAP: f32 = 8.0;
 const LINE_GAP: f32 = 4.0;
 const LABEL_WIDTH: f32 = 112.0;
-const MAX_LISTED: usize = 4;
 
 pub type AvatarClick = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -49,8 +49,8 @@ pub struct CardView {
     local_time: Option<SharedString>,
     role: Option<SharedString>,
     member_since: Option<SharedString>,
-    mutual_servers: Option<SharedString>,
-    mutual_direct: Option<SharedString>,
+    pub mutual_servers: Vec<Arc<str>>,
+    pub mutual_direct: Vec<Arc<str>>,
     pub mutual_rooms: Vec<MutualRoom>,
 }
 
@@ -61,6 +61,14 @@ pub struct OpenCard {
     pub server_id: Option<Arc<str>>,
     pub view: CardView,
     pub presence: Option<PresenceLine>,
+    pub mutual: Option<Mutual>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Mutual {
+    Rooms,
+    Spaces,
+    Direct,
 }
 
 impl CardView {
@@ -75,8 +83,8 @@ impl CardView {
             local_time: None,
             role: None,
             member_since: None,
-            mutual_servers: None,
-            mutual_direct: None,
+            mutual_servers: Vec::new(),
+            mutual_direct: Vec::new(),
             mutual_rooms: Vec::new(),
         }
     }
@@ -123,8 +131,8 @@ impl CardView {
             member_since: card
                 .member_since_ms
                 .and_then(|since| time::date(since, zone)),
-            mutual_servers: listed(&card.mutual_servers),
-            mutual_direct: listed(&card.mutual_direct),
+            mutual_servers: card.mutual_servers.clone(),
+            mutual_direct: card.mutual_direct.clone(),
             mutual_rooms: card.mutual_rooms.clone().unwrap_or_default(),
             ..Self::placeholder(&card.user_id, name, avatar)
         }
@@ -139,15 +147,6 @@ pub fn role_label(level: i64, custom: Option<&str>) -> SharedString {
         (None, Role::Member) => "Member".into(),
         (None, Role::Custom(level)) => format!("Level {level}").into(),
     }
-}
-
-fn listed(names: &[Arc<str>]) -> Option<SharedString> {
-    let shown = names.iter().take(MAX_LISTED).map(|name| &**name);
-    let mut text = shown.collect::<Vec<_>>().join(", ");
-    if names.len() > MAX_LISTED {
-        text.push_str(&format!(" and {} more", names.len() - MAX_LISTED));
-    }
-    (!names.is_empty()).then(|| text.into())
 }
 
 pub fn body(
@@ -166,12 +165,6 @@ pub fn body(
         view.member_since
             .as_ref()
             .map(|since| ("Member since", since)),
-        view.mutual_servers
-            .as_ref()
-            .map(|servers| ("Mutual spaces", servers)),
-        view.mutual_direct
-            .as_ref()
-            .map(|direct| ("Mutual DMs", direct)),
     ]
     .into_iter()
     .flatten()
@@ -408,16 +401,5 @@ mod tests {
         assert_eq!(role_label(0, None).as_ref(), "Member");
         assert_eq!(role_label(25, None).as_ref(), "Level 25");
         assert_eq!(role_label(25, Some("Helper")).as_ref(), "Helper");
-    }
-
-    #[test]
-    fn long_mutual_lists_are_shortened() {
-        let names: Vec<Arc<str>> = ["a", "b", "c", "d", "e", "f"]
-            .into_iter()
-            .map(Arc::from)
-            .collect();
-        assert_eq!(listed(&names).as_deref(), Some("a, b, c, d and 2 more"));
-        assert_eq!(listed(&names[..2]).as_deref(), Some("a, b"));
-        assert_eq!(listed(&[]), None);
     }
 }

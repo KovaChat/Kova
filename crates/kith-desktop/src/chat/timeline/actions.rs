@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, MouseButton, MouseDownEvent, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, MouseButton, MouseDownEvent, div, prelude::*, rgb};
 
 use crate::{
     chat::{ChatView, thread::THREAD_ROWS},

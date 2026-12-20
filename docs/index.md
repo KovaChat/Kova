@@ -109,5 +109,6 @@ Kith has no ads, no analytics and no tracking. The [privacy policy](privacy.md) 
 - Found a bug or want a feature? Open an [issue](https://github.com/KithApp/kith/issues/new/choose).
 - Have a question? Ask in the [discussions](https://github.com/KithApp/kith/discussions).
 - Want to write code? Start with the [contributing guide](https://github.com/KithApp/kith/blob/main/CONTRIBUTING.md).
+- Want to support Kith? Give through [GitHub Sponsors](https://github.com/sponsors/alessiodam) or [Ko-fi](https://ko-fi.com/alessiodam), also linked in the app under **Settings**, **Support Kith**.
 
 Kith is free for any noncommercial purpose, under the [PolyForm Noncommercial license](https://github.com/KithApp/kith/blob/main/LICENSE.md).

@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*, rgb};
 use kith_core::{
     CommandAction, MembershipChange, Moderation, ProfileCommand, SUGGESTION_LIMIT, ServerCommand,
     SlashCommand, command_query, matching_commands,

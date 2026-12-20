@@ -5,9 +5,10 @@ mod waveform;
 
 use std::{path::PathBuf, rc::Rc, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, EventEmitter, ExternalPaths, Pixels, Point, SharedString, Window, div,
-    prelude::*, px,
+    prelude::*,
 };
 use kith_core::{
     CallState, Client, Emoji, Sound, SoundCommand, SoundEvent, SoundPack, SoundPlace, Soundboard,

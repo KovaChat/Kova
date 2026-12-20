@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Div, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Div, SharedString, div, prelude::*, rgb};
 use jiff::Timestamp;
 use kith_core::{Presence, PresenceInfo};
 use rustc_hash::FxHashMap;
@@ -13,6 +14,22 @@ const DOT_RATIO: f32 = 3.0;
 const MIN_DOT: f32 = 11.0;
 const MAX_DOT: f32 = 16.0;
 const DOT_OFFSET: f32 = 2.0;
+pub const PRESENCES: [(&str, Presence, &str, &str); 4] = [
+    ("status-online", Presence::Online, "Online", ""),
+    ("status-idle", Presence::Idle, "Idle", "After 10 min"),
+    (
+        "status-busy",
+        Presence::DoNotDisturb,
+        "Do not disturb",
+        "Mutes alerts",
+    ),
+    (
+        "status-invisible",
+        Presence::Offline,
+        "Invisible",
+        "Appear offline",
+    ),
+];
 
 #[derive(Clone)]
 pub struct PresenceLine {

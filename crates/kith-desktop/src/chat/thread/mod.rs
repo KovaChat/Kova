@@ -5,7 +5,8 @@ mod summary;
 
 use std::sync::Arc;
 
-use gpui::{Context, FollowMode, ListAlignment, ListState, Subscription, Window, prelude::*, px};
+use crate::zoom::px;
+use gpui::{Context, FollowMode, ListAlignment, ListState, Subscription, Window, prelude::*};
 use kith_core::{
     Applied, ListChange, ListFollower, ListKind, MessageId, PersonalDataChoice, PickedFile,
     ThreadCommand, ThreadEvent, TimelineItem,

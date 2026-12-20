@@ -1,12 +1,12 @@
-use gpui::{
-    AnyElement, ClickEvent, Context, FontWeight, SharedString, Window, div, prelude::*, px, rgb,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, ClickEvent, Context, SharedString, Window, div, prelude::*, rgb};
 use kith_core::{ChannelKind, RoomSummary};
 
 use crate::{
     avatar::Avatar,
     icons::{self, Icon},
     logo, people, skeleton, theme,
+    ui::empty::{big_icon, text, title},
 };
 
 use super::{
@@ -254,6 +254,32 @@ impl ChatView {
                 .into_any_element(),
         )
     }
+
+    pub(super) fn render_no_transfers(&self, cx: &mut Context<Self>) -> AnyElement {
+        centered(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(GAP))
+                .child(big_icon(icons::SEND))
+                .child(title("Send files to your other devices"))
+                .child(text(
+                    "Files you send here go straight to your other device.",
+                ))
+                .child(div().mt(px(PADDING)).child(action(
+                    "send-to-devices",
+                    icons::FILE,
+                    "Send a file",
+                    "",
+                    |this, _, cx| {
+                        let own_id = people::own_id(cx).unwrap_or_default();
+                        this.pick_to_send(own_id, cx);
+                    },
+                    cx,
+                )))
+                .into_any_element(),
+        )
+    }
 }
 
 fn centered(content: AnyElement) -> AnyElement {
@@ -266,41 +292,6 @@ fn centered(content: AnyElement) -> AnyElement {
         .p(px(PADDING))
         .overflow_y_scroll()
         .child(div().w(px(WIDTH)).max_w_full().child(content))
-        .into_any_element()
-}
-
-fn big_icon(icon: impl IntoElement) -> AnyElement {
-    div()
-        .flex()
-        .items_center()
-        .justify_center()
-        .size(px(ICON_SIZE))
-        .rounded(px(theme::RADIUS))
-        .bg(rgb(theme::FIELD))
-        .text_size(px(theme::TITLE_TEXT_SIZE * 1.5))
-        .text_color(rgb(theme::TEXT_SECONDARY))
-        .child(icon)
-        .into_any_element()
-}
-
-fn title(text: impl Into<SharedString>) -> AnyElement {
-    div()
-        .mt(px(GAP))
-        .w_full()
-        .whitespace_normal()
-        .text_size(px(theme::TITLE_TEXT_SIZE))
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_color(rgb(theme::TEXT_BRIGHT))
-        .child(text.into())
-        .into_any_element()
-}
-
-fn text(text: &'static str) -> AnyElement {
-    div()
-        .w_full()
-        .whitespace_normal()
-        .text_color(rgb(theme::MUTED))
-        .child(text)
         .into_any_element()
 }
 

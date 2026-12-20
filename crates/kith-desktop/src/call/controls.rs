@@ -1,4 +1,5 @@
-use gpui::{Div, WeakEntity, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{Div, WeakEntity, div, prelude::*, rgb};
 use kith_core::CallState;
 
 use crate::{icons, theme};

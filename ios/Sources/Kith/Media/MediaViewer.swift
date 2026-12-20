@@ -10,9 +10,15 @@ struct Pull {
     let ended: (CGFloat) -> Void
 }
 
+struct ViewerPage {
+    let slide: AlbumMedia
+    let title: String
+    var time: String?
+}
+
 struct MediaViewer: View {
     let state: AppState
-    let slides: [AlbumMedia]
+    let slides: [ViewerPage]
     let at: Int
     let spot: PictureSpot
     let onClosed: () -> Void
@@ -24,7 +30,7 @@ struct MediaViewer: View {
 
 private struct Viewer: View {
     let state: AppState
-    let slides: [AlbumMedia]
+    let slides: [ViewerPage]
     let spot: PictureSpot
     let onClosed: () -> Void
     private let first: Int
@@ -37,7 +43,7 @@ private struct Viewer: View {
     @State private var moving = true
     @State private var closing = false
 
-    init(state: AppState, slides: [AlbumMedia], at: Int, spot: PictureSpot, onClosed: @escaping () -> Void) {
+    init(state: AppState, slides: [ViewerPage], at: Int, spot: PictureSpot, onClosed: @escaping () -> Void) {
         self.state = state
         self.slides = slides
         self.spot = spot
@@ -83,7 +89,7 @@ private struct Viewer: View {
 
     @ViewBuilder private func page(_ index: Int) -> some View {
         let pull = Pull(moved: pulled, ended: released)
-        switch slides[index] {
+        switch slides[index].slide {
         case .picture(let image):
             Zoomable(
                 state: state, media: image.media, preview: index == first ? spot.picture : nil, area: area,
@@ -127,13 +133,17 @@ private struct Viewer: View {
     }
 
     private var controls: some View {
-        let slide = slides[at]
+        let page = slides[at]
+        let slide = page.slide
         return VStack(spacing: Sizes.gap) {
             HStack(spacing: 0) {
-                IconButton(Icons.close, "Close", color: Palette.textBright, onClick: close)
-                Line(slide.name, style: .title)
-                    .padding(.horizontal, Sizes.gap)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    Line(page.title, style: .strong)
+                    if let time = page.time { Line(time, style: .small, color: Palette.textSecondary) }
+                }
+                .accessibilityElement(children: .combine)
+                .padding(.horizontal, Sizes.gap)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if case .picture(let image) = slide {
                     let favorite = state.gifs.isFavorite(image.media.key)
                     IconButton(
@@ -142,9 +152,10 @@ private struct Viewer: View {
                         color: Palette.textBright
                     ) { state.gifs.toggleFavorite(gifOf(image)) }
                 }
-                IconButton(Icons.download, "Download", color: Palette.textBright) {
+                IconButton(Icons.download, "Save", color: Palette.textBright) {
                     state.files.use(slide.media, slide.name, .save)
                 }
+                IconButton(Icons.close, "Close", color: Palette.textBright, onClick: close)
             }
             .padding(.horizontal, Sizes.gap / 2)
             .background(Palette.scrim.ignoresSafeArea(edges: .top))
@@ -164,7 +175,7 @@ private struct Viewer: View {
     }
 
     private func place() -> CGRect? {
-        guard Motion.on, spot.picture != nil, case .picture(let image) = slides[at] else { return nil }
+        guard Motion.on, spot.picture != nil, case .picture(let image) = slides[at].slide else { return nil }
         return spot.frame(of: image.media.key)?.offsetBy(dx: -area.minX, dy: -area.minY)
     }
 
@@ -176,7 +187,7 @@ private struct Viewer: View {
             return
         }
         DispatchQueue.main.async {
-            spot.lent = slides[at].media.key
+            spot.lent = slides[at].slide.media.key
             withAnimation(Motion.move(Motion.Time.open)) { open = true } completion: { moving = false }
         }
     }
@@ -189,7 +200,7 @@ private struct Viewer: View {
             onClosed()
             return
         }
-        spot.lent = slides[at].media.key
+        spot.lent = slides[at].slide.media.key
         withAnimation(Motion.move(Motion.Time.close)) { open = false } completion: {
             spot.lent = nil
             DispatchQueue.main.async(execute: onClosed)

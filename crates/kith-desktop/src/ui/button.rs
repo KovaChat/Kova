@@ -1,9 +1,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::zoom::px;
 use gpui::{
     AnyView, App, Context, DispatchPhase, Div, ElementId, FontWeight, Global, MouseButton,
-    MouseDownEvent, Pixels, Point, SharedString, Stateful, Window, canvas, div, prelude::*, px,
-    rgb,
+    MouseDownEvent, Pixels, Point, SharedString, Stateful, Window, canvas, div, prelude::*, rgb,
 };
 use kith_core::one_line;
 

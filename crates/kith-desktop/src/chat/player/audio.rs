@@ -1,6 +1,7 @@
 use std::{rc::Rc, sync::Arc};
 
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, rgb};
 use kith_core::MediaRef;
 
 use crate::{chat::ChatView, icons, theme};

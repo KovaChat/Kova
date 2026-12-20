@@ -1,6 +1,7 @@
+use crate::zoom::px;
 use gpui::{
     AnyElement, ClipboardItem, Context, Entity, Focusable, MouseButton, SharedString, Subscription,
-    Window, div, prelude::*, px, rgb,
+    Window, div, prelude::*, rgb,
 };
 use kith_core::{Presence, ProfileCommand};
 
@@ -8,7 +9,7 @@ use crate::{
     icons,
     input::{Submitted, TextInput},
     profile::{
-        PresenceLine, ProfileStore,
+        PRESENCES, PresenceLine, ProfileStore,
         card::{self, CardView},
         status_dot,
     },
@@ -34,22 +35,6 @@ const DOT_SIZE: f32 = 8.0;
 const ROW_GAP: f32 = 10.0;
 const HINT_PADDING: f32 = 6.0;
 const LABEL_PADDING: f32 = 8.0;
-const PRESENCES: [(&str, Presence, &str, &str); 4] = [
-    ("status-online", Presence::Online, "Online", ""),
-    ("status-idle", Presence::Idle, "Idle", "After 10 min"),
-    (
-        "status-busy",
-        Presence::DoNotDisturb,
-        "Do not disturb",
-        "Mutes alerts",
-    ),
-    (
-        "status-invisible",
-        Presence::Offline,
-        "Invisible",
-        "Appear offline",
-    ),
-];
 const RECOVERY_HINT: &str = "Set up recovery first if you have not, or you may lose access to your encrypted messages on this device.";
 
 pub struct ProfilePopover {

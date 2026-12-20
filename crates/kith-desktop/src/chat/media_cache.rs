@@ -76,10 +76,17 @@ impl MediaCache {
             cx.drop_image(blur, None);
         }
         for (_, state) in self.entries.drain() {
-            if let MediaState::Ready(ImageSource::Render(image)) = state {
-                cx.drop_image(image, None);
+            if let MediaState::Ready(image) = state {
+                release(image, cx);
             }
         }
+    }
+}
+
+pub fn release(image: ImageSource, cx: &mut App) {
+    match image {
+        ImageSource::Render(image) => cx.drop_image(image, None),
+        image => image.remove_asset(cx),
     }
 }
 

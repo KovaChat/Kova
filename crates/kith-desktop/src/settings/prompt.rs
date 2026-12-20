@@ -1,8 +1,9 @@
 use std::{path::PathBuf, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, Entity, Focusable, KeyDownEvent, SharedString, Stateful,
-    Subscription, Window, div, prelude::*, px, rgb,
+    Subscription, Window, div, prelude::*, rgb,
 };
 use kith_core::{
     AccountCommand, Contact, EmailCommand, GifCommand, IdentityCommand, SecurityCommand,

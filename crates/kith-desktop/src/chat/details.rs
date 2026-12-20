@@ -1,4 +1,5 @@
-use gpui::{AnyElement, ClipboardItem, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, ClipboardItem, Context, SharedString, div, prelude::*, rgb};
 use kith_core::{MessageCommand, MessageEvent, MessageId};
 
 use crate::{

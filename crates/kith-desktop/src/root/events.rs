@@ -66,7 +66,7 @@ impl Root {
             }
             Event::LoggedIn { user_id } => {
                 people::set_homeserver_admin(false, cx);
-                self.previous_chat = None;
+                self.release_chats(cx);
                 self.qr = None;
                 if let Some(notice) = self.ended_notice(cx) {
                     self.toasts.error(notice, cx);

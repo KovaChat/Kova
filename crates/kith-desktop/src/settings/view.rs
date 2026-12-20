@@ -1,8 +1,9 @@
 use std::rc::Rc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, Context, Div, Entity, EventEmitter, FocusHandle, Focusable, SharedString,
-    Subscription, Window, div, prelude::*, px, rgb,
+    Subscription, Window, div, prelude::*, rgb,
 };
 use kith_core::{
     AccountCommand, AccountDetails, AdminUser, Client, EmailCommand, ExploreCommand, GifCommand,
@@ -24,8 +25,8 @@ use crate::{
 };
 
 use super::{
-    CloseSettings, Settings, block_lists::BlockListFields, emails::Emails, login_code::ShownCode,
-    prompt::Prompt, recovery_key::ShownKey, sessions::Session,
+    CloseSettings, EditProfile, Settings, block_lists::BlockListFields, emails::Emails,
+    login_code::ShownCode, prompt::Prompt, recovery_key::ShownKey, sessions::Session,
 };
 
 pub const CONTEXT: &str = "Settings";
@@ -55,6 +56,7 @@ pub enum Section {
     Emoji,
     Shortcuts,
     Advanced,
+    Support,
     About,
 }
 
@@ -86,6 +88,7 @@ const NAV_GROUPS: [(&str, &[NavItem]); 2] = [
             (Section::Emoji, "Emoji"),
             (Section::Shortcuts, "Keyboard shortcuts"),
             (Section::Advanced, "Advanced"),
+            (Section::Support, "Support Kith"),
             (Section::About, "About"),
         ],
     ),
@@ -285,6 +288,7 @@ impl SettingsView {
     pub(super) fn shown_section(&self, cx: &App) -> Section {
         match self.section {
             Section::Homeserver if !people::is_homeserver_admin(cx) => Section::Accounts,
+            Section::Profile => Section::Accounts,
             section => section,
         }
     }
@@ -300,7 +304,13 @@ impl SettingsView {
                 .children(sections.iter().filter(shown).map(|(section, label)| {
                     let section = *section;
                     nav_row(label, current == section)
-                        .on_click(cx.listener(move |this, _, _, cx| this.select(section, cx)))
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            if section == Section::Profile {
+                                window.dispatch_action(Box::new(EditProfile), cx);
+                            } else {
+                                this.select(section, cx);
+                            }
+                        }))
                         .child(*label)
                 }));
         }

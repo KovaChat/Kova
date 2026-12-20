@@ -322,7 +322,7 @@ impl Engine {
             (Command::Recover(key), Some(open)) => open.recover(key, &events),
             (Command::EnableRecovery, Some(open)) => open.enable_recovery(&events),
             (Command::Membership(change), Some(open)) => open.change_membership(change, &events),
-            (Command::LoadOlder, Some(open)) => open.load_older(&events),
+            (Command::LoadOlder, Some(open)) => open.load_older(),
             (Command::JoinCall(room_id, arrival), Some(open)) => {
                 open.join_call(room_id, arrival, &events).await
             }

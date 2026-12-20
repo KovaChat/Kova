@@ -54,6 +54,7 @@ enum class Section(val group: String, val label: String, val icon: Icon) {
     Gifs("App", "GIFs", Icons.Star),
     Emoji("App", "Emoji", Icons.Emoji),
     Advanced("App", "Advanced", Icons.Settings),
+    Support("App", "Support Kith", Icons.Heart),
     About("App", "About", Icons.Source),
 }
 
@@ -106,6 +107,7 @@ private fun SectionPage(
     Section.Gifs -> GifsPage(state, back)
     Section.Homeserver -> HomeserverPage(state, back)
     Section.Advanced -> AdvancedPage(state, back)
+    Section.Support -> SupportPage(state, back)
     Section.About -> AboutPage(state, back)
 }
 

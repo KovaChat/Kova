@@ -185,15 +185,17 @@ private struct InboxItem: View {
         let text = Text(highlighted(entry.text, words))
             .type(.body, color: entry.read ? Palette.textSecondary : Palette.text)
             .lineLimit(textLines)
-            .frame(maxWidth: .infinity, alignment: .leading)
         HStack(alignment: .top, spacing: Sizes.gap) {
             Circle()
                 .fill(entry.read ? .clear : Palette.textBright)
                 .frame(width: dotSize, height: dotSize)
                 .frame(width: Sizes.avatarSmall, height: dotLine)
             if state.rooms.room(entry.roomId)?.directUser != nil {
-                text
-                Line(time, style: .small)
+                HStack(alignment: .firstTextBaseline, spacing: Sizes.gap) {
+                    text
+                    Line(time, style: .small).layoutPriority(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Avatar(entry.senderId, entry.senderAvatar, size: Sizes.avatarTimeline, around: Palette.surface)
                 VStack(alignment: .leading, spacing: 0) {
@@ -202,7 +204,7 @@ private struct InboxItem: View {
                         Line(time, style: .small).layoutPriority(1)
                         if let note { Line(note, style: .small) }
                     }
-                    text
+                    text.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

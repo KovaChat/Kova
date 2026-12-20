@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, FontWeight, SharedString, div, prelude::*, px, relative, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, FontWeight, SharedString, div, prelude::*, relative, rgb};
 use kith_core::{MessageId, Poll, PollCommand};
 
 use crate::{icons, theme, ui::radio};

@@ -1,8 +1,7 @@
 use std::{ops::Range, path::PathBuf};
 
-use gpui::{
-    AnyElement, Context, Focusable, ObjectFit, Window, div, prelude::*, px, rgb, uniform_list,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Focusable, ObjectFit, Window, div, prelude::*, rgb, uniform_list};
 use kith_core::{EditReport, PackEdit};
 
 use crate::{

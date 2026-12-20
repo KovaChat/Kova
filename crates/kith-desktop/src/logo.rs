@@ -1,6 +1,7 @@
 use std::sync::{Arc, LazyLock};
 
-use gpui::{Image, ImageFormat, Img, img, prelude::*, px};
+use crate::zoom::px;
+use gpui::{Image, ImageFormat, Img, img, prelude::*};
 
 const WORDMARK_ASPECT: f32 = 198.0 / 96.0;
 

@@ -20,7 +20,8 @@ mod row;
 
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, rgb};
 use jiff::{Timestamp, ZonedDateTime, tz::TimeZone};
 use kith_core::{NicknameMap, TimelineItem};
 

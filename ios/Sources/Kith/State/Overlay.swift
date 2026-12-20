@@ -36,6 +36,7 @@ struct Overlay: Identifiable {
         case leaveSpace(id: String, name: String)
         case status
         case unlock
+        case unverified
         case scanToLink
         case scanToLogIn
         case asked(AskedForm)
@@ -45,7 +46,7 @@ struct Overlay: Identifiable {
         case transferMenu(Transfer)
         case sound(userId: String, name: String)
         case jumpToDate(DateJump)
-        case viewer([AlbumMedia], at: Int, PictureSpot)
+        case viewer([ViewerPage], at: Int, PictureSpot)
         case profile(userId: String, name: String, avatar: MediaRef?)
     }
 }

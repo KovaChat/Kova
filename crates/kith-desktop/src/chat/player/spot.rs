@@ -42,6 +42,10 @@ impl Spot {
     pub fn in_thread(&self) -> bool {
         self.in_thread
     }
+
+    pub fn part(&self) -> usize {
+        self.item
+    }
 }
 
 fn media_key(content: &Content, item: usize) -> Option<&str> {

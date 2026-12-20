@@ -1,8 +1,9 @@
 use std::{sync::Arc, time::Instant};
 
+use crate::zoom::{px, unzoom};
 use gpui::{
     AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, ObjectFit, SharedString, Window,
-    canvas, div, prelude::*, px, rgb,
+    canvas, div, prelude::*, rgb,
 };
 use kith_core::{Gif, GifCommand};
 
@@ -37,7 +38,7 @@ impl GifBrowser {
         let known = self.viewport;
         let probe = canvas(
             move |bounds, _, cx| {
-                let size = (f32::from(bounds.size.width), f32::from(bounds.size.height));
+                let size = (unzoom(bounds.size.width), unzoom(bounds.size.height));
                 if size != known {
                     cx.defer(move |cx| {
                         let _ = entity.update(cx, |this, cx| {
@@ -106,7 +107,7 @@ impl GifBrowser {
             .rects
             .first()
             .map_or(f32::from(self.tile_size), |rect| rect.width);
-        let width = (width * window.scale_factor()).ceil() as u32;
+        let width = (width * crate::zoom::factor() * window.scale_factor()).ceil() as u32;
         cx.spawn(async move |this, cx| {
             let player = cx
                 .background_executor()
@@ -124,7 +125,7 @@ impl GifBrowser {
         if self.layout.rects.len() != self.items.len() {
             return Vec::new();
         }
-        let top = -f32::from(self.scroll.offset().y) - PADDING;
+        let top = -unzoom(self.scroll.offset().y) - PADDING;
         let bottom = top + self.viewport.1;
         if self.view == View::Klipy && bottom + LOAD_MORE_DISTANCE > self.layout.height {
             self.klipy_load_more();

@@ -1,9 +1,10 @@
 use std::{cell::Cell, rc::Rc};
 
+use crate::zoom::{px, unzoom};
 use gpui::{
     AnyElement, App, ClickEvent, Context, Div, Entity, EntityId, EventEmitter, FocusHandle,
     KeyBinding, MouseButton, MouseDownEvent, SharedString, Task, WeakEntity, Window, actions,
-    canvas, div, prelude::*, px, rgb,
+    canvas, div, prelude::*, rgb,
 };
 use kith_core::{CallState, VideoFeed};
 
@@ -304,7 +305,7 @@ impl CallStage {
         let area = self.area.clone();
         canvas(
             move |bounds, _, cx| {
-                let size = (f32::from(bounds.size.width), f32::from(bounds.size.height));
+                let size = (unzoom(bounds.size.width), unzoom(bounds.size.height));
                 if area.get() != size {
                     area.set(size);
                     cx.notify(stage);

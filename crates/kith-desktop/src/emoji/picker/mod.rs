@@ -4,11 +4,12 @@ mod stickers;
 
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     Anchor, App, BorrowAppContext, Context, Entity, EventEmitter, FocusHandle, Focusable,
     KeyBinding, ListAlignment, ListOffset, ListState, MouseButton, Pixels, Point, ScrollStrategy,
     SharedString, Subscription, UniformListScrollHandle, Window, actions, anchored, deferred, div,
-    prelude::*, px,
+    prelude::*,
 };
 use kith_core::{Emoji, EmojiCategory, EmojiCommand, MediaRef, Sticker, search_emoji};
 

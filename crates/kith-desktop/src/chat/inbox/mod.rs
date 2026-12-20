@@ -3,9 +3,9 @@ mod rows;
 
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     App, Context, FocusHandle, KeyBinding, ListAlignment, ListOffset, ListState, Window, actions,
-    px,
 };
 use jiff::{Timestamp, ZonedDateTime};
 use kith_core::{
@@ -46,7 +46,7 @@ pub struct Inbox {
     selected: Option<Arc<str>>,
     selected_row: Option<usize>,
     hovered: Option<usize>,
-    list: ListState,
+    pub(super) list: ListState,
     focus: FocusHandle,
     status: Status,
     next: Option<Arc<str>>,

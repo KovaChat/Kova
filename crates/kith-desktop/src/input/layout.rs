@@ -1,6 +1,7 @@
 use std::ops::Range;
 
-use gpui::{App, Bounds, Pixels, Point, TextAlign, Window, WrappedLine, point, px};
+use crate::zoom::px;
+use gpui::{App, Bounds, Pixels, Point, TextAlign, Window, WrappedLine, point};
 
 use super::text::previous_grapheme;
 

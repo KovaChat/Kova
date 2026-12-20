@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, SharedString, Window, div, prelude::*, rgb};
 use kith_core::{Emoji, Mention, SlashCommand, mention_query, suggest_people, suggest_rooms};
 
 use crate::{

@@ -43,7 +43,7 @@ pub struct MessageRow {
     pub avatar: Avatar,
     pub(super) mentions_me: bool,
     pub(super) timestamp_ms: u64,
-    pub(super) time: SharedString,
+    pub time: SharedString,
     pub content: Content,
     pub(super) body_color: u32,
     pub(super) state: SendState,
@@ -123,6 +123,7 @@ impl GalleryRow {
                 GalleryItem::Image(image) => row.slides.push(GalleryMedia {
                     item,
                     media: SlideMedia::Picture {
+                        name: image.name.into(),
                         size: image.width.zip(image.height),
                         animated: image.animated,
                         media: image.media,
@@ -148,6 +149,13 @@ impl GalleryRow {
 
     pub fn slides(&self) -> impl Iterator<Item = &SlideMedia> {
         self.slides.iter().map(|slide| &slide.media)
+    }
+
+    pub fn picture_name(&self, item: usize) -> Option<SharedString> {
+        self.slides.iter().find_map(|slide| match &slide.media {
+            SlideMedia::Picture { name, .. } if slide.item == item => Some(name.clone()),
+            _ => None,
+        })
     }
 
     pub fn media_key(&self, item: usize) -> Option<&str> {

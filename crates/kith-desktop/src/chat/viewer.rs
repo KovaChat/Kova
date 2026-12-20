@@ -1,21 +1,60 @@
 use std::{cell::Cell, collections::hash_map::Entry, rc::Rc, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
-    AnyElement, App, Bounds, ContentMask, Context, DevicePixels, ImageSource, ObjectFit, Pixels,
-    RenderImage, Size, Window, canvas, div, img, prelude::*, px, rgb, size,
+    AnyElement, App, Bounds, ContentMask, Context, DevicePixels, Div, FontWeight, ImageSource,
+    ObjectFit, Pixels, RenderImage, SharedString, Size, Window, canvas, div, img, prelude::*, rgb,
+    size,
 };
 use kith_core::MediaRef;
 
 use crate::{
+    icons,
     motion::{Glide, PICTURE_CLOSES, PICTURE_OPENS, between},
     skeleton, theme,
-    ui::page_close,
+    ui::{icon_button, page_close},
 };
 
-use super::{ChatView, media_cache::MediaState, player::Spot};
+use super::{
+    ChatView,
+    media_cache::MediaState,
+    player::Spot,
+    timeline::{Content, Row},
+};
 
-const PADDING: f32 = 48.0;
+const PADDING: f32 = 64.0;
 const SAME_SHAPE: f32 = 0.02;
+const SMALLEST_SIDE: i32 = 320;
+const BAR_PADDING: f32 = 20.0;
+const BAR_CLEARS_CLOSE: f32 = 80.0;
+const BAR_GAP: f32 = 12.0;
+
+pub struct Caption {
+    title: SharedString,
+    detail: Option<SharedString>,
+    file: Option<SharedString>,
+}
+
+pub fn caption_text(caption: &Caption) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .min_w_0()
+        .child(
+            div()
+                .truncate()
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::TEXT_BRIGHT))
+                .child(caption.title.clone()),
+        )
+        .children(caption.detail.clone().map(|detail| {
+            div()
+                .truncate()
+                .text_size(px(theme::SMALL_TEXT_SIZE))
+                .text_color(rgb(theme::TEXT_SECONDARY))
+                .child(detail)
+        }))
+}
 
 type PixelSize = Size<DevicePixels>;
 
@@ -26,6 +65,8 @@ struct Thumbnail {
 }
 
 pub struct Viewer {
+    media: MediaRef,
+    caption: Option<Caption>,
     key: Arc<str>,
     size: Option<(u32, u32)>,
     spot: Option<Spot>,
@@ -61,6 +102,7 @@ impl ChatView {
         media: MediaRef,
         size: Option<(u32, u32)>,
         spot: Option<Spot>,
+        title: Option<SharedString>,
         cx: &mut Context<Self>,
     ) {
         for thumbnail in [true, false] {
@@ -77,14 +119,81 @@ impl ChatView {
             entry.insert(MediaState::Loading);
             self.client.load_media(media.clone(), false);
         }
+        let caption = match (&spot, title) {
+            (_, Some(title)) => Some(Caption {
+                title,
+                detail: None,
+                file: None,
+            }),
+            (Some(spot), None) => self.caption(spot),
+            (None, None) => None,
+        };
         self.viewer = Some(Viewer {
-            key: media.key,
+            key: media.key.clone(),
+            media,
+            caption,
             size,
             spot,
             thumbnail: Rc::default(),
             open: Glide::new(0.0, 1.0, PICTURE_OPENS, cx),
         });
         cx.notify();
+    }
+
+    pub fn caption(&self, spot: &Spot) -> Option<Caption> {
+        let index = if spot.in_thread() {
+            self.thread_row_index(spot.message())
+        } else {
+            self.rows
+                .iter()
+                .position(|row| matches!(row, Row::Message(row) if &row.id == spot.message()))
+        }?;
+        let Some(Row::Message(row)) = self.row_at(index) else {
+            return None;
+        };
+        let file = match &row.content {
+            Content::Image { name, .. } => Some(name.clone()),
+            Content::Gallery(gallery) => gallery.picture_name(spot.part()),
+            _ => None,
+        };
+        Some(Caption {
+            title: row.sender_name.clone(),
+            detail: Some(row.time.clone()),
+            file,
+        })
+    }
+
+    fn render_viewer_bar(&self, viewer: &Viewer, open: f32, cx: &mut Context<Self>) -> AnyElement {
+        let caption = viewer.caption.as_ref();
+        let save = caption
+            .and_then(|caption| caption.file.clone())
+            .map(|file| (viewer.media.clone(), file));
+        div()
+            .id("viewer-bar")
+            .absolute()
+            .top_0()
+            .left_0()
+            .right_0()
+            .flex()
+            .items_center()
+            .gap(px(BAR_GAP))
+            .pl(px(BAR_PADDING))
+            .pr(px(BAR_CLEARS_CLOSE))
+            .py(px(BAR_PADDING))
+            .opacity(open)
+            .on_click(|_, _, cx| cx.stop_propagation())
+            .children(caption.map(caption_text))
+            .child(div().flex_1())
+            .children(save.map(|(media, file)| {
+                icon_button("viewer-save", icons::DOWNLOAD, "Save")
+                    .tab_index(0)
+                    .on_click(
+                        cx.listener(move |this, _, _, cx| {
+                            this.save(media.clone(), file.clone(), cx)
+                        }),
+                    )
+            }))
+            .into_any_element()
     }
 
     pub fn is_viewing(&self) -> bool {
@@ -142,6 +251,7 @@ impl ChatView {
                         .on_click(cx.listener(|this, _, _, cx| this.close_viewer(cx)))
                 })
                 .child(content)
+                .child(self.render_viewer_bar(viewer, open, cx))
                 .child(
                     page_close("viewer-close")
                         .opacity(open)
@@ -164,10 +274,10 @@ fn render_picture(
                 .into_iter()
                 .find_map(|(small, image)| Some((small, decoded(image, window, cx)?)))?;
             let own = image.size(0);
-            let size = match announced {
+            let size = at_least(match announced {
                 Some(announced) if small => full_size(own, announced),
                 _ => own,
-            };
+            });
             let place = ObjectFit::ScaleDown.get_bounds(area.dilate(px(-PADDING)), size);
             let (bounds, visible) = match thumbnail.get() {
                 Some(from) => (
@@ -186,6 +296,7 @@ fn render_picture(
                 .w(bounds.size.width)
                 .h(bounds.size.height)
                 .object_fit(ObjectFit::Contain)
+                .rounded(px(theme::RADIUS))
                 .into_any_element();
             window.with_content_mask(mask, |window| {
                 picture.layout_as_root(bounds.size.into(), window, cx);
@@ -212,6 +323,15 @@ fn decoded(image: ImageSource, window: &mut Window, cx: &mut App) -> Option<Arc<
     }
 }
 
+fn at_least(shown: PixelSize) -> PixelSize {
+    let longest = shown.width.0.max(shown.height.0);
+    if longest <= 0 || longest >= SMALLEST_SIDE {
+        return shown;
+    }
+    let scale = |side: i32| DevicePixels(side * SMALLEST_SIDE / longest);
+    size(scale(shown.width.0), scale(shown.height.0))
+}
+
 fn full_size(thumbnail: PixelSize, (width, height): (u32, u32)) -> PixelSize {
     let (Ok(width), Ok(height)) = (i32::try_from(width), i32::try_from(height)) else {
         return thumbnail;
@@ -230,6 +350,14 @@ fn full_size(thumbnail: PixelSize, (width, height): (u32, u32)) -> PixelSize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn small_pictures_grow_to_a_readable_size() {
+        let pixels = |width, height| size(DevicePixels(width), DevicePixels(height));
+        assert_eq!(at_least(pixels(64, 32)), pixels(320, 160));
+        assert_eq!(at_least(pixels(800, 500)), pixels(800, 500));
+        assert_eq!(at_least(pixels(0, 0)), pixels(0, 0));
+    }
 
     #[test]
     fn an_announced_size_counts_only_when_it_fits_the_thumbnail() {

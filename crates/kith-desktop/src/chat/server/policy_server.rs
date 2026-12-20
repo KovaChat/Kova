@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Window, div, prelude::*, rgb};
 use kith_core::RoomCommand;
 
 use crate::{icons, server_features, theme};

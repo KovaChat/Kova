@@ -7,9 +7,10 @@ mod picker;
 
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, App, BorrowAppContext, ElementId, Entity, Global, ObjectFit, RenderImage,
-    SharedString, Window, div, prelude::*, px,
+    SharedString, Window, div, prelude::*,
 };
 use image::{Frame, ImageFormat, imageops::FilterType};
 use kith_core::{

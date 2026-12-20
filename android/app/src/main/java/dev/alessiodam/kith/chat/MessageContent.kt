@@ -22,6 +22,7 @@ import dev.alessiodam.kith.core.Message
 import dev.alessiodam.kith.core.MessageBody
 import dev.alessiodam.kith.core.SendState
 import dev.alessiodam.kith.core.Video
+import dev.alessiodam.kith.media.Caption
 import dev.alessiodam.kith.media.Use
 import dev.alessiodam.kith.theme.Icon
 import dev.alessiodam.kith.theme.Icons
@@ -58,7 +59,7 @@ fun MessageContent(row: ChatRow.Text, revealed: Set<Int>) {
     val show = { actions.showMedia(message.id, true) }
     when (val body = message.body) {
         is MessageBody.Text -> Unit
-        is MessageBody.Image -> PictureOf(body.value, hidden, show)
+        is MessageBody.Image -> PictureOf(body.value, captionOf(row), hidden, show)
         is MessageBody.Video -> VideoOf(body.value, hidden, show)
         is MessageBody.Audio -> AudioCard(body.value, actions.files)
         is MessageBody.File -> FileCard(body.value)
@@ -80,8 +81,8 @@ fun MessageContent(row: ChatRow.Text, revealed: Set<Int>) {
 }
 
 @Composable
-private fun PictureOf(image: Image, hidden: Boolean, onShow: () -> Unit) =
-    if (hidden) HiddenPicture(image, onShow) else PictureAttachment(image)
+private fun PictureOf(image: Image, caption: Caption, hidden: Boolean, onShow: () -> Unit) =
+    if (hidden) HiddenPicture(image, onShow) else PictureAttachment(image, caption)
 
 @Composable
 private fun VideoOf(video: Video, hidden: Boolean, onShow: () -> Unit) =

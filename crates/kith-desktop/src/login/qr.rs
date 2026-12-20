@@ -1,8 +1,9 @@
 use std::rc::Rc;
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Div, Entity, EventEmitter, FocusHandle, Focusable, SharedString,
-    Subscription, Window, div, prelude::*, px, rgb,
+    Subscription, Window, div, prelude::*, rgb,
 };
 use kith_core::{Client, QrImage, QrLoginCommand, QrLoginEvent};
 

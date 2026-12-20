@@ -1,4 +1,5 @@
-use gpui::{AnyElement, App, Context, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, App, Context, div, prelude::*, rgb};
 use kith_core::{Emoji, EmojiCommand, MAX_QUICK_REACTIONS};
 
 use crate::{

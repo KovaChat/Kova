@@ -1,4 +1,5 @@
-use gpui::{AnyElement, Context, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, div, prelude::*, rgb};
 use kith_core::{Contact, ContactKind, IdentityCommand, IdentityEvent, IdentityServer};
 
 use crate::{errors, theme};

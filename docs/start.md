@@ -2,7 +2,7 @@
 
 [Install Kith](install.md) first. Then you need a Matrix account, which takes a minute.
 
-The first time you open Kith, it asks if it may send [anonymous problem reports](privacy.md#problem-reports). You decide, and you can change it later under **Settings**, **Privacy**.
+The first time you open Kith, it asks if it may send [anonymous problem reports](privacy.md#problem-reports). You decide, and you can change it later under **Settings**, **Privacy**. Then it asks how it should look: the zoom, compact or comfortable messages, the shape of profile pictures and the clock. All of it can be changed later under **Settings**, **Appearance**.
 
 ## Log in
 
@@ -19,6 +19,8 @@ On a new device, your older encrypted messages stay locked until you prove that 
 
 - your **recovery key**, or
 - another device where you are logged in, to **verify** with.
+
+Kith asks right after you log in. Until it is done, a red banner at the top of the window reminds you, because messages may look broken without the keys.
 
 If this is your first Matrix device, open **Settings**, **Encryption** and choose **Set up recovery**. Keep the key somewhere safe. Without it and without another device, nobody can get your encrypted messages back. [More about encryption](encryption.md).
 

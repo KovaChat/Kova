@@ -1,8 +1,9 @@
 use std::{path::PathBuf, rc::Rc, sync::Arc, time::Instant};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Entity, FocusHandle, MouseButton, MouseDownEvent, SharedString,
-    Subscription, Window, div, prelude::*, px, rgb,
+    Subscription, Window, div, prelude::*, rgb,
 };
 use kith_core::{Emoji, Sound, SoundCommand, SoundDraft, SoundPlace, UploadSource};
 

@@ -1,8 +1,9 @@
 use std::{path::PathBuf, sync::Arc};
 
+use crate::zoom::px;
 use gpui::{
     AnyElement, Context, Entity, ObjectFit, SharedString, Subscription, Window, div, prelude::*,
-    px, rgb,
+    rgb,
 };
 use kith_core::{Access, ChannelKind, RoomSettings, ServerCommand};
 

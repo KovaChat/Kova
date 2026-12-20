@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, App, Context, ScrollStrategy, div, list, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, App, Context, ScrollStrategy, div, list, prelude::*};
 use kith_core::{Emoji, Sticker};
 
 use crate::{emoji::EmojiStore, ui::choice};

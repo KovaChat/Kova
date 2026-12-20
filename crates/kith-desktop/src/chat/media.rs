@@ -1,8 +1,7 @@
 use std::{path::PathBuf, sync::Arc};
 
-use gpui::{
-    AnyElement, Context, ObjectFit, RenderImage, SharedString, div, img, prelude::*, px, rgb,
-};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, ObjectFit, RenderImage, SharedString, div, img, prelude::*, rgb};
 use kith_core::MediaRef;
 
 use crate::{
@@ -94,7 +93,7 @@ pub fn render_image(
         .bg(rgb(theme::SURFACE))
         .cursor_pointer()
         .on_click(cx.listener(move |this, _, _, cx| {
-            this.open_viewer(media_for_click.clone(), size, Some(spot.clone()), cx)
+            this.open_viewer(media_for_click.clone(), size, Some(spot.clone()), None, cx)
         }));
     let state = view.media.get(&media.key, !animated);
     match state {

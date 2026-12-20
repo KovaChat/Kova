@@ -1,4 +1,5 @@
-use gpui::{Div, ElementId, FontWeight, SharedString, Stateful, Window, div, prelude::*, px, rgb};
+use crate::zoom::px;
+use gpui::{Div, ElementId, FontWeight, SharedString, Stateful, Window, div, prelude::*, rgb};
 
 use crate::{icons, theme};
 

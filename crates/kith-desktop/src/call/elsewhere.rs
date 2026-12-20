@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crate::zoom::px;
 use gpui::{
     Anchor, AnyElement, Context, EventEmitter, Pixels, Point, SharedString, anchored, deferred,
-    div, prelude::*, px, rgb,
+    div, prelude::*, rgb,
 };
 use kith_core::{CallElsewhere, CallMember};
 

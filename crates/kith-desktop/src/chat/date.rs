@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, Entity, Focusable, Subscription, Window, div, prelude::*, px};
+use crate::zoom::px;
+use gpui::{AnyElement, Context, Entity, Focusable, Subscription, Window, div, prelude::*};
 use jiff::{civil::Date, tz::TimeZone};
 use kith_core::{Error, RoomCommand};
 

@@ -31,6 +31,10 @@ impl Feed {
             gate,
         }
     }
+
+    pub fn gate(&self) -> Gate {
+        self.gate.clone()
+    }
 }
 
 impl Gate {

@@ -37,6 +37,7 @@ import dev.alessiodam.kith.core.Image
 import dev.alessiodam.kith.core.MediaRef
 import dev.alessiodam.kith.core.Video
 import dev.alessiodam.kith.core.decodeBlurhash
+import dev.alessiodam.kith.media.Caption
 import dev.alessiodam.kith.media.Shown
 import dev.alessiodam.kith.media.Slide
 import dev.alessiodam.kith.media.Thumbnail
@@ -45,6 +46,7 @@ import dev.alessiodam.kith.media.rememberThumbnail
 import dev.alessiodam.kith.state.LocalPictures
 import dev.alessiodam.kith.state.LocalPreferences
 import dev.alessiodam.kith.state.Picture
+import dev.alessiodam.kith.state.shownName
 import dev.alessiodam.kith.theme.Icons
 import dev.alessiodam.kith.theme.LocalType
 import dev.alessiodam.kith.theme.Palette
@@ -79,7 +81,11 @@ fun fit(width: UInt?, height: UInt?, maxWidth: Dp, maxHeight: Dp = MaxHeight): P
 }
 
 @Composable
-fun PictureAttachment(image: Image) {
+fun captionOf(row: ChatRow.Text) =
+    Caption(shownName(row.message.senderId, row.message.senderName), row.time)
+
+@Composable
+fun PictureAttachment(image: Image, caption: Caption) {
     val actions = LocalChatActions.current
     BoxWithConstraints(Modifier.padding(top = Sizes.Gap / 2)) {
         val limit = if (image.sticker) StickerSide else MaxHeight
@@ -93,7 +99,7 @@ fun PictureAttachment(image: Image) {
             if (image.sticker) "Sticker, ${image.name}" else "Image, ${image.name}",
             {
                 val slide = Slide.Picture(image.media.key, image)
-                if (!image.sticker) actions.openSlides(listOf(Shown(slide, thumbnail)), 0)
+                if (!image.sticker) actions.openSlides(listOf(Shown(slide, thumbnail, caption)), 0)
             },
             image.blurhash,
             thumbnail,
