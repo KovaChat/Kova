@@ -4,7 +4,7 @@ use matrix_sdk::{
 };
 use tokio::sync::mpsc::UnboundedSender;
 
-use super::{QrLogin, QrLoginEvent, has_new_channel, parse, scanned, send, watch};
+use super::{QrLogin, QrLoginEvent, parse, scanned, send, watch};
 use crate::{Error, Event};
 
 const ACTION: &str = "log in the other device";
@@ -26,10 +26,7 @@ pub(super) async fn run(
             .await
         }
         None => {
-            let mut work = oauth.grant_login_with_qr_code().generate();
-            if has_new_channel(client).await {
-                work.with_msc4388_support();
-            }
+            let work = oauth.grant_login_with_qr_code().generate();
             watch(work.subscribe_to_progress(), work.into_future(), |step| {
                 report(step, login, events, |progress| {
                     login.generated(progress, events)

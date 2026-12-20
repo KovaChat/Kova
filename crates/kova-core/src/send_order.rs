@@ -156,6 +156,7 @@ mod tests {
             let content = RoomMessageEventContent::text_plain("hi").into();
             let kind = QueuedRequestKind::Event {
                 content: SerializableEventContent::new(&content).unwrap(),
+                extra_content: None,
                 sticky_duration: None,
             };
             store

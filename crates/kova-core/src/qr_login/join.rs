@@ -9,9 +9,7 @@ use matrix_sdk::{
 };
 use tokio::sync::mpsc::UnboundedSender;
 
-use super::{
-    QrLogin, QrLoginEvent, has_new_channel, not_a_login_code, parse, scanned, send, watch,
-};
+use super::{QrLogin, QrLoginEvent, not_a_login_code, parse, scanned, send, watch};
 use crate::{Error, Event, browser::CLIENT_URI, error::LOGIN_ACTION, login::CLIENT_NAME};
 
 pub(crate) fn homeserver(code: &[u8]) -> Result<String, Error> {
@@ -51,10 +49,7 @@ pub(crate) async fn run(
             .await
         }
         None => {
-            let mut work = oauth.login_with_qr_code(Some(&registration)).generate();
-            if has_new_channel(client).await {
-                work.with_msc4388_support();
-            }
+            let work = oauth.login_with_qr_code(Some(&registration)).generate();
             watch(work.subscribe_to_progress(), work.into_future(), |step| {
                 report(step, events, |progress| login.generated(progress, events))
             })

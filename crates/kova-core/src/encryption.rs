@@ -293,6 +293,7 @@ async fn confirm_reset(
             return handle
                 .auth(oauth.as_auth_data())
                 .await
+                .map(|_| ())
                 .map_err(|error| Error::matrix(RESET_ACTION)(&error));
         }
     };
