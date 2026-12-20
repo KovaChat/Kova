@@ -22,7 +22,7 @@ The **Inbox** collects your mentions and notifications from all rooms, so you ca
 
 ## On a computer
 
-Kova notifies you as long as it runs, also with its window closed. Set your status to **Do not disturb** for some quiet. Under **Settings**, **Customization** you choose which sounds Kova plays.
+Kova notifies you as long as it runs, also with its window closed. Set your status to **Do not disturb** for some quiet. Under **Settings**, **Appearance** you choose which sounds Kova plays.
 
 ## On Android
 

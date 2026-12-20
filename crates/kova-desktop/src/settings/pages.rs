@@ -100,7 +100,6 @@ impl SettingsView {
             Section::Identity => self.render_identity(cx),
             Section::BlockLists => self.render_block_lists(cx),
             Section::Appearance => self.render_appearance(&settings, cx),
-            Section::Customization => self.render_customization(&settings, cx),
             Section::Notifications => self.render_notifications(&settings, cx),
             Section::Voice => self.render_voice(&settings, cx),
             Section::Privacy => page(

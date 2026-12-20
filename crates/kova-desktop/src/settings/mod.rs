@@ -5,7 +5,6 @@ mod admin;
 mod appearance;
 mod block_lists;
 pub mod controls;
-mod customization;
 mod emails;
 mod emoji;
 mod encryption;

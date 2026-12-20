@@ -48,7 +48,6 @@ pub enum Section {
     BlockLists,
     Homeserver,
     Appearance,
-    Customization,
     Notifications,
     Voice,
     Gifs,
@@ -79,7 +78,6 @@ const NAV_GROUPS: [(&str, &[NavItem]); 2] = [
         "App",
         &[
             (Section::Appearance, "Appearance"),
-            (Section::Customization, "Customization"),
             (Section::Notifications, "Notifications"),
             (Section::Voice, "Voice and video"),
             (Section::Gifs, "GIFs"),

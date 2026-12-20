@@ -1,12 +1,13 @@
 use crate::zoom::px;
-use gpui::{Context, div, prelude::*, rgb};
+use gpui::{AnyElement, Context, div, prelude::*, rgb};
+use kova_core::Chime;
 
-use crate::{theme, zoom};
+use crate::{icons, theme, ui::icon_button, zoom};
 
 use super::{
     MAX_TEXT_SIZE, MIN_TEXT_SIZE, Settings,
-    controls::{Page, button, group, page, row},
-    pages::{FIELD_WIDTH, toggle},
+    controls::{Page, button, group, note, page, row},
+    pages::{FIELD_WIDTH, Toggle, field_switch, toggle},
     view::SettingsView,
 };
 
@@ -16,9 +17,48 @@ const VALUE_WIDTH: f32 = 48.0;
 
 impl SettingsView {
     pub(super) fn render_appearance(&self, settings: &Settings, cx: &mut Context<Self>) -> Page {
+        let mut sounds = Vec::new();
+        if settings.plays_notification_sounds() {
+            sounds.push(sound(
+                ("message-sounds", "Messages", ""),
+                Chime::Message,
+                settings.message_sounds,
+                |s| &mut s.message_sounds,
+                cx,
+            ));
+            sounds.push(sound(
+                ("invite-sounds", "Invites", ""),
+                Chime::Invite,
+                settings.invite_sounds,
+                |s| &mut s.invite_sounds,
+                cx,
+            ));
+        } else {
+            sounds.push(note(
+                "Messages and invites are silent because notifications or their sound are off under Notifications.",
+            ));
+        }
+        sounds.push(sound(
+            ("call-sounds", "Incoming calls", ""),
+            Chime::Call,
+            settings.call_sounds,
+            |s| &mut s.call_sounds,
+            cx,
+        ));
+        sounds.push(sound(
+            (
+                "mute-sounds",
+                "Mute and deafen",
+                "When you mute or deafen yourself. Only you hear it.",
+            ),
+            Chime::Mute,
+            settings.mute_sounds,
+            |s| &mut s.mute_sounds,
+            cx,
+        ));
         page(
             "Appearance",
-            "Size, text, layout and what shows in the sidebar.",
+            "How Kova looks, moves and sounds. Only on this computer.",
             vec![
                 group(
                     "Size and text",
@@ -152,14 +192,6 @@ impl SettingsView {
                     "Messages",
                     vec![
                         toggle(
-                            "clock",
-                            "24-hour clock",
-                            "Show times like 14:05 instead of 2:05 PM.",
-                            settings.clock_24h,
-                            |s| &mut s.clock_24h,
-                            cx,
-                        ),
-                        toggle(
                             "compact",
                             "Compact mode",
                             "Less space between message groups.",
@@ -184,19 +216,19 @@ impl SettingsView {
                             cx,
                         ),
                         toggle(
+                            "clock",
+                            "24-hour clock",
+                            "Show times like 14:05 instead of 2:05 PM.",
+                            settings.clock_24h,
+                            |s| &mut s.clock_24h,
+                            cx,
+                        ),
+                        toggle(
                             "room-changes",
                             "Show room changes",
                             "Lines like who joined or left, and which settings of the room changed.",
                             settings.show_room_changes,
                             |s| &mut s.show_room_changes,
-                            cx,
-                        ),
-                        toggle(
-                            "animate",
-                            "Animate GIFs",
-                            "Play GIFs in the chat. When off they show their first frame.",
-                            settings.animate_gifs,
-                            |s| &mut s.animate_gifs,
                             cx,
                         ),
                     ],
@@ -212,7 +244,60 @@ impl SettingsView {
                         cx,
                     )],
                 ),
+                group(
+                    "Motion",
+                    vec![
+                        toggle(
+                            "animations",
+                            "Animations",
+                            "Pictures, messages and call tiles move to their new place.",
+                            settings.animations,
+                            |s| &mut s.animations,
+                            cx,
+                        ),
+                        toggle(
+                            "smooth-scrolling",
+                            "Smooth scrolling",
+                            "The mouse wheel glides instead of jumping.",
+                            settings.smooth_scrolling,
+                            |s| &mut s.smooth_scrolling,
+                            cx,
+                        ),
+                        toggle(
+                            "animate",
+                            "Animate GIFs",
+                            "Play GIFs in the chat. When off they show their first frame.",
+                            settings.animate_gifs,
+                            |s| &mut s.animate_gifs,
+                            cx,
+                        ),
+                    ],
+                ),
+                group("Sounds", sounds),
             ],
         )
     }
+}
+
+fn sound(
+    (id, label, description): (&'static str, &'static str, &'static str),
+    chime: Chime,
+    on: bool,
+    field: Toggle,
+    cx: &mut Context<SettingsView>,
+) -> AnyElement {
+    row(
+        label,
+        description,
+        div()
+            .flex()
+            .items_center()
+            .gap(px(GAP))
+            .child(
+                icon_button((id, 0usize), icons::PLAY, "Play the sound")
+                    .on_click(move |_, _, _| chime.preview()),
+            )
+            .child(field_switch(id, on, field, cx))
+            .into_any_element(),
+    )
 }
