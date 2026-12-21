@@ -87,6 +87,7 @@ private struct Shown: View {
         if let qr = settings.qr {
             QrLoginPrompt(state: state, event: qr, loggingIn: state.screen.login != nil)
         }
+        if let open = settings.bridges.opened { BridgePrompt(model: settings.bridges, open: open) }
         if let auth = state.auth { AuthDialog(prompt: auth) { state.answerAuth($0) } }
     }
 }

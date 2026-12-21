@@ -39,6 +39,7 @@ import dev.alessiodam.kova.ui.SectionLabel
 
 enum class Section(val group: String, val label: String, val icon: Icon) {
     Accounts("Account", "Accounts", Icons.Members),
+    Bridges("Account", "Other chat apps", Icons.Message),
     Profile("Account", "Profile", Icons.Account),
     Account("Account", "Login and contact", Icons.Email),
     Privacy("Account", "Privacy", Icons.EyeOff),
@@ -93,6 +94,7 @@ private fun SectionPage(
 ) = when (section) {
     Section.Profile -> ProfilePage(state, back)
     Section.Accounts -> AccountsPage(state, back)
+    Section.Bridges -> BridgesPage(state, back)
     Section.Account -> AccountPage(state, back)
     Section.Sessions -> SessionsPage(state, back)
     Section.Encryption -> EncryptionPage(state, back)

@@ -2,12 +2,12 @@ import KovaCore
 import SwiftUI
 
 enum SettingsSection: CaseIterable {
-    case accounts, profile, account, privacy, encryption, sessions, identity, blockLists, homeserver
+    case accounts, bridges, profile, account, privacy, encryption, sessions, identity, blockLists, homeserver
     case appearance, customization, notifications, voice, gifs, emoji, advanced, support, about
 
     var group: String {
         switch self {
-        case .accounts, .profile, .account, .privacy, .encryption, .sessions, .identity, .blockLists, .homeserver:
+        case .accounts, .bridges, .profile, .account, .privacy, .encryption, .sessions, .identity, .blockLists, .homeserver:
             "Account"
         default: "App"
         }
@@ -17,6 +17,7 @@ enum SettingsSection: CaseIterable {
         switch self {
         case .profile: "Profile"
         case .accounts: "Accounts"
+        case .bridges: "Other chat apps"
         case .account: "Login and contact"
         case .sessions: "Sessions"
         case .encryption: "Encryption"
@@ -40,6 +41,7 @@ enum SettingsSection: CaseIterable {
         switch self {
         case .profile: Icons.account
         case .accounts: Icons.members
+        case .bridges: Icons.message
         case .account: Icons.email
         case .sessions: Icons.device
         case .encryption: Icons.shieldLock
@@ -98,6 +100,7 @@ private struct SectionPage: View {
         switch section {
         case .profile: ProfilePage(state: state, back: back)
         case .accounts: AccountsPage(state: state, back: back)
+        case .bridges: BridgesPage(state: state, back: back)
         case .account: AccountPage(state: state, back: back)
         case .sessions: SessionsPage(state: state, back: back)
         case .encryption: EncryptionPage(state: state, back: back)

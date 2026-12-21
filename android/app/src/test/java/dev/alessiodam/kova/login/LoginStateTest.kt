@@ -14,6 +14,7 @@ class LoginStateTest {
 
     @Test
     fun differentPasswordsAreNeverSent() {
+        state.knowMatrix()
         state.discovered(methods)
         state.show(LoginPage.Register)
         state.user.setTextAndPlaceCursorAtEnd("alice")
@@ -45,22 +46,37 @@ class LoginStateTest {
     }
 
     @Test
-    fun anotherHomeserverAfterAFailedSuggestionOpensLogIn() {
+    fun aFailedSuggestionCanBeTriedAgainOrLeft() {
         state.registerAtSuggested()
         state.failed("Offline")
         state.submit()
+        assertEquals(listOf("discoverLogin", "discoverLogin"), calls)
+        assertEquals(LoginPage.Register, state.page)
+        state.back()
+        assertEquals(LoginPage.Welcome, state.page)
         state.discovered(methods)
-        assertEquals(LoginPage.LogIn, state.page)
+        assertEquals(null, state.methods)
+    }
+
+    @Test
+    fun backFromTheSuggestedRegistrationOpensTheWelcomePage() {
+        state.registerAtSuggested()
+        state.discovered(methods.copy(homeserver = SUGGESTED_HOMESERVER))
+        state.back()
+        assertEquals(LoginPage.Welcome to null, state.page to state.methods)
     }
 
     @Test
     fun backLeavesOneStepAtATime() {
+        state.knowMatrix()
         state.discovered(methods)
         state.show(LoginPage.Reset)
         state.back()
         assertEquals(LoginPage.LogIn to methods, state.page to state.methods)
         state.back()
-        assertEquals(null, state.methods)
+        assertEquals(LoginPage.LogIn to null, state.page to state.methods)
+        state.back()
+        assertEquals(LoginPage.Welcome to null, state.page to state.methods)
         assertEquals(false, state.goesBack)
     }
 }

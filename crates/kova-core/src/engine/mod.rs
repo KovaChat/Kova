@@ -26,8 +26,8 @@ pub(crate) enum Signal {
     CallMoved(Departure),
     Reopen,
     PreviewSound(Option<Vec<i16>>),
-    VerificationStarted(OwnedRoomId),
-    VerificationEnded(OwnedRoomId),
+    WatchRoom(OwnedRoomId),
+    UnwatchRoom(OwnedRoomId),
     LoggedIn {
         account: AccountStorage,
         client: Client,
@@ -108,14 +108,14 @@ impl Engine {
                     open.call_command(CallCommand::PreviewSound(samples));
                 }
             }
-            Signal::VerificationStarted(room_id) => {
+            Signal::WatchRoom(room_id) => {
                 if let Some(open) = &mut self.session {
-                    open.verification_started(room_id).await;
+                    open.watch_room(room_id).await;
                 }
             }
-            Signal::VerificationEnded(room_id) => {
+            Signal::UnwatchRoom(room_id) => {
                 if let Some(open) = &mut self.session {
-                    open.verification_ended(&room_id).await;
+                    open.unwatch_room(&room_id).await;
                 }
             }
             Signal::Reopen => {
@@ -398,6 +398,7 @@ impl Engine {
                 open.send_again(list, &events);
             }
             (Command::Emails(command), Some(open)) => open.emails(command, &events),
+            (Command::Bridges(command), Some(open)) => open.bridges(command),
             (Command::MediaPreviews(command), Some(open)) => open.media_previews(command, &events),
             (Command::Policy(command), Some(open)) => open.policy(command),
             (Command::PreviewLink(link), Some(open)) => open.preview_link(link, &events),

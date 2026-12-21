@@ -55,6 +55,7 @@ final class AppEvents {
         case .admin(let value): settings.admin(value)
         case .identity(let value): settings.identity(value)
         case .emails(let value): settings.emails(value)
+        case .bridges(let value): settings.bridges(value)
         case .policies(let value):
             settings.policies = value
             state.blocks.changed(value)
@@ -220,8 +221,13 @@ final class AppEvents {
     }
 
     private func loggedIn(_ userId: String) {
+        let isNew = state.screen.login?.page == .register
         state.leave(userId: userId)
         state.screen = .chats(userId: userId)
+        if isNew, hasBridges(userId: userId) {
+            state.settings.section = .bridges
+            state.page = .settings
+        }
         let own = OwnPerson(
             userId: userId, name: localPart(userId), avatar: nil, presence: .online, status: nil
         )

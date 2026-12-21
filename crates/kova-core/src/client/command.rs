@@ -125,6 +125,7 @@ pub(crate) enum Command {
     CloseInbox,
     ListBroken(crate::ListKind),
     Emails(crate::EmailCommand),
+    Bridges(crate::BridgeCommand),
     MediaPreviews(crate::MediaPreviewCommand),
     PreviewLink(crate::PreviewLink),
     Policy(crate::PolicyCommand),

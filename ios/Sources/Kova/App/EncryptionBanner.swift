@@ -16,6 +16,7 @@ extension AppState {
         if recovery == .enabled, case .unlock = overlay?.kind { overlay = nil }
         guard !encryptionPrompted, recovery == .incomplete || recovery == .unverified else { return }
         let busy = overlay != nil || auth != nil || settings.verification != nil || settings.qr != nil
+            || settings.bridges.opened != nil
             || settings.recoveryKey != nil
         guard !busy else { return }
         encryptionPrompted = true

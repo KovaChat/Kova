@@ -4,12 +4,22 @@
 
 The first time you open Kova, it asks if it may send [anonymous problem reports](privacy.md#problem-reports). You decide, and you can change it later under **Settings**, **Privacy**. Then it asks how it should look: the zoom, compact or comfortable messages, the shape of profile pictures and the clock. All of it can be changed later under **Settings**, **Appearance**.
 
+Then Kova asks if you are new to Matrix.
+
+## Create an account
+
+Choose **I'm new to Matrix**, and pick a username and password. Your account lives on [unredacted.org](https://unredacted.org), a free homeserver. It asks you to solve a captcha in your browser and to confirm your email address.
+
+After that, Kova shows the [other chat apps](bridges.md) you can connect. You can also do that later.
+
+To join another homeserver, like `matrix.org`, choose **I already know Matrix**, enter it and choose **Create an account** on the next page. Some homeservers don't accept new accounts or ask for a token from their admin.
+
 ## Log in
+
+Choose **I already know Matrix**.
 
 1. Enter your **homeserver**. That is the server your account lives on, like `matrix.org`. It is the part of your Matrix ID after the colon: `@alice:matrix.org`.
 2. Kova asks the homeserver how you can log in, and shows those ways: your browser, a password, a code or a QR code.
-
-**No account yet?** Choose **Create an account on unredacted.org** and pick a username and password. To join another homeserver, like `matrix.org`, enter it instead and choose **Create an account** on the next page. Some homeservers don't accept new accounts or ask for a token from their admin.
 
 **Already logged in on another device?** If your homeserver supports it, choose **Log in with a QR code** and scan it with Kova or Element X there. The new device is logged in and verified in one go.
 

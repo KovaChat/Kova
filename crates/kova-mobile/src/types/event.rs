@@ -90,6 +90,7 @@ choice! {
         MediaPreviews(value: MediaPreviewSettings),
         ServerFeatures(value: ServerFeatures),
         Emails(value: EmailEvent),
+        Bridges(value: BridgeEvent),
         Policies(value: Policies),
         ThreadMentions(value: HashMap<String, u32>),
         Missed(value: Vec<RoomCount>),

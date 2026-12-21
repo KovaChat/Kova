@@ -4,6 +4,8 @@ mod accounts;
 mod admin;
 mod appearance;
 mod block_lists;
+mod bridge_login;
+mod bridges;
 pub mod controls;
 mod emails;
 mod emoji;

@@ -57,6 +57,10 @@ impl Client {
         self.0.emails(command.into_core());
     }
 
+    pub fn bridges(&self, command: BridgeCommand) {
+        self.0.bridges(command.into_core());
+    }
+
     pub fn list_broken(&self, list: ListKind) {
         self.0.list_broken(list.into_core());
     }

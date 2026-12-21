@@ -25,7 +25,7 @@ val SuggestedHomeserverRules = listOf(
 
 val LoginMethods.takesNewAccounts get() = registration || oauth
 
-enum class LoginPage { LogIn, Register, Reset }
+enum class LoginPage { Welcome, LogIn, Register, Reset }
 
 enum class LoginBusy { No, Waiting, Browser }
 
@@ -45,7 +45,7 @@ class LoginState(
     val repeat = TextFieldState()
     val email = TextFieldState()
     val icons = mutableStateMapOf<String, ImageBitmap>()
-    var page by mutableStateOf(LoginPage.LogIn)
+    var page by mutableStateOf(if (ended == null) LoginPage.Welcome else LoginPage.LogIn)
         private set
     var busy by mutableStateOf(LoginBusy.No)
         private set
@@ -63,7 +63,8 @@ class LoginState(
     var logOutDevices by mutableStateOf(true)
 
     val again get() = ended?.again == true
-    val goesBack get() = methods != null || code != null || busy == LoginBusy.Browser
+    val goesBack get() = page != LoginPage.Welcome && (ended == null || methods != null || code != null)
+    val onSuggested get() = methods?.homeserver.let { it == null || it == SUGGESTED_HOMESERVER }
 
     init {
         if (ended != null && !ended.again) {
@@ -87,6 +88,9 @@ class LoginState(
     }
 
     fun discovered(found: LoginMethods) {
+        if (page == LoginPage.Welcome) {
+            return
+        }
         found.providers.mapNotNull { it.icon }
             .filter { it.key !in icons }
             .forEach { client.loadLoginIcon(found.homeserver, it) }
@@ -114,7 +118,8 @@ class LoginState(
 
     fun back() {
         when {
-            code != null || busy != LoginBusy.No -> cancel()
+            code != null || busy != LoginBusy.No && methods != null -> cancel()
+            methods == null || page == LoginPage.Register && onSuggested -> welcome()
             page != LoginPage.LogIn -> show(LoginPage.LogIn)
             else -> changeHomeserver()
         }
@@ -125,6 +130,17 @@ class LoginState(
         methods = null
         ended = null
         show(LoginPage.LogIn)
+    }
+
+    fun welcome() {
+        changeHomeserver()
+        page = LoginPage.Welcome
+    }
+
+    fun knowMatrix() {
+        if (busy == LoginBusy.No) {
+            show(LoginPage.LogIn)
+        }
     }
 
     fun cancel() {
@@ -162,9 +178,6 @@ class LoginState(
         }
         notice = null
         val server = methods?.homeserver
-        if (server == null) {
-            page = LoginPage.LogIn
-        }
         error = when {
             server == null -> discover()
             page == LoginPage.LogIn -> logIn(server)
@@ -181,8 +194,8 @@ class LoginState(
             return
         }
         homeserver.setTextAndPlaceCursorAtEnd(SUGGESTED_HOMESERVER)
-        submit()
         page = LoginPage.Register
+        submit()
     }
 
     private fun whenIdle(act: (LoginMethods) -> Unit) {

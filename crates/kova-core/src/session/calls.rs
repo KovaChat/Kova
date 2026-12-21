@@ -53,14 +53,14 @@ impl Session {
         self.open_room.as_ref().map(|open| &*open.room_id)
     }
 
-    pub async fn verification_started(&mut self, room_id: OwnedRoomId) {
-        self.verifying.push(room_id);
+    pub async fn watch_room(&mut self, room_id: OwnedRoomId) {
+        self.watched.push(room_id);
         self.subscribe(self.open_id()).await;
     }
 
-    pub async fn verification_ended(&mut self, room_id: &RoomId) {
-        if let Some(index) = self.verifying.iter().position(|id| id == room_id) {
-            self.verifying.swap_remove(index);
+    pub async fn unwatch_room(&mut self, room_id: &RoomId) {
+        if let Some(index) = self.watched.iter().position(|id| id == room_id) {
+            self.watched.swap_remove(index);
         }
         self.subscribe(self.open_id()).await;
     }
@@ -71,7 +71,7 @@ impl Session {
             .into_iter()
             .chain(call)
             .filter_map(|room_id| RoomId::parse(room_id).ok())
-            .chain(self.verifying.iter().cloned())
+            .chain(self.watched.iter().cloned())
             .collect();
         let rooms: Vec<&RoomId> = rooms.iter().map(|room_id| &**room_id).collect();
         self.room_list.set_room_subscriptions(&rooms).await;

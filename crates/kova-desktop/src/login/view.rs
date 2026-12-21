@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::zoom::px;
 use gpui::{
-    AnyElement, Context, Div, Entity, FontWeight, Image, SharedString, Window, div, img,
+    AnyElement, Context, Div, Entity, FontWeight, Image, SharedString, Stateful, Window, div, img,
     prelude::*, rgb,
 };
 use kova_core::LoginMethods;
@@ -45,6 +45,14 @@ impl LoginView {
                 "Log in with a code".into(),
                 "Enter this code on a phone or computer where you are logged in to your account.".into(),
             ),
+            (Page::Welcome, _, _) => (
+                "Welcome to Kova".into(),
+                "Kova is a chat app for Matrix, an open network that no single company owns.".into(),
+            ),
+            (Page::Register, None, _) => ("Create an account".into(), on_suggested()),
+            (Page::Register, Some(methods), _) if &*methods.homeserver == SUGGESTED_HOMESERVER => {
+                ("Create an account".into(), on_suggested())
+            }
             (_, None, _) => (
                 "Log in to Matrix".into(),
                 "Your homeserver is where your account lives, like matrix.org. Kova asks it how you can log in.".into(),
@@ -63,16 +71,22 @@ impl LoginView {
         if let Some(code) = &self.code {
             return form.child(render_code(code));
         }
+        if self.page == Page::Welcome {
+            return self.render_welcome(cx);
+        }
         let Some(methods) = &self.methods else {
+            if self.page == Page::Register {
+                return form.child(self.submit_button("Try again", cx));
+            }
             if self.logs_in_again() {
                 return form.child(self.submit_button("Asking your homeserver", cx));
             }
             return form
                 .child(field("Homeserver", &self.homeserver))
-                .child(self.submit_button("Continue", cx))
-                .child(self.render_new_here(cx));
+                .child(self.submit_button("Continue", cx));
         };
         match self.page {
+            Page::Welcome => form,
             Page::LogIn => self.render_log_in(form, methods, cx),
             Page::Register if methods.oauth => form.child(self.browser_button(
                 "register-browser",
@@ -111,47 +125,28 @@ impl LoginView {
         }
     }
 
-    fn render_new_here(&self, cx: &mut Context<Self>) -> Div {
+    fn render_welcome(&self, cx: &mut Context<Self>) -> Div {
         div()
             .flex()
             .flex_col()
             .gap(px(GAP))
-            .mt(px(GAP))
-            .pt(px(SECTION_GAP))
-            .border_t_1()
-            .border_color(rgb(theme::LINE))
             .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(TITLE_GAP))
-                    .child(
-                        div()
-                            .text_size(px(theme::TITLE_TEXT_SIZE))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(theme::TEXT_BRIGHT))
-                            .child("No account yet?"),
-                    )
-                    .child(
-                        div()
-                            .whitespace_normal()
-                            .text_color(rgb(theme::MUTED))
-                            .child(format!(
-                                "Create one for free on {SUGGESTED_HOMESERVER}. You can talk to people on any homeserver with it."
-                            )),
-                    ),
+                start(
+                    "new-to-matrix",
+                    "I'm new to Matrix",
+                    "Create a free account. It takes a minute.",
+                )
+                .on_click(
+                    cx.listener(|this, _, window, cx| this.register_at_suggested(window, cx)),
+                ),
             )
             .child(
-                button(
-                    "register-suggested",
-                    format!("Create an account on {SUGGESTED_HOMESERVER}"),
-                    ButtonKind::Plain,
+                start(
+                    "know-matrix",
+                    "I already know Matrix",
+                    "Log in, or pick a homeserver yourself.",
                 )
-                .w_full()
-                .when(self.busy != Busy::No, |this| {
-                    this.opacity(BUSY_OPACITY).cursor_default()
-                })
-                .on_click(cx.listener(|this, _, window, cx| this.register_at_suggested(window, cx))),
+                .on_click(cx.listener(|this, _, window, cx| this.know_matrix(window, cx))),
             )
     }
 
@@ -247,6 +242,11 @@ impl LoginView {
                 links = links.child(link("other-account", "Use another account").on_click(
                     cx.listener(|this, _, window, cx| this.change_homeserver(window, cx)),
                 ));
+            } else if self.page != Page::Welcome {
+                links = links.child(
+                    link("to-welcome", "Back")
+                        .on_click(cx.listener(|this, _, window, cx| this.welcome(window, cx))),
+                );
             }
             return links;
         };
@@ -260,6 +260,7 @@ impl LoginView {
             ));
         };
         match self.page {
+            Page::Welcome => {}
             Page::LogIn => {
                 if !again && takes_new_accounts(methods) {
                     add("to-register", "Create an account", Page::Register);
@@ -393,6 +394,43 @@ fn render_rules() -> Div {
         )
 }
 
+fn on_suggested() -> SharedString {
+    format!(
+        "Your account lives on {SUGGESTED_HOMESERVER}, a free homeserver. You can talk to everyone on Matrix with it."
+    )
+    .into()
+}
+
+fn start(id: &'static str, title: &'static str, hint: &'static str) -> Stateful<Div> {
+    div()
+        .id(id)
+        .tab_index(0)
+        .flex()
+        .flex_col()
+        .gap(px(TITLE_GAP))
+        .p(px(GAP))
+        .rounded(px(theme::RADIUS))
+        .bg(rgb(theme::FIELD))
+        .border_1()
+        .border_color(rgb(theme::FIELD))
+        .cursor_pointer()
+        .hover(|style| style.bg(rgb(theme::SELECTED)))
+        .focus_visible(|style| style.border_color(rgb(theme::TEXT_BRIGHT)))
+        .child(
+            div()
+                .text_size(px(theme::TITLE_TEXT_SIZE))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::TEXT_BRIGHT))
+                .child(title),
+        )
+        .child(
+            div()
+                .whitespace_normal()
+                .text_color(rgb(theme::MUTED))
+                .child(hint),
+        )
+}
+
 fn on_server(methods: &LoginMethods) -> SharedString {
     format!("On {}", methods.homeserver).into()
 }
@@ -411,7 +449,7 @@ fn field(title: &'static str, input: &Entity<TextInput>) -> Div {
         .child(input.clone())
 }
 
-fn link(id: &'static str, label: &'static str) -> gpui::Stateful<Div> {
+fn link(id: &'static str, label: &'static str) -> Stateful<Div> {
     div()
         .id(id)
         .text_size(px(theme::LABEL_TEXT_SIZE))
@@ -428,6 +466,7 @@ impl Render for LoginView {
         div()
             .id("login")
             .key_context(CONTEXT)
+            .track_focus(&self.focus)
             .on_action(cx.listener(|_, _: &FocusNext, window, cx| window.focus_next(cx)))
             .on_action(cx.listener(|_, _: &FocusPrevious, window, cx| window.focus_prev(cx)))
             .size_full()

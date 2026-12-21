@@ -25,6 +25,7 @@ import dev.alessiodam.kova.login.LoginScreen
 import dev.alessiodam.kova.login.PageIntro
 import dev.alessiodam.kova.login.UnlockScreen
 import dev.alessiodam.kova.security.QrLoginPrompt
+import dev.alessiodam.kova.settings.BridgePrompt
 import dev.alessiodam.kova.security.VerificationPrompt
 import dev.alessiodam.kova.settings.RecoveryKeyPrompt
 import dev.alessiodam.kova.state.AppState
@@ -84,6 +85,7 @@ fun AppScreen(state: AppState?, device: DeviceEvents?, problem: String?) {
                 settings.recoveryKey?.takeIf { !settings.encryptionOpen }?.let { RecoveryKeyPrompt(state, it) }
                 settings.verification?.let { VerificationPrompt(state, it) }
                 settings.qr?.let { QrLoginPrompt(state, it, state.screen is Screen.Login) }
+                settings.bridges.opened?.let { BridgePrompt(settings.bridges, it) }
                 state.auth?.let { AuthDialog(it, state::answerAuth) }
             }
             ToastHost(

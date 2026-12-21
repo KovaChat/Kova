@@ -9,6 +9,11 @@ fn build_commit() -> String {
 }
 
 #[uniffi::export]
+fn has_bridges(user_id: String) -> bool {
+    kova_core::has_bridges(&user_id)
+}
+
+#[uniffi::export]
 fn one_line(text: String) -> String {
     kova_core::one_line(&text)
 }

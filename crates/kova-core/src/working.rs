@@ -10,7 +10,7 @@ use std::{
 use tokio::sync::{Notify, mpsc::UnboundedSender};
 
 use crate::{
-    AccountCommand, AdminCommand, EmailCommand, EmojiCommand, Event, ExploreCommand,
+    AccountCommand, AdminCommand, BridgeCommand, EmailCommand, EmojiCommand, Event, ExploreCommand,
     IdentityCommand, MembershipChange, NotificationCommand, PolicyCommand, ProfileCommand,
     RoomCommand, SecurityCommand, ServerCommand, clock::now_ms,
 };
@@ -225,6 +225,15 @@ impl Labelled for EmailCommand {
         match self {
             Self::Load => None,
             Self::Set { .. } => Some("Saving"),
+        }
+    }
+}
+
+impl Labelled for BridgeCommand {
+    fn label(&self) -> Option<&'static str> {
+        match self {
+            Self::Disconnect { .. } => Some("Disconnecting"),
+            Self::Load | Self::Connect { .. } | Self::Answer(_) | Self::Cancel => None,
         }
     }
 }

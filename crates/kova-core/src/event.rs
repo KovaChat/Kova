@@ -53,6 +53,7 @@ pub enum Event {
     },
     ServerFeatures(crate::ServerFeatures),
     Emails(crate::EmailEvent),
+    Bridges(crate::BridgeEvent),
     MediaPreviews(Arc<crate::MediaPreviewSettings>),
     Policies(Arc<crate::Policies>),
     ThreadMentions(Arc<rustc_hash::FxHashMap<Arc<str>, u32>>),

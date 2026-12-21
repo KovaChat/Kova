@@ -47,9 +47,7 @@ impl Verifier {
 
     pub(super) fn watch(&self, room: &Room) -> RoomVerification {
         let room_id = room.room_id().to_owned();
-        let _ = self
-            .signals
-            .send(Signal::VerificationStarted(room_id.clone()));
+        let _ = self.signals.send(Signal::WatchRoom(room_id.clone()));
         let client = room.client();
         let handler = client.add_room_event_handler(
             &room_id,
@@ -80,7 +78,7 @@ pub(super) struct RoomVerification {
 
 impl Drop for RoomVerification {
     fn drop(&mut self) {
-        let ended = Signal::VerificationEnded(self.room_id.clone());
+        let ended = Signal::UnwatchRoom(self.room_id.clone());
         let _ = self.signals.send(ended);
     }
 }

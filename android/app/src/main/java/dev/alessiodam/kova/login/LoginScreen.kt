@@ -118,6 +118,14 @@ private fun Intro(state: LoginState) {
             "Log in with a code",
             "Enter this code on a phone or computer where you are logged in to your account.",
         )
+        state.page == LoginPage.Welcome -> PageIntro(
+            "Welcome to Kova",
+            "Kova is a chat app for Matrix, an open network that no single company owns.",
+        )
+        state.page == LoginPage.Register && state.onSuggested -> PageIntro(
+            "Create an account",
+            "Your account lives on $SUGGESTED_HOMESERVER, a free homeserver. You can talk to everyone on Matrix with it.",
+        )
         methods == null -> PageIntro(
             "Log in to Matrix",
             "Your homeserver is where your account lives, like matrix.org. Kova asks it how you can log in.",
@@ -155,6 +163,8 @@ private fun LoginLinks(state: LoginState) {
         if (methods == null) {
             if (state.again) {
                 TextLink("Use another account", state::changeHomeserver)
+            } else if (state.page != LoginPage.Welcome) {
+                TextLink("Back", state::welcome)
             }
             return@FlowRow
         }

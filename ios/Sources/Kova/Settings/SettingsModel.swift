@@ -23,6 +23,7 @@ final class SettingsModel {
     var protection: StorageProtection?
     private(set) var identity: IdentityServer?
     private(set) var admin: AdminUser?
+    let bridges: BridgesModel
     private(set) var emails: [EmailAddress]?
     var loginCode: ShownCode?
     @ObservationIgnored private var wantsCode = false
@@ -37,6 +38,7 @@ final class SettingsModel {
     init(_ client: Client, _ toasts: Toasts) {
         self.client = client
         self.toasts = toasts
+        bridges = BridgesModel(client)
     }
 
     func account(_ event: AccountEvent) {
@@ -75,6 +77,10 @@ final class SettingsModel {
         case .addresses(let value): emails = value
         case .failed(let value): failed(value)
         }
+    }
+
+    func bridges(_ event: BridgeEvent) {
+        if let problem = bridges.handle(event) { failed(problem) }
     }
 
     func makeLoginCode() {

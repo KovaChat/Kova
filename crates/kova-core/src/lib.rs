@@ -7,6 +7,7 @@ mod audio_message;
 mod auth;
 mod avatar;
 mod awake;
+mod bridges;
 mod browser;
 mod calls;
 mod client;
@@ -109,6 +110,10 @@ pub use admin::{AdminCommand, AdminConnection, AdminEvent, AdminUser};
 pub use albums::AlbumPart;
 pub use attachment::decode_blurhash;
 pub use auth::{AuthAnswer, AuthPrompt, AuthStage, Policy};
+pub use bridges::{
+    Bridge, BridgeChoice, BridgeCommand, BridgeEvent, BridgeLogin, BridgeMethod, BridgeState,
+    BridgeStep, has_bridges,
+};
 #[cfg(any(target_os = "android", target_os = "ios"))]
 pub use calls::phone;
 pub use calls::{

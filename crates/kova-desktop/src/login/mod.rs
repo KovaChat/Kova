@@ -7,8 +7,8 @@ mod view;
 use std::{rc::Rc, sync::Arc};
 
 use gpui::{
-    Context, Entity, Focusable, Image, KeyBinding, SharedString, Subscription, Window, actions,
-    prelude::*,
+    Context, Entity, FocusHandle, Focusable, Image, KeyBinding, SharedString, Subscription, Window,
+    actions, prelude::*,
 };
 use kova_core::{Client, LoginMethods};
 use rustc_hash::FxHashMap;
@@ -51,6 +51,7 @@ pub fn bind_keys(cx: &mut gpui::App) {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Page {
+    Welcome,
     LogIn,
     Register,
     Reset,
@@ -77,6 +78,7 @@ struct Ended {
 pub struct LoginView {
     client: Rc<Client>,
     page: Page,
+    focus: FocusHandle,
     homeserver: Entity<TextInput>,
     user: Entity<TextInput>,
     password: Entity<TextInput>,
@@ -110,11 +112,12 @@ impl LoginView {
         let (password, on_password) = input("Your password", true);
         let (repeat, on_repeat) = input("The same password again", true);
         let (email, on_email) = input("The email address of your account", false);
-        let focus = homeserver.focus_handle(cx);
+        let focus = cx.focus_handle();
         window.focus(&focus, cx);
         Self {
             client,
-            page: Page::LogIn,
+            page: Page::Welcome,
+            focus,
             homeserver,
             user,
             password,
@@ -142,6 +145,8 @@ impl LoginView {
         cx: &mut Context<Self>,
     ) -> Self {
         let mut view = Self::new(client, window, cx);
+        view.page = Page::LogIn;
+        view.focus_first(window, cx);
         if again && let Some(homeserver) = homeserver {
             view.busy = Busy::Waiting;
             view.client.discover_login(homeserver.to_string());
@@ -173,6 +178,9 @@ impl LoginView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.page == Page::Welcome {
+            return;
+        }
         for provider in &methods.providers {
             if let Some(icon) = &provider.icon
                 && !self.icons.contains_key(&icon.key)
@@ -258,7 +266,25 @@ impl LoginView {
         self.ended.as_ref().is_some_and(|ended| ended.again)
     }
 
+    pub fn creates_account(&self) -> bool {
+        self.page == Page::Register
+    }
+
+    fn know_matrix(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy == Busy::No {
+            self.show(Page::LogIn, window, cx);
+        }
+    }
+
+    fn welcome(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.change_homeserver(window, cx);
+        self.show(Page::Welcome, window, cx);
+    }
+
     fn focus_first(&self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.page == Page::Welcome {
+            return window.focus(&self.focus, cx);
+        }
         let input = match (self.page, &self.methods) {
             (_, None) => &self.homeserver,
             (Page::Reset, _) => &self.email,
@@ -321,14 +347,12 @@ impl LoginView {
             return;
         }
         self.notice = None;
-        if self.methods.is_none() {
-            self.page = Page::LogIn;
-        }
         self.error = match &self.methods {
             None => self.discover(cx),
             Some(methods) => {
                 let homeserver = methods.homeserver.to_string();
                 match self.page {
+                    Page::Welcome => Ok(()),
                     Page::LogIn => self.log_in(homeserver, cx),
                     Page::Register => self.register(homeserver, cx),
                     Page::Reset => self.reset(homeserver, cx),
@@ -350,8 +374,8 @@ impl LoginView {
         self.homeserver.update(cx, |input, cx| {
             input.set_text(SUGGESTED_HOMESERVER, window, cx);
         });
-        self.submit(window, cx);
         self.page = Page::Register;
+        self.submit(window, cx);
     }
 
     fn discover(&self, cx: &Context<Self>) -> Result<(), &'static str> {

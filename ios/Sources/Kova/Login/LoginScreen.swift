@@ -86,8 +86,19 @@ private struct Intro: View {
                 title: "Log in with a code",
                 hint: "Enter this code on a phone or computer where you are logged in to your account."
             )
+        } else if state.page == .welcome {
+            PageIntro(
+                title: "Welcome to Kova",
+                hint: "Kova is a chat app for Matrix, an open network that no single company owns."
+            )
+        } else if state.page == .register && state.onSuggested {
+            PageIntro(
+                title: "Create an account",
+                hint: "Your account lives on \(suggestedHomeserver), a free homeserver. You can talk to everyone on Matrix with it."
+            )
         } else if let methods = state.methods {
             switch state.page {
+            case .welcome: EmptyView()
             case .logIn: PageIntro(title: "Log in", hint: "On \(methods.homeserver)")
             case .register: PageIntro(title: "Create an account", hint: "On \(methods.homeserver)")
             case .reset:
@@ -145,6 +156,8 @@ private struct LoginLinks: View {
             TextLink(state.again ? "Use another account" : "Change homeserver") { state.changeHomeserver() }
         } else if state.again {
             TextLink("Use another account") { state.changeHomeserver() }
+        } else if state.page != .welcome {
+            TextLink("Back") { state.welcome() }
         }
     }
 }

@@ -23,6 +23,7 @@ use crate::{
     Error, Event, GifCommand, ListKind, admin,
     auth::Authorizer,
     awake::{self, watch_awake},
+    bridges::Bridges,
     calls::{Call, Legacy, watch_moves},
     downloads::Downloads,
     drafts::{self, Drafts},
@@ -74,6 +75,7 @@ pub(crate) struct Session {
     rooms_again: Arc<Notify>,
     inbox: Option<Inbox>,
     previews: PreviewsTask,
+    bridges: Bridges,
     call: Option<Call>,
     legacy: Legacy,
     _legacy_handler: EventHandlerDropGuard,
@@ -99,7 +101,7 @@ pub(crate) struct Session {
     thread_mentions: ThreadMentions,
     #[cfg(feature = "mobile")]
     pushes: crate::push::Pushes,
-    verifying: Vec<OwnedRoomId>,
+    watched: Vec<OwnedRoomId>,
     verifier: Verifier,
     member_pages: MemberPages,
 }
@@ -218,6 +220,7 @@ impl Session {
         if let Some(key) = secrets::load(SecretKind::KlipyKey, KLIPY_ACCOUNT).await {
             gifs.handle(GifCommand::SetKlipyKey(Some(key)), None);
         }
+        let bridges = Bridges::start(&client, signals.clone(), events.clone());
         let identity = Identity::new(client.clone(), auth.clone());
         Ok(Self {
             auth,
@@ -244,6 +247,7 @@ impl Session {
             rooms_again,
             inbox: None,
             previews,
+            bridges,
             call: None,
             legacy,
             _legacy_handler: legacy_handler,
@@ -256,7 +260,7 @@ impl Session {
             link_previews: LinkPreviews::default(),
             policies,
             camera: Arc::default(),
-            verifying: Vec::new(),
+            watched: Vec::new(),
             verifier,
             member_pages: MemberPages::default(),
             thread_mentions,

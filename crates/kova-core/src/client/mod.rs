@@ -141,6 +141,10 @@ impl Client {
         self.command(Command::Emails(command));
     }
 
+    pub fn bridges(&self, command: crate::BridgeCommand) {
+        self.command(Command::Bridges(command));
+    }
+
     // For a copy of a list that a change didn't fit. The whole list comes again.
     pub fn list_broken(&self, list: crate::ListKind) {
         self.command(Command::ListBroken(list));

@@ -156,6 +156,10 @@ impl Session {
         emails::spawn(self.client.clone(), command, events.clone());
     }
 
+    pub fn bridges(&mut self, command: crate::BridgeCommand) {
+        self.bridges.handle(command);
+    }
+
     pub fn close_inbox(&mut self) {
         self.inbox = None;
     }
@@ -210,9 +214,9 @@ impl Session {
                 Ok(Some(room_id)) => {
                     let _ = events.send(Event::Joined { room_id, address });
                     if let Some(room_id) = direct_invite {
-                        let _ = signals.send(Signal::VerificationStarted(room_id.clone()));
+                        let _ = signals.send(Signal::WatchRoom(room_id.clone()));
                         tokio::time::sleep(FIRST_EVENTS_WAIT).await;
-                        let _ = signals.send(Signal::VerificationEnded(room_id));
+                        let _ = signals.send(Signal::UnwatchRoom(room_id));
                     }
                 }
                 Ok(None) => {}

@@ -2,6 +2,7 @@ package dev.alessiodam.kova.login
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -15,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
@@ -31,7 +32,6 @@ import dev.alessiodam.kova.ui.ButtonKind
 import dev.alessiodam.kova.ui.Field
 import dev.alessiodam.kova.ui.Keyboards
 import dev.alessiodam.kova.ui.SecretField
-import dev.alessiodam.kova.ui.Separator
 import dev.alessiodam.kova.ui.SwitchRow
 import dev.alessiodam.kova.ui.Text
 
@@ -43,6 +43,8 @@ fun LoginForm(state: LoginState, onScan: () -> Unit) {
     val code = state.code
     when {
         code != null -> CodeCard(code)
+        state.page == LoginPage.Welcome -> Welcome(state)
+        methods == null && state.page == LoginPage.Register -> Submit(state, "Try again")
         methods == null && state.again -> Submit(state, "Asking your homeserver")
         methods == null -> {
             val discover = discoverWithAccess(state)
@@ -59,7 +61,6 @@ fun LoginForm(state: LoginState, onScan: () -> Unit) {
             if (!state.again) {
                 Button("Scan a QR code", onScan, Modifier.fillMaxWidth())
             }
-            NewHere(state)
         }
         state.page == LoginPage.LogIn -> LogInForm(state, methods)
         state.page == LoginPage.Register -> RegisterForm(state, methods)
@@ -68,25 +69,33 @@ fun LoginForm(state: LoginState, onScan: () -> Unit) {
 }
 
 @Composable
-private fun NewHere(state: LoginState) {
-    Separator(Modifier.padding(vertical = Sizes.Gap))
-    Column(verticalArrangement = Arrangement.spacedBy(Sizes.Gap / 2)) {
-        Text(
-            "No account yet?",
-            Modifier.semantics { heading() },
-            style = LocalType.current.title,
-        )
-        Text(
-            "Create one for free on $SUGGESTED_HOMESERVER. You can talk to people on any homeserver with it.",
-            color = Palette.Muted,
-        )
-    }
-    Button(
-        "Create an account on $SUGGESTED_HOMESERVER",
+private fun Welcome(state: LoginState) {
+    Start(
+        "I'm new to Matrix",
+        "Create a free account. It takes a minute.",
         state::registerAtSuggested,
-        Modifier.fillMaxWidth(),
-        enabled = state.busy == LoginBusy.No,
     )
+    Start(
+        "I already know Matrix",
+        "Log in, or pick a homeserver yourself.",
+        state::knowMatrix,
+    )
+}
+
+@Composable
+private fun Start(title: String, hint: String, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(Shapes.Small)
+            .background(Palette.Field)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(Sizes.Padding),
+        verticalArrangement = Arrangement.spacedBy(Sizes.Gap / 2),
+    ) {
+        Text(title, style = LocalType.current.title)
+        Text(hint, color = Palette.Muted)
+    }
 }
 
 @Composable

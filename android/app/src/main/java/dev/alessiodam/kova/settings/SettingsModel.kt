@@ -73,6 +73,7 @@ class SettingsModel(
     private var wantsLoginCode = false
     var emails by mutableStateOf<List<EmailAddress>?>(null)
         private set
+    val bridges = BridgesModel(client, failed)
     var onKeysExported: (() -> Unit)? = null
 
     fun account(event: AccountEvent) {

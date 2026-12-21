@@ -10,12 +10,17 @@ struct LoginForm: View {
     var body: some View {
         if let code = state.code {
             CodeCard(code: code)
+        } else if state.page == .welcome {
+            Welcome(state: state)
         } else if let methods = state.methods {
             switch state.page {
+            case .welcome: EmptyView()
             case .logIn: LogInForm(state: state, methods: methods)
             case .register: RegisterForm(state: state, methods: methods)
             case .reset: ResetForm(state: state)
             }
+        } else if state.page == .register {
+            Submit(state: state, label: "Try again")
         } else if state.again {
             Submit(state: state, label: "Asking your homeserver")
         } else {
@@ -31,29 +36,41 @@ struct LoginForm: View {
             }
             Submit(state: state, label: "Continue")
             KovaButton("Scan a QR code", wide: true, onClick: onScan)
-            NewHere(state: state)
         }
     }
 }
 
-private struct NewHere: View {
+private struct Welcome: View {
     let state: LoginState
 
     var body: some View {
-        Separator().padding(.vertical, Sizes.gap)
-        VStack(alignment: .leading, spacing: Sizes.gap / 2) {
-            KovaText("No account yet?", style: .title).accessibilityAddTraits(.isHeader)
-            KovaText(
-                "Create one for free on \(suggestedHomeserver). You can talk to people on any homeserver with it.",
-                color: Palette.muted
-            )
-        }
-        KovaButton(
-            "Create an account on \(suggestedHomeserver)",
-            enabled: state.busy == .no,
-            wide: true,
+        WelcomeChoice(
+            title: "I'm new to Matrix",
+            hint: "Create a free account. It takes a minute.",
             onClick: state.registerAtSuggested
         )
+        WelcomeChoice(
+            title: "I already know Matrix",
+            hint: "Log in, or pick a homeserver yourself.",
+            onClick: state.knowMatrix
+        )
+    }
+}
+
+private struct WelcomeChoice: View {
+    let title: String
+    let hint: String
+    let onClick: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Sizes.gap / 2) {
+            KovaText(title, style: .title)
+            KovaText(hint, color: Palette.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Sizes.padding)
+        .background(Palette.field, in: Shapes.small)
+        .pressable(action: onClick)
     }
 }
 

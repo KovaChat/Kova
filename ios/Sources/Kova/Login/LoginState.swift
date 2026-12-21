@@ -15,7 +15,7 @@ extension LoginMethods {
     var takesNewAccounts: Bool { registration || oauth }
 }
 
-enum LoginPage { case logIn, register, reset }
+enum LoginPage { case welcome, logIn, register, reset }
 
 enum LoginBusy { case no, waiting, browser }
 
@@ -39,7 +39,7 @@ final class LoginState {
     var repeated = ""
     var email = ""
     var icons: [String: UIImage] = [:]
-    private(set) var page = LoginPage.logIn
+    private(set) var page = LoginPage.welcome
     private(set) var busy = LoginBusy.no
     private(set) var methods: LoginMethods?
     private(set) var code: DeviceCode?
@@ -52,6 +52,7 @@ final class LoginState {
     init(_ client: Client, ended: EndedSession? = nil, homeserver: String? = nil) {
         self.client = client
         self.ended = ended
+        if ended != nil { page = .logIn }
         if let ended, !ended.again {
             notice = "You are logged out of \(ended.userId). The homeserver ended this session."
         } else if ended != nil, let homeserver {
@@ -61,6 +62,8 @@ final class LoginState {
     }
 
     var again: Bool { ended?.again == true }
+
+    var onSuggested: Bool { methods == nil || methods?.homeserver == suggestedHomeserver }
 
     func failed(_ message: String) {
         error = message
@@ -74,6 +77,7 @@ final class LoginState {
     }
 
     func discovered(_ found: LoginMethods) {
+        guard page != .welcome else { return }
         for icon in found.providers.compactMap(\.icon) where icons[icon.key] == nil {
             client.loadLoginIcon(homeserver: found.homeserver, icon: icon)
         }
@@ -98,8 +102,10 @@ final class LoginState {
     }
 
     func back() {
-        if code != nil || busy != .no {
+        if code != nil || (busy != .no && methods != nil) {
             cancel()
+        } else if methods == nil || (page == .register && onSuggested) {
+            welcome()
         } else if page != .logIn {
             show(.logIn)
         } else {
@@ -112,6 +118,15 @@ final class LoginState {
         methods = nil
         ended = nil
         show(.logIn)
+    }
+
+    func welcome() {
+        changeHomeserver()
+        page = .welcome
+    }
+
+    func knowMatrix() {
+        if busy == .no { show(.logIn) }
     }
 
     func cancel() {
@@ -154,12 +169,12 @@ final class LoginState {
         notice = nil
         if let server = methods?.homeserver {
             switch page {
+            case .welcome: return
             case .logIn: error = logIn(server)
             case .register: error = register(server)
             case .reset: error = reset(server)
             }
         } else {
-            page = .logIn
             error = discover()
         }
         if error == nil { busy = .waiting }
@@ -168,8 +183,8 @@ final class LoginState {
     func registerAtSuggested() {
         guard busy == .no else { return }
         homeserver = suggestedHomeserver
-        submit()
         page = .register
+        submit()
     }
 
     private func whenIdle(_ act: (LoginMethods) -> Void) {

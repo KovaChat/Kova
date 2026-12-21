@@ -19,11 +19,14 @@ import dev.alessiodam.kova.core.QrLoginEvent
 import dev.alessiodam.kova.core.RoomChange
 import dev.alessiodam.kova.core.SecurityCommand
 import dev.alessiodam.kova.core.ServerEvent
+import dev.alessiodam.kova.core.hasBridges
 import dev.alessiodam.kova.login.DeviceCode
 import dev.alessiodam.kova.login.EndedSession
+import dev.alessiodam.kova.login.LoginPage
 import dev.alessiodam.kova.login.LoginState
 import dev.alessiodam.kova.rooms.OwnPerson
 import dev.alessiodam.kova.security.promptEncryption
+import dev.alessiodam.kova.settings.Section
 
 private const val LOGIN_ICON = 96
 
@@ -98,8 +101,12 @@ class AppEvents(private val state: AppState) {
                 state.screen = Screen.Unlock(if (event.wrongPassword) refusals + 1 else refusals)
             }
             is Event.LoggedIn -> {
+                val isNew = login()?.page == LoginPage.Register
                 state.leave(event.userId)
                 state.screen = Screen.Chats(event.userId)
+                if (isNew && hasBridges(event.userId)) {
+                    state.page = Page.Settings(Section.Bridges)
+                }
                 val local = localPart(event.userId)
                 val own = OwnPerson(event.userId, local, null, Presence.ONLINE, null)
                 state.rooms.update { it.copy(own = own) }
@@ -192,6 +199,7 @@ class AppEvents(private val state: AppState) {
             }
             is Event.ServerFeatures -> state.features = event.value
             is Event.Emails -> state.settings.emails(event.value)
+            is Event.Bridges -> state.settings.bridges.handle(event.value)
             is Event.MediaPreviews -> state.mediaPreviews = event.value
             is Event.People -> state.directory.known = event.value
             is Event.Inbox -> state.inbox.loaded(event.id, event.page)

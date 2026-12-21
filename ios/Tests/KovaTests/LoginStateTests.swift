@@ -29,6 +29,7 @@ struct LoginStateTests {
 
     @Test func differentPasswordsAreNeverSent() {
         let state = LoginState(client)
+        state.knowMatrix()
         state.discovered(methods)
         state.show(.register)
         state.user = "alice"
@@ -58,23 +59,42 @@ struct LoginStateTests {
         #expect(state.error == "localhost takes no new accounts right now. Try another homeserver.")
     }
 
-    @Test func anotherHomeserverAfterAFailedSuggestionOpensLogIn() {
+    @Test func aFailedSuggestionCanBeTriedAgainOrLeft() {
         let state = LoginState(client)
         state.registerAtSuggested()
         state.failed("Offline")
         state.submit()
+        #expect(client.calls == ["discoverLogin", "discoverLogin"])
+        #expect(state.page == .register)
+        state.back()
+        #expect(state.page == .welcome)
         state.discovered(methods)
-        #expect(state.page == .logIn)
+        #expect(state.methods == nil)
+    }
+
+    @Test func backFromTheSuggestedRegistrationOpensTheWelcomePage() {
+        let state = LoginState(client)
+        state.registerAtSuggested()
+        var suggested = methods
+        suggested.homeserver = suggestedHomeserver
+        state.discovered(suggested)
+        state.back()
+        #expect(state.page == .welcome)
+        #expect(state.methods == nil)
     }
 
     @Test func backLeavesOneStepAtATime() {
         let state = LoginState(client)
+        state.knowMatrix()
         state.discovered(methods)
         state.show(.reset)
         state.back()
         #expect(state.page == .logIn)
         #expect(state.methods == methods)
         state.back()
+        #expect(state.page == .logIn)
         #expect(state.methods == nil)
+        state.back()
+        #expect(state.page == .welcome)
     }
 }

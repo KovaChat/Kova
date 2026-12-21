@@ -16,6 +16,7 @@ nav = [
     { "Messages" = "messages.md" },
     { "Rooms and spaces" = "rooms.md" },
     { "Calls" = "calls.md" },
+    { "Other chat apps" = "bridges.md" },
     { "Emoji, stickers and GIFs" = "emoji.md" },
     { "Notifications" = "notifications.md" },
     { "Encryption and accounts" = "encryption.md" },

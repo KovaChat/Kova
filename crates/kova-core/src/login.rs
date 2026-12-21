@@ -254,7 +254,7 @@ impl Login {
         self.auth
             .run(client, REGISTER_ACTION, None, |data| {
                 let request = assign!(register::v3::Request::new(), {
-                    username: Some(user.trim().to_owned()),
+                    username: Some(user.trim().to_lowercase()),
                     password: Some(password.clone()),
                     initial_device_display_name: Some(device_name()),
                     auth: data,

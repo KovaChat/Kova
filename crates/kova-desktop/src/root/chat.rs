@@ -247,6 +247,7 @@ fn apply(
         | Event::MediaPreviews(_)
         | Event::ServerFeatures(_)
         | Event::Emails(_)
+        | Event::Bridges(_)
         | Event::NotificationRules(_)
         | Event::Nicknames(_)
         | Event::IgnoredUsers(_) => {}

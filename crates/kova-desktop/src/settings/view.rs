@@ -6,9 +6,9 @@ use gpui::{
     Subscription, Window, div, prelude::*, rgb,
 };
 use kova_core::{
-    AccountCommand, AccountDetails, AdminUser, Client, EmailCommand, ExploreCommand, GifCommand,
-    IdentityCommand, IdentityServer, MIN_TILE_SIZE, Person, RecoveryStatus, SecurityCommand,
-    StorageProtection, TransferCommand,
+    AccountCommand, AccountDetails, AdminUser, Bridge, BridgeCommand, Client, EmailCommand,
+    ExploreCommand, GifCommand, IdentityCommand, IdentityServer, MIN_TILE_SIZE, Person,
+    RecoveryStatus, SecurityCommand, StorageProtection, TransferCommand,
 };
 
 use crate::{
@@ -25,8 +25,9 @@ use crate::{
 };
 
 use super::{
-    CloseSettings, Settings, block_lists::BlockListFields, emails::Emails, login_code::ShownCode,
-    prompt::Prompt, recovery_key::ShownKey, sessions::Session,
+    CloseSettings, Settings, block_lists::BlockListFields, bridge_login::BridgeLoginDialog,
+    emails::Emails, login_code::ShownCode, prompt::Prompt, recovery_key::ShownKey,
+    sessions::Session,
 };
 
 pub const CONTEXT: &str = "Settings";
@@ -40,6 +41,7 @@ pub const VERSION: &str = concat!("Kova ", env!("CARGO_PKG_VERSION"));
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Accounts,
+    Bridges,
     Account,
     Privacy,
     Encryption,
@@ -65,6 +67,7 @@ const NAV_GROUPS: [(&str, &[NavItem]); 2] = [
         "Account",
         &[
             (Section::Accounts, "Accounts"),
+            (Section::Bridges, "Other chat apps"),
             (Section::Account, "Login and contact"),
             (Section::Privacy, "Privacy"),
             (Section::Encryption, "Encryption"),
@@ -105,6 +108,8 @@ pub struct SettingsView {
     pub qr_login_offered: bool,
     pub(super) login_code: Option<ShownCode>,
     pub(super) emails: Emails,
+    pub(super) bridges: Option<Vec<Bridge>>,
+    pub(super) bridge_login: Option<(Entity<BridgeLoginDialog>, Subscription)>,
     pub(super) section: Section,
     nav_open: bool,
     pub(super) klipy: Entity<TextInput>,
@@ -189,6 +194,8 @@ impl SettingsView {
             qr_login_offered: false,
             login_code: None,
             emails: Emails::default(),
+            bridges: None,
+            bridge_login: None,
             section: if crate::emoji::take_open_manager(cx) {
                 Section::Emoji
             } else {
@@ -258,6 +265,9 @@ impl SettingsView {
         }
         if section == Section::Identity {
             self.client.identity(IdentityCommand::Load);
+        }
+        if section == Section::Bridges {
+            self.client.bridges(BridgeCommand::Load);
         }
         if section == Section::Notifications {
             self.client.emails(EmailCommand::Load);
@@ -359,7 +369,7 @@ impl Render for SettingsView {
                 {
                     let focus = this.focus_handle(cx);
                     window.focus(&focus, cx);
-                } else if !this.close_prompt(window, cx) {
+                } else if !this.close_bridge_login(window, cx) && !this.close_prompt(window, cx) {
                     cx.emit(SettingsEvent::Close)
                 }
             }))
@@ -395,5 +405,6 @@ impl Render for SettingsView {
             .child(close)
             .child(self.picker.clone())
             .children(self.render_prompt(cx))
+            .children(self.bridge_login.as_ref().map(|(dialog, _)| dialog.clone()))
     }
 }

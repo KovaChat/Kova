@@ -1,7 +1,7 @@
 use gpui::{ClipboardItem, Context, SharedString, Window, prelude::*};
 use kova_core::{
     AccountEvent, AdminEvent, EmojiEvent, Error, Event, ExploreEvent, RoomEvent, SecurityCommand,
-    SecurityEvent, VerificationStage,
+    SecurityEvent, VerificationStage, has_bridges,
 };
 
 use crate::{
@@ -9,7 +9,7 @@ use crate::{
     errors,
     login::{LoginView, UnlockView},
     people,
-    settings::SettingsView,
+    settings::{Section, SettingsView},
 };
 
 use super::{Root, Screen};
@@ -71,9 +71,18 @@ impl Root {
                 if let Some(notice) = self.ended_notice(cx) {
                     self.toasts.error(notice, cx);
                 }
+                let connects = match &self.screen {
+                    Screen::Login(login) => {
+                        login.read(cx).creates_account() && has_bridges(&user_id)
+                    }
+                    _ => false,
+                };
                 let client = self.client.clone();
                 let chat = cx.new(|cx| ChatView::new(client, user_id, window, cx));
                 self.screen = Screen::Chat(chat);
+                if connects {
+                    self.open_settings(Some(Section::Bridges), window, cx);
+                }
             }
             Event::LoginMethods(methods) => {
                 self.with_login(cx, |login, cx| login.discovered(methods, window, cx));
@@ -109,6 +118,9 @@ impl Root {
             }
             Event::Emails(event) => {
                 self.with_settings(cx, |settings, cx| settings.email_event(event, cx))
+            }
+            Event::Bridges(event) => {
+                self.with_settings(cx, |settings, cx| settings.bridge_event(event, cx))
             }
             Event::Explore(ExploreEvent::Ignored(people)) => {
                 self.with_settings(cx, |settings, cx| {
