@@ -229,7 +229,7 @@ pub fn render(
                             !is_album && !super::super::embed::hides_text(view, row),
                             |this| this.child(content::render(view, row, index, cx)),
                         )
-                        .children(super::super::embed::render(view, row, index, cx))
+                        .children(super::super::embed::render_all(view, row, index, cx))
                         .children(
                             (!is_album)
                                 .then(|| content::render_footer(view, row, index, cx))

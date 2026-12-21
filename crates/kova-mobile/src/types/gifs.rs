@@ -20,6 +20,7 @@ record! {
         width: u32,
         height: u32,
         media_only: bool,
+        video: Option<Video>,
     }
 }
 

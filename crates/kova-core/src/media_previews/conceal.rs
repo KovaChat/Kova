@@ -15,7 +15,7 @@ pub(super) fn has_own_picture(body: &MessageBody) -> bool {
 }
 
 pub(super) fn conceal(message: &mut Message) {
-    let mut found = message.link.is_some();
+    let mut found = !message.links.is_empty();
     match &mut message.body {
         MessageBody::Text { rich, .. } => found |= conceal_text(rich),
         MessageBody::Image(image) => {
@@ -57,7 +57,7 @@ pub(super) fn conceal(message: &mut Message) {
             found = true;
         }
     }
-    if let Some(link) = &mut message.link {
+    for link in &mut message.links {
         link.pictures = false;
     }
     if found {

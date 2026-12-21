@@ -9,17 +9,20 @@ use std::{
 use matrix_sdk::{Client, reqwest, ruma::MxcUri, ruma::events::room::MediaSource};
 use matrix_sdk_base::crypto::AttachmentDecryptor;
 use rustc_hash::FxHashMap;
+use sha2::{Digest, Sha256};
 use tokio::{
     io::AsyncWriteExt,
     sync::mpsc::UnboundedSender,
     task::{AbortHandle, JoinError},
 };
 
-use crate::{Error, Event, MediaRef, folders::data_directory, playable};
+use crate::{Error, Event, MediaRef, folders::data_directory, playable, web};
 
 const ACTION: &str = "download the file";
 const OPEN_DIRECTORY: &str = "open-media";
 const PART_SUFFIX: &str = ".part";
+const MAX_NAME: usize = 128;
+const MAX_WEB_BYTES: u64 = 256 * 1024 * 1024;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 const ENDPOINTS: [&str; 2] = [
     "_matrix/client/v1/media/download",
@@ -169,7 +172,7 @@ fn open_directory() -> Result<PathBuf, Error> {
 fn open_path(key: &str) -> Result<PathBuf, Error> {
     let directory = open_directory()?;
     create_private(&directory).map_err(Error::Storage)?;
-    let name: String = key
+    let mut name: String = key
         .chars()
         .map(|character| {
             if character.is_ascii_alphanumeric() {
@@ -179,6 +182,12 @@ fn open_path(key: &str) -> Result<PathBuf, Error> {
             }
         })
         .collect();
+    if name.len() > MAX_NAME {
+        name = Sha256::digest(key)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+    }
     Ok(directory.join(name))
 }
 
@@ -224,12 +233,15 @@ async fn fetch(
     path: &Path,
     events: &UnboundedSender<Event>,
 ) -> Result<(), Error> {
-    let uri = match &media.source {
-        MediaSource::Plain(uri) => uri,
-        MediaSource::Encrypted(file) => &file.url,
+    let mut response = match &media.source {
+        MediaSource::Plain(url) if media.web => request_from_web(url.as_str()).await?,
+        MediaSource::Plain(uri) => request(client, uri).await?,
+        MediaSource::Encrypted(file) => request(client, &file.url).await?,
     };
-    let mut response = request(client, uri).await?;
     let total = response.content_length();
+    if media.web && total.is_some_and(|total| total > MAX_WEB_BYTES) {
+        return Err(too_large());
+    }
     let mut file = tokio::fs::File::create(part)
         .await
         .map_err(Error::Storage)?;
@@ -240,8 +252,11 @@ async fn fetch(
         .await
         .map_err(|error| Error::matrix(ACTION)(&error))?
     {
-        file.write_all(&chunk).await.map_err(Error::Storage)?;
         received += chunk.len() as u64;
+        if media.web && received > MAX_WEB_BYTES {
+            return Err(too_large());
+        }
+        file.write_all(&chunk).await.map_err(Error::Storage)?;
         if reported.elapsed() >= PROGRESS_INTERVAL {
             reported = Instant::now();
             let _ = events.send(Event::Media(MediaEvent::Progress {
@@ -285,6 +300,31 @@ pub(crate) async fn fetch_small(client: &Client, uri: &MxcUri, limit: usize) -> 
         bytes.extend_from_slice(&chunk);
     }
     Some(bytes)
+}
+
+fn too_large() -> Error {
+    Error::Refused {
+        action: ACTION,
+        reason: "This file is too large to load here. Open the link in your browser instead.",
+    }
+}
+
+async fn request_from_web(url: &str) -> Result<reqwest::Response, Error> {
+    let refused = |reason| Error::Refused {
+        action: ACTION,
+        reason,
+    };
+    let (url, http) = web::public_url(url)
+        .zip(web::client())
+        .ok_or_else(|| refused("Kova only loads files from public addresses with https."))?;
+    let response = http
+        .get(url)
+        .send()
+        .await
+        .map_err(|error| Error::matrix(ACTION)(&error))?;
+    response
+        .error_for_status()
+        .map_err(|_| refused("The site didn't send it. It may have been deleted."))
 }
 
 async fn request(client: &Client, uri: &MxcUri) -> Result<reqwest::Response, Error> {

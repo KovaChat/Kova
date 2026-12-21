@@ -25,7 +25,7 @@ use tokio::{
 
 use crate::Event;
 
-pub use embed::{Embed, first_link};
+pub use embed::Embed;
 pub use import::{ImportFailure, ImportReport};
 pub use klipy::{KlipyCategory, KlipyPage};
 pub use library::{

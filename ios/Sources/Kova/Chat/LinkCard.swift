@@ -6,6 +6,7 @@ private let descriptionLines = 3
 
 struct LinkCard: View {
     let preview: Preview
+    let row: TextRow
     let onShow: () -> Void
     @Environment(\.chatActions) private var actions
 
@@ -16,14 +17,20 @@ struct LinkCard: View {
         } else {
             VStack(alignment: .leading, spacing: Sizes.gap / 2) {
                 if let site = preview.site { Line(site, style: .small) }
+                if let author = preview.author { Line(author, style: .small.with(color: Palette.text)) }
                 if let title = preview.title { KovaText(title, style: .strong, lines: 2) }
                 if let description = preview.description {
                     KovaText(description, style: .label, lines: descriptionLines)
                 }
                 if hidden {
                     KovaButton("Show picture", onClick: onShow)
-                } else if preview.picture != nil || preview.media != nil {
+                } else if preview.video == nil, preview.picture != nil || preview.media != nil {
                     PreviewPicture(preview: preview)
+                }
+                if let video = preview.video { VideoAttachment(video: video, row: row) }
+                if let audio = preview.audio { AudioCard(audio: audio) }
+                if let action = preview.action {
+                    KovaButton(action) { actions?.openLink(preview.url) }
                 }
             }
             .padding(Sizes.fieldPadding)

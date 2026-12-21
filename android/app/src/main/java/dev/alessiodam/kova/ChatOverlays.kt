@@ -49,7 +49,7 @@ import dev.alessiodam.kova.ui.Sheet
 fun MenuOf(state: AppState, chat: ChatModel, menu: Overlay.Menu, onClosed: () -> Unit) {
     val row = menu.row
     val id = row.message.id
-    val gif = gifIn(row.message, row.message.link?.let(state.previews::get)?.gif)
+    val gif = gifIn(row.message, row.message.links.firstNotNullOfOrNull { state.previews.get(it)?.gif })
     MessageMenu(
         row,
         MenuRights(

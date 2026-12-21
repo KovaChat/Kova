@@ -4,6 +4,7 @@ import android.graphics.drawable.Drawable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import dev.alessiodam.kova.core.Audio
 import dev.alessiodam.kova.core.ClientInterface
 import dev.alessiodam.kova.core.Embed
 import dev.alessiodam.kova.core.Gif
@@ -11,6 +12,7 @@ import dev.alessiodam.kova.core.GifCommand
 import dev.alessiodam.kova.core.LinkPreview
 import dev.alessiodam.kova.core.MediaRef
 import dev.alessiodam.kova.core.PreviewLink
+import dev.alessiodam.kova.core.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ val LocalPreviews = staticCompositionLocalOf<PreviewsModel?> { null }
 class Preview(
     val url: String,
     val site: String?,
+    val author: String?,
     val title: String?,
     val description: String?,
     val picture: Drawable?,
@@ -31,6 +34,9 @@ class Preview(
     val width: UInt?,
     val height: UInt?,
     val gif: Gif?,
+    val video: Video?,
+    val audio: Audio?,
+    val action: String?,
 )
 
 @Stable
@@ -72,6 +78,7 @@ class PreviewsModel(
             ready[link] = Preview(
                 embed.url,
                 embed.site,
+                null,
                 embed.title,
                 embed.description,
                 picture,
@@ -83,15 +90,19 @@ class PreviewsModel(
                 } else {
                     null
                 },
+                embed.video,
+                null,
+                null,
             )
         }
     }
 
     fun linkPreviewed(link: PreviewLink, preview: LinkPreview?) {
-        if (preview != null && (preview.title != null || preview.image != null)) {
+        if (preview != null) {
             ready[link] = Preview(
                 link.url,
                 preview.site,
+                preview.author,
                 preview.title,
                 preview.description,
                 null,
@@ -99,6 +110,9 @@ class PreviewsModel(
                 preview.width,
                 preview.height,
                 null,
+                preview.video,
+                preview.audio,
+                preview.action,
             )
         }
     }

@@ -7,6 +7,7 @@ private let imageWidth = 1080
 struct Preview {
     let url: String
     let site: String?
+    let author: String?
     let title: String?
     let description: String?
     let picture: LoadedPicture?
@@ -14,6 +15,9 @@ struct Preview {
     let width: UInt32?
     let height: UInt32?
     let gif: Gif?
+    let video: Video?
+    let audio: Audio?
+    let action: String?
 }
 
 @MainActor @Observable
@@ -57,29 +61,37 @@ final class PreviewsModel {
             ready[link] = Preview(
                 url: embed.url,
                 site: embed.site,
+                author: nil,
                 title: embed.title,
                 description: embed.description,
                 picture: picture,
                 media: nil,
                 width: embed.width > 0 ? embed.width : nil,
                 height: embed.height > 0 ? embed.height : nil,
-                gif: picture == nil ? nil : gif(embed)
+                gif: picture == nil ? nil : gif(embed),
+                video: embed.video,
+                audio: nil,
+                action: nil
             )
         }
     }
 
     func linkPreviewed(_ link: PreviewLink, _ preview: LinkPreview?) {
-        guard let preview, preview.title != nil || preview.image != nil else { return }
+        guard let preview else { return }
         ready[link] = Preview(
             url: link.url,
             site: preview.site,
+            author: preview.author,
             title: preview.title,
             description: preview.description,
             picture: nil,
             media: preview.image,
             width: preview.width,
             height: preview.height,
-            gif: nil
+            gif: nil,
+            video: preview.video,
+            audio: preview.audio,
+            action: preview.action
         )
     }
 

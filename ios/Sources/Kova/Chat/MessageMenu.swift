@@ -132,7 +132,7 @@ struct MessageMenu: View {
 
     var body: some View {
         let id = row.message.id
-        let gif = gifIn(row.message, row.link.flatMap { state.previews.get($0)?.gif })
+        let gif = gifIn(row.message, row.links.lazy.compactMap { state.previews.get($0)?.gif }.first)
         let rights = MenuRights(
             canWrite: conversation.rootId == nil ? chat.room.writable : chat.room.may(\.sendMessages),
             canReact: chat.room.may(\.react),

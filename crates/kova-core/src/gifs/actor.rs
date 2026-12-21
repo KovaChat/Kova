@@ -10,6 +10,7 @@ use crate::{
     Error, Event,
     outbox::Outbox,
     vault::{self, Vault},
+    web,
     working::Working,
 };
 
@@ -303,15 +304,15 @@ impl Actor {
                 });
             }
             GifCommand::LoadEmbed(link) => {
-                let (client, http, klipy) =
-                    (self.client.clone(), self.http.clone(), self.klipy.clone());
+                let (client, klipy) = (self.client.clone(), self.klipy.clone());
                 let previews = self.previews.clone();
                 self.notify(async move {
-                    let embed = if link.pictures {
-                        let _permit = previews.acquire().await.ok()?;
-                        embed::resolve(&client, &http, &klipy, &link.url).await
-                    } else {
-                        None
+                    let embed = match (embed::video(&link.url), web::client()) {
+                        (None, Some(http)) if link.pictures => {
+                            let _permit = previews.acquire().await.ok()?;
+                            embed::resolve(&client, http, &klipy, &link.url).await
+                        }
+                        (video, _) => video,
                     };
                     Some(GifEvent::Embed { link, embed })
                 });

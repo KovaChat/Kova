@@ -275,7 +275,13 @@ mod tests {
     }
 
     fn text(blocks: Vec<Block>) -> RenderedText {
-        prepare(&Arc::new(RichText { blocks }), &NicknameMap::default())
+        prepare(
+            &Arc::new(RichText {
+                blocks,
+                ..RichText::default()
+            }),
+            &NicknameMap::default(),
+        )
     }
 
     #[test]
@@ -291,6 +297,7 @@ mod tests {
                 ],
                 ..Block::default()
             }],
+            ..RichText::default()
         });
         let mut rendered = prepare(&rich, &NicknameMap::default());
         let passage = rendered.passages()[0];

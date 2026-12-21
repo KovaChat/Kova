@@ -9,6 +9,8 @@ pub struct MediaRef {
     pub key: String,
     pub encryption: Option<String>,
     pub hidden: bool,
+    #[uniffi(default = false)]
+    pub web: bool,
 }
 
 impl FromCore<kova_core::MediaRef> for MediaRef {
@@ -16,6 +18,7 @@ impl FromCore<kova_core::MediaRef> for MediaRef {
         Self {
             encryption: media.encryption(),
             hidden: media.hidden,
+            web: media.web,
             key: media.key.as_ref().into(),
         }
     }
@@ -23,7 +26,12 @@ impl FromCore<kova_core::MediaRef> for MediaRef {
 
 impl IntoCore<kova_core::MediaRef> for MediaRef {
     fn into_core(self) -> kova_core::MediaRef {
-        kova_core::MediaRef::from_parts(&self.key, self.encryption.as_deref(), self.hidden)
+        kova_core::MediaRef::from_parts(
+            &self.key,
+            self.encryption.as_deref(),
+            self.hidden,
+            self.web,
+        )
     }
 }
 

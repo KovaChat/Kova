@@ -8,7 +8,11 @@ const BRACKETS: [(char, char); 2] = [('(', ')'), ('[', ']')];
 
 pub(crate) fn linkify(rich: &mut RichText) {
     for block in &mut rich.blocks {
-        if block.kind == BlockKind::Code || !block.spans.iter().any(has_bare_link) {
+        if block.kind == BlockKind::Code {
+            continue;
+        }
+        drop_marks(&mut block.spans);
+        if !block.spans.iter().any(has_bare_link) {
             continue;
         }
         block.spans = std::mem::take(&mut block.spans)
@@ -16,6 +20,33 @@ pub(crate) fn linkify(rich: &mut RichText) {
             .flat_map(split)
             .collect();
     }
+}
+
+fn drop_marks(spans: &mut [Span]) {
+    for index in 1..spans.len().saturating_sub(1) {
+        let [before, link, after] = &mut spans[index - 1..=index + 1] else {
+            continue;
+        };
+        if link.link.as_deref() != Some(&*link.text) || link.style.code {
+            continue;
+        }
+        if let Some(start) = before.text.strip_suffix('<')
+            && let Some(end) = after.text.strip_prefix('>')
+        {
+            let (start, end) = (start.into(), end.into());
+            before.text = start;
+            after.text = end;
+        }
+    }
+}
+
+pub(crate) fn bare_links(text: &str) -> impl Iterator<Item = Range<usize>> {
+    let mut from = 0;
+    std::iter::from_fn(move || {
+        let link = find(text, from)?;
+        from = link.end;
+        Some(link)
+    })
 }
 
 fn has_bare_link(span: &Span) -> bool {
@@ -94,6 +125,8 @@ fn trim(url: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
+    use matrix_sdk::ruma::events::room::message::FormattedBody;
+
     use super::*;
 
     fn links(text: &str) -> Vec<String> {
@@ -124,6 +157,14 @@ mod tests {
             .map(|span| &*span.text)
             .collect();
         assert_eq!(texts, ["a ", "https://a.example", " b"]);
+        let html = "a &lt;<a href=\"https://a.example\">https://a.example</a>&gt; b";
+        let rich = crate::rich_text::formatted("", Some(&FormattedBody::html(html)));
+        let text: String = rich.blocks[0]
+            .spans
+            .iter()
+            .map(|span| &*span.text)
+            .collect();
+        assert_eq!(text, "a https://a.example b");
     }
 
     #[test]

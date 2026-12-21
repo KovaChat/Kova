@@ -22,7 +22,7 @@ struct TextRow: Equatable {
     var key: String
     let time: String
     let text: PreparedText?
-    let link: PreviewLink?
+    let links: [PreviewLink]
     var start = Start.group
     var unreadStart = false
     var readByOthers = false
@@ -145,7 +145,7 @@ struct RowBuilder {
                 key: message.id.value,
                 time: clock.time(message.timestampMs),
                 text: richText(message.body).map(preparer.prepare),
-                link: message.link
+                links: message.links
             )
         )
     }

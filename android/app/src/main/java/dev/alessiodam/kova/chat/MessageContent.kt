@@ -45,8 +45,9 @@ fun MessageContent(row: ChatRow.Text, revealed: Set<Int>) {
         message.notice -> Palette.TextSecondary
         else -> Palette.Text
     }
-    val preview = linkPreview(row.message.link)
-    val onlyLink = preview?.gif != null && plainOf(message).trim() == preview.url
+    val previews = linkPreviews(message.links)
+    val onlyLink = message.links.size == 1 &&
+        previews.any { it.gif != null && plainOf(message).trim() == it.url }
     val words = @Composable {
         row.text?.takeIf { !onlyLink }
             ?.let { RichTextView(it, revealed, LocalType.current.body.copy(color = color)) }
@@ -77,7 +78,7 @@ fun MessageContent(row: ChatRow.Text, revealed: Set<Int>) {
         is MessageBody.Redacted -> Muted(deletedText(body.value, message))
         MessageBody.Unsupported -> Muted("Kova can't show this message.")
     }
-    preview?.let { LinkCard(it, show) }
+    previews.forEach { LinkCard(it, show) }
 }
 
 @Composable

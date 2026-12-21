@@ -305,7 +305,7 @@ pub struct Message {
     pub reactions: Vec<Reaction>,
     pub thread: Option<crate::ThreadSummary>,
     pub read_by: Vec<Arc<str>>,
-    pub link: Option<PreviewLink>,
+    pub links: Vec<PreviewLink>,
     pub media: crate::MediaVisibility,
     pub album: Option<crate::AlbumPart>,
     pub(crate) album_mark: Option<crate::albums::AlbumMark>,
@@ -449,6 +449,7 @@ pub struct Reaction {
 #[derive(Clone, Debug, Default)]
 pub struct RichText {
     pub blocks: Vec<Block>,
+    pub previews: Vec<Arc<str>>,
 }
 
 #[derive(Clone, Debug, Default)]

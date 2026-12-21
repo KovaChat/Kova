@@ -58,6 +58,7 @@ impl Render for ChatView {
         {
             window.focus(&self.idle_focus, cx);
         }
+        self.stop_unseen_embed(window, cx);
         self.fit_side(window);
         self.advance_side(window);
         self.advance_viewer(window);

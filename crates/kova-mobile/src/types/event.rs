@@ -218,7 +218,7 @@ record! {
         reactions: Vec<Reaction>,
         thread: Option<ThreadSummary>,
         read_by: Vec<String>,
-        link: Option<PreviewLink>,
+        links: Vec<PreviewLink>,
         media: MediaVisibility,
         album: Option<AlbumPart>,
     }

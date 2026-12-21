@@ -120,7 +120,7 @@ fun PrivacyPage(state: AppState, back: () -> Unit) = SettingsPage(
         Toggle(
             state,
             "Show link previews and GIFs",
-            "GIF links load from the GIF site. Other previews come from your homeserver, so the linked site never sees you.",
+            "GIF links load from the GIF site, videos and sounds from theirs once you press play. Everything else comes from your homeserver, so the linked site never sees you.",
             { it.linkPreviews },
             { now, on -> now.copy(linkPreviews = on) },
         )

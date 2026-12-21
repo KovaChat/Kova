@@ -27,7 +27,7 @@ struct AlbumView: View {
                     if let number { KovaText("\(number).", color: Palette.muted) }
                     VStack(alignment: .leading, spacing: 0) {
                         MessageText(row: row, opened: opened[row.key] ?? Opened())
-                        LinkPreviewCard(row: row)
+                        LinkPreviewCards(row: row)
                     }
                 }
                 .padding(.top, albumGap)

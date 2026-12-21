@@ -80,7 +80,7 @@ fun sampleMessage(
     reactions = emptyList(),
     thread = null,
     readBy = emptyList(),
-    link = null,
+    links = emptyList(),
     media = MediaVisibility.NONE,
     album = null,
 )

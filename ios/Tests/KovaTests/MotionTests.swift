@@ -70,9 +70,9 @@ private func sampleRow(_ id: String, own: Bool = false, state: SendState = .sent
                 id: MessageId(value: id, sent: state == .sent), senderId: "@a:localhost", senderName: "a", senderAvatar: nil, timestampMs: 0,
                 body: .unsupported, edited: false, own: own, mentionsMe: false, state: state, failure: nil,
                 uploadPercent: nil, warning: nil, editable: false, notice: false, forwarded: nil, reply: nil,
-                reactions: [], thread: nil, readBy: [], link: nil, media: .none, album: nil
+                reactions: [], thread: nil, readBy: [], links: [], media: .none, album: nil
             ),
-            key: id, time: "", text: nil, link: nil
+            key: id, time: "", text: nil, links: []
         )
     )
 }

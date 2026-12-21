@@ -12,6 +12,7 @@ use matrix_sdk::{
             AnyMessageLikeEvent, AnyStateEvent, AnyTimelineEvent, MessageLikeEvent, StateEvent,
             room::message::Relation,
         },
+        serde::Raw,
     },
 };
 use matrix_sdk_ui::timeline::TimelineEventItemId;
@@ -72,7 +73,7 @@ pub(super) async fn load(
         .iter()
         .rev()
         .filter_map(|raw| {
-            let mut message = message(&raw.deserialize().ok()?, &people, own)?;
+            let mut message = message(raw, &people, own)?;
             curtain.draw(&mut message);
             if message.media == MediaVisibility::Hidden {
                 message.sender_avatar = None;
@@ -87,13 +88,14 @@ pub(super) async fn load(
 }
 
 fn message(
-    event: &AnyTimelineEvent,
+    raw: &Raw<AnyTimelineEvent>,
     people: &FxHashMap<OwnedUserId, (Option<String>, Option<MediaRef>)>,
     own: &UserId,
 ) -> Option<Message> {
+    let event = raw.deserialize().ok()?;
     let AnyTimelineEvent::MessageLike(AnyMessageLikeEvent::RoomMessage(
         MessageLikeEvent::Original(event),
-    )) = event
+    )) = &event
     else {
         return None;
     };
@@ -109,7 +111,7 @@ fn message(
         sender_id,
         sender_avatar: avatar,
         timestamp_ms: event.origin_server_ts.get().into(),
-        link: timeline_item::preview_link(&body),
+        links: timeline_item::preview_links(&body, Some(raw)),
         body,
         edited: false,
         own: event.sender == own,

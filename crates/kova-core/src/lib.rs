@@ -18,6 +18,7 @@ mod device_messages;
 mod downloads;
 mod drafts;
 mod emails;
+mod embeds;
 mod emoji;
 mod encryption;
 mod engine;
@@ -99,6 +100,7 @@ mod timeline_item;
 mod transfers;
 mod unread;
 mod vault;
+mod web;
 mod word_changes;
 mod working;
 
@@ -158,7 +160,6 @@ pub use gallery::{Gallery, GalleryItem};
 pub use gifs::{
     Collection, Embed, EncryptedGif, Favorite, Gif, GifCommand, GifError, GifEvent, GifLibrary,
     ImportFailure, ImportReport, KlipyCategory, KlipyPage, MAX_TILE_SIZE, MIN_TILE_SIZE,
-    first_link,
 };
 pub use heic::{decode_heic, is_heic};
 pub use identity::{IdentityCommand, IdentityEvent, IdentityServer, phone_number};

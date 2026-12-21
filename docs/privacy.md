@@ -13,7 +13,8 @@ Kova is a Matrix client. It has no ads, no analytics and no tracking. We run two
 - **Emails about missed messages** are off unless you turn them on. Your homeserver then sends them to your email address. They contain names, room names and the text of messages, so your email provider can read them. Messages from encrypted rooms only show up as "Encrypted message".
 - **Other chat apps** only get involved when you connect one. Your homeserver then logs in to it for you, and its admins could read what passes through the connection. [More about it](bridges.md).
 - **Link previews** are made by your homeserver. In encrypted rooms this is off unless you turn it on in the settings. You can turn link previews off completely.
-- **Links that point straight to a picture or GIF**, and GIF links from Tenor, Giphy, Klipy and Imgur, are shown by loading them straight from that site, also in encrypted rooms. That site sees your IP address. Turning link previews off stops this too.
+- **Links that point straight to a picture or GIF**, and GIF links from Tenor, Giphy, Klipy and Imgur, are shown by loading them straight from that site, also in encrypted rooms. Kova only does this over HTTPS and never from an address in your own network. That site sees your IP address. Turning link previews off stops this too.
+- **Videos and sounds in link previews** load straight from their site, but only after you press play or save them. Kova doesn't open a web page for that, so there are no cookies and no scripts. The site sees your IP address. For a video on Bluesky, that is Bluesky and the server of the person who posted it.
 - **Klipy GIF search** only works after you add your own Klipy key. Your searches, and which GIF you send, then go to Klipy.
 - **Problem reports** go to our own server, only if you agree. [More below](#problem-reports).
 - **Update checks** ask GitHub once a day for a new version. GitHub sees your IP address.

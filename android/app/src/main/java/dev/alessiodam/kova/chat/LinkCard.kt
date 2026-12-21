@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.alessiodam.kova.core.PreviewLink
 import dev.alessiodam.kova.state.LocalPreviews
@@ -34,13 +35,10 @@ private val CardWidth = 420.dp
 private const val DESCRIPTION_LINES = 3
 
 @Composable
-fun linkPreview(link: PreviewLink?): Preview? {
-    val previews = LocalPreviews.current
-    if (link == null || previews == null) {
-        return null
-    }
-    LaunchedEffect(link) { previews.load(link) }
-    return previews.get(link)
+fun linkPreviews(links: List<PreviewLink>): List<Preview> {
+    val previews = LocalPreviews.current ?: return emptyList()
+    LaunchedEffect(links) { links.forEach(previews::load) }
+    return links.mapNotNull(previews::get)
 }
 
 @Composable
@@ -50,6 +48,7 @@ fun LinkCard(preview: Preview, onShow: () -> Unit) {
         return
     }
     val links = LocalUriHandler.current
+    val files = LocalChatActions.current.files
     Column(
         Modifier
             .padding(top = Sizes.Gap / 2)
@@ -62,15 +61,21 @@ fun LinkCard(preview: Preview, onShow: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Sizes.Gap / 2),
     ) {
         preview.site?.let { Line(it, style = LocalType.current.small) }
+        preview.author?.let {
+            Line(it, style = LocalType.current.small.copy(fontWeight = FontWeight.SemiBold, color = Palette.Text))
+        }
         preview.title?.let { Text(it, style = LocalType.current.strong, lines = 2) }
         preview.description?.let {
             Text(it, style = LocalType.current.label, lines = DESCRIPTION_LINES)
         }
         if (preview.media?.hidden == true) {
             Button("Show picture", onShow)
-        } else if (preview.picture != null || preview.media != null) {
+        } else if (preview.video == null && (preview.picture != null || preview.media != null)) {
             PreviewPicture(preview)
         }
+        preview.video?.let { VideoAttachment(it) }
+        preview.audio?.let { AudioCard(it, files) }
+        preview.action?.let { Button(it, { links.openUri(preview.url) }) }
     }
 }
 

@@ -39,7 +39,7 @@ pub use marks::{Marks, autoscroll_mark, extend_dirty, overlay};
 pub use message::{GROUP, Start, side_time};
 pub use pinned::{Pins, preview};
 pub use receipts::Receipts;
-pub use row::{Content, MessageRow};
+pub use row::{Content, MessageRow, audio_info, video_info};
 
 const GROUP_WINDOW_MS: u64 = 5 * 60 * 1000;
 const TIME_FORMAT_24: &str = "%H:%M";

@@ -15,11 +15,11 @@ private func row(_ key: String, _ album: AlbumPart?, body: MessageBody? = nil, c
         id: MessageId(value: key, sent: true), senderId: "@a:x", senderName: "a", senderAvatar: nil, timestampMs: 0,
         body: body ?? .image(value: image(key)), edited: false, own: false, mentionsMe: false, state: .sent,
         failure: nil, uploadPercent: nil, warning: nil, editable: false, notice: false, forwarded: nil, reply: nil,
-        reactions: [], thread: nil, readBy: [], link: nil, media: .none, album: album
+        reactions: [], thread: nil, readBy: [], links: [], media: .none, album: album
     )
     let rich = caption.map { _ in RichText(blocks: [], jumbo: false) }
     return .text(
-        TextRow(message: message, key: key, time: "", text: rich.map(TextPreparer().prepare), link: nil)
+        TextRow(message: message, key: key, time: "", text: rich.map(TextPreparer().prepare), links: [])
     )
 }
 

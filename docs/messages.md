@@ -46,6 +46,10 @@ Three backticks before and after several lines make a code block. Write the lang
 
 A long block shows its first lines. Choose **Show more lines** below them to open it. The copy button always copies the whole block.
 
+### Links
+
+Kova shows a preview for up to five links in a message. Put a link in `<` and `>`, like `<https://example.org>`, to send it without a preview. Videos that a site offers as a file play in Kova. For the others, like YouTube, TikTok, Instagram and X, the preview has a button that opens them.
+
 Type `@` to mention a person, `@room` to mention everyone, `#` to link a room and `:` for an emoji.
 
 ## Send more than text

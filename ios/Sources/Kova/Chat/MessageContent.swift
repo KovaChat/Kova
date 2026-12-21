@@ -18,7 +18,7 @@ struct MessageText: View {
     }
 
     var body: some View {
-        let preview = row.link.flatMap { previews?.get($0) }
+        let preview = row.links.count == 1 ? previews?.get(row.links[0]) : nil
         let onlyLink = preview?.gif != nil
             && plainOf(row.message).trimmingCharacters(in: .whitespacesAndNewlines) == preview?.url
         VStack(alignment: .leading, spacing: 0) {
@@ -33,18 +33,20 @@ struct MessageText: View {
                 )
             }
         }
-        .task(id: row.link) { if let link = row.link { previews?.load(link) } }
+        .task(id: row.links) { row.links.forEach { previews?.load($0) } }
     }
 }
 
-struct LinkPreviewCard: View {
+struct LinkPreviewCards: View {
     let row: TextRow
     @Environment(\.chatActions) private var actions
     @Environment(\.previews) private var previews
 
     var body: some View {
-        if let preview = row.link.flatMap({ previews?.get($0) }) {
-            LinkCard(preview: preview) { actions?.showMedia(row.message.id) }
+        ForEach(row.links, id: \.self) { link in
+            if let preview = previews?.get(link) {
+                LinkCard(preview: preview, row: row) { actions?.showMedia(row.message.id) }
+            }
         }
     }
 }
@@ -65,7 +67,7 @@ struct MessageContent: View {
                 MessageText(row: row, opened: opened)
                 bodyView
             }
-            LinkPreviewCard(row: row)
+            LinkPreviewCards(row: row)
         }
     }
 

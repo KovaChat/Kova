@@ -10,6 +10,7 @@ use matrix_sdk::ruma::{
         },
         sticker::StickerEventContent,
     },
+    serde::Raw,
 };
 use matrix_sdk_ui::timeline::{
     EventTimelineItem, InReplyToDetails, Message as SdkMessage, MsgLikeKind, Profile,
@@ -20,8 +21,8 @@ use crate::one_line::{line, name_or, one_line};
 use crate::{
     Audio, Block, BlockKind, Emoji, File, Gallery, Image, MediaRef, MediaVisibility, Message,
     MessageBody, MessageId, PreviewLink, Reaction, Reply, RichText, Span, SpanStyle, TimelineItem,
-    Video, albums::AlbumMark, audio_message, avatar, first_link, forward, gallery, message_state,
-    notice, parse_link, rich_text, threads,
+    Video, albums::AlbumMark, audio_message, avatar, embeds, forward, gallery, message_state,
+    notice, rich_text, threads,
 };
 
 const UNNAMED_FILE: &str = "file";
@@ -90,7 +91,7 @@ pub(crate) fn convert(item: &SdkTimelineItem, own_user: &UserId) -> TimelineItem
         },
         body => body,
     };
-    let link = preview_link(&body);
+    let links = preview_links(&body, event.latest_json());
     let album_mark = match body {
         MessageBody::Image(_) | MessageBody::Video(_) => AlbumMark::of(event),
         _ => None,
@@ -133,36 +134,24 @@ pub(crate) fn convert(item: &SdkTimelineItem, own_user: &UserId) -> TimelineItem
             .filter(|reader| *reader != own_user)
             .map(|reader| Arc::from(reader.as_str()))
             .collect(),
-        link,
+        links,
         media: MediaVisibility::None,
         album: None,
         album_mark,
     }))
 }
 
-pub(crate) fn preview_link(body: &MessageBody) -> Option<PreviewLink> {
-    let words = match body {
-        MessageBody::Text { plain, .. } => plain.to_string(),
+pub(crate) fn preview_links<T>(body: &MessageBody, sent: Option<&Raw<T>>) -> Vec<PreviewLink> {
+    let text = match body {
+        MessageBody::Text { rich, .. } => Some(rich),
         MessageBody::Image(Image { caption, .. })
         | MessageBody::Video(Video { caption, .. })
         | MessageBody::Audio(Audio { caption, .. })
         | MessageBody::File(File { caption, .. })
-        | MessageBody::Gallery(Gallery { caption, .. }) => words(caption.as_ref()?),
-        _ => return None,
+        | MessageBody::Gallery(Gallery { caption, .. }) => caption.as_ref(),
+        _ => None,
     };
-    let url = first_link(&words).filter(|url| parse_link(url).is_none())?;
-    Some(PreviewLink {
-        url: url.into(),
-        pictures: true,
-    })
-}
-
-fn words(rich: &RichText) -> String {
-    let spans = rich.blocks.iter().flat_map(|block| {
-        let spans = block.spans.iter().map(|span| &*span.text);
-        spans.chain(["\n"])
-    });
-    spans.collect()
+    text.map_or_else(Vec::new, |rich| embeds::preview_links(&rich.previews, sent))
 }
 
 fn emote_text(rich: &RichText, sender_name: &str) -> RichText {

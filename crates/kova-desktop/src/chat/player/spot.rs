@@ -1,10 +1,18 @@
+use std::{cell::Cell, rc::Rc};
+
+use gpui::{Context, Window};
 use kova_core::{MediaRef, MessageId};
 
 use crate::chat::{
     ChatView,
     thread::THREAD_ROWS,
-    timeline::{Content, Row},
+    timeline::{Content, MessageRow, Row},
 };
+
+use super::Player;
+
+const FIRST_EMBED: usize = 1 << 16;
+const PARTS: usize = 2;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Spot {
@@ -35,6 +43,21 @@ impl Spot {
         self
     }
 
+    pub fn embed(self, place: usize, sound: bool) -> Self {
+        self.item(FIRST_EMBED + place * PARTS + usize::from(sound))
+    }
+
+    fn is_embed(&self) -> bool {
+        self.item >= FIRST_EMBED
+    }
+
+    fn is_in(&self, message: &MessageRow) -> bool {
+        match self.item.checked_sub(FIRST_EMBED) {
+            Some(part) => part / PARTS < message.links.len(),
+            None => media_key(&message.content, self.item).is_some(),
+        }
+    }
+
     pub fn message(&self) -> &MessageId {
         &self.message
     }
@@ -58,6 +81,29 @@ fn media_key(content: &Content, item: usize) -> Option<&str> {
 }
 
 impl ChatView {
+    pub fn active_embed(&self, spot: &Spot) -> Option<Rc<Cell<bool>>> {
+        self.active_player(spot).map(|player| player.seen.clone())
+    }
+
+    pub fn stop_unseen_embed(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(player) = self
+            .player
+            .as_ref()
+            .filter(|player| player.spot.is_embed() && !player.fullscreen)
+        else {
+            return;
+        };
+        player.seen.set(false);
+        let seen = player.seen.clone();
+        cx.on_next_frame(window, move |this, _, cx| {
+            let same = |player: &Player| Rc::ptr_eq(&player.seen, &seen) && !player.fullscreen;
+            if !seen.get() && this.player.as_ref().is_some_and(same) {
+                this.stop_player();
+                cx.notify();
+            }
+        });
+    }
+
     pub fn player_follows_rows(&mut self, in_thread: bool) {
         let Some(player) = self
             .player
@@ -78,7 +124,7 @@ impl ChatView {
             })
         };
         if let Some(message) = messages().find(|message| message.id == player.spot.message) {
-            if media_key(&message.content, player.spot.item).is_none() {
+            if !player.spot.is_in(message) {
                 self.stop_player();
             }
         } else if player.spot.message.event_id().is_none()

@@ -29,7 +29,7 @@ fn message(id: TimelineEventItemId, sent_ms: u64) -> TimelineItem {
         reactions: Vec::new(),
         thread: None,
         read_by: Vec::new(),
-        link: None,
+        links: Vec::new(),
         media: MediaVisibility::None,
         album: None,
         album_mark: None,

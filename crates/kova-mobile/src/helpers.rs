@@ -24,11 +24,6 @@ fn parse_link(link: String) -> Option<LinkTarget> {
 }
 
 #[uniffi::export]
-fn first_link(text: String) -> Option<String> {
-    kova_core::first_link(&text).map(|link| link.to_string())
-}
-
-#[uniffi::export]
 fn personal_data(source: UploadSource) -> Option<PersonalData> {
     FromCore::from_core(kova_core::personal_data(&source.into_core()))
 }

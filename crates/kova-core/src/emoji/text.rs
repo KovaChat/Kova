@@ -230,6 +230,7 @@ mod tests {
 
     fn paragraph(spans: Vec<Span>) -> RichText {
         RichText {
+            previews: Vec::new(),
             blocks: vec![Block {
                 kind: BlockKind::Paragraph,
                 spans,

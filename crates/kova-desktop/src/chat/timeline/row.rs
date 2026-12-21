@@ -32,7 +32,7 @@ pub struct MessageRow {
     pub own: bool,
     pub deleted: bool,
     pub plain: SharedString,
-    pub link: Option<PreviewLink>,
+    pub links: Vec<PreviewLink>,
     pub media: MediaVisibility,
     pub sent_album: Option<AlbumPart>,
     pub album: Option<AlbumPart>,
@@ -172,7 +172,7 @@ impl GalleryRow {
     }
 }
 
-fn video_info(video: Video) -> VideoInfo {
+pub fn video_info(video: Video) -> VideoInfo {
     let name = SharedString::from(video.name);
     VideoInfo {
         size: video.width.zip(video.height),
@@ -185,7 +185,7 @@ fn video_info(video: Video) -> VideoInfo {
     }
 }
 
-fn audio_info(audio: Audio) -> AudioInfo {
+pub fn audio_info(audio: Audio) -> AudioInfo {
     let name = SharedString::from(audio.name);
     AudioInfo {
         idle: if audio.voice {
@@ -408,7 +408,7 @@ impl MessageRow {
             id: message.id,
             own: message.own,
             deleted,
-            link: message.link,
+            links: message.links,
             media: message.media,
             sent_album: message.album,
             album: message.album,

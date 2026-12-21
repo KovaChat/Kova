@@ -61,12 +61,13 @@ const EXTENSION_TYPES: [(&str, &str); 25] = [
 pub struct MediaRef {
     pub key: Arc<str>,
     pub hidden: bool,
+    pub web: bool,
     pub(crate) source: MediaSource,
 }
 
 impl PartialEq for MediaRef {
     fn eq(&self, other: &Self) -> bool {
-        self.key == other.key
+        self.key == other.key && self.web == other.web
     }
 }
 
@@ -86,12 +87,13 @@ impl MediaRef {
     }
 
     #[cfg(feature = "mobile")]
-    pub fn from_parts(key: &str, encryption: Option<&str>, hidden: bool) -> Self {
+    pub fn from_parts(key: &str, encryption: Option<&str>, hidden: bool, web: bool) -> Self {
         let source = encryption
             .and_then(|encryption| serde_json::from_str(encryption).ok())
             .map_or_else(|| MediaSource::Plain(key.into()), MediaSource::Encrypted);
         Self {
             hidden,
+            web,
             ..Self::new(&source)
         }
     }
@@ -114,7 +116,15 @@ impl MediaRef {
         Self {
             key: key.into(),
             hidden: false,
+            web: false,
             source: source.clone(),
+        }
+    }
+
+    pub(crate) fn from_web(url: &str) -> Self {
+        Self {
+            web: true,
+            ..Self::new(&MediaSource::Plain(url.into()))
         }
     }
 }

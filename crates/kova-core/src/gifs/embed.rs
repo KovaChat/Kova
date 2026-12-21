@@ -2,7 +2,11 @@ use std::sync::Arc;
 
 use matrix_sdk::{Client, reqwest, ruma::api::client::authenticated_media::get_media_preview};
 
-use crate::one_line;
+use crate::{
+    Video,
+    embeds::{file_name, has_extension, is_video, web_video},
+    one_line, web,
+};
 
 use super::{
     klipy::{Klipy, slug_from_url},
@@ -31,6 +35,24 @@ pub struct Embed {
     pub width: u32,
     pub height: u32,
     pub media_only: bool,
+    pub video: Option<Box<Video>>,
+}
+
+impl Embed {
+    fn of(url: &str) -> Self {
+        Self {
+            url: url.into(),
+            site: None,
+            title: None,
+            description: None,
+            image: None,
+            image_url: None,
+            width: 0,
+            height: 0,
+            media_only: false,
+            video: None,
+        }
+    }
 }
 
 #[derive(Default)]
@@ -43,12 +65,23 @@ struct OpenGraph {
     height: u32,
 }
 
+pub(super) fn video(url: &str) -> Option<Embed> {
+    let video = web_video(url).filter(|_| is_video(url))?;
+    Some(Embed {
+        video: Some(Box::new(video)),
+        site: clean(Some(host(url).to_string())),
+        title: file_name(url),
+        ..Embed::of(url)
+    })
+}
+
 pub(super) async fn resolve(
     client: &Client,
     http: &reqwest::Client,
     klipy: &Klipy,
     url: &str,
 ) -> Option<Embed> {
+    web::public_url(url)?;
     if is_direct_media(url) {
         let image = media::preview(client, http, url, None).await?;
         return Some(media_embed(url, url, image, 0, 0));
@@ -85,35 +118,19 @@ pub(super) async fn resolve(
         image: image.map(Arc::from),
         width,
         height,
-    })
-}
-
-pub fn first_link(text: &str) -> Option<&str> {
-    text.split_whitespace()
-        .filter(|word| !is_wrapped(word))
-        .map(|word| word.trim_matches(|c: char| matches!(c, '<' | '>' | '(' | ')' | ',' | '"')))
-        .find(|word| word.starts_with("https://") || word.starts_with("http://"))
-}
-
-fn is_wrapped(word: &str) -> bool {
-    word.find("http").is_some_and(|start| {
-        let (before, link) = word.split_at(start);
-        before.ends_with('<') && link.contains('>')
+        video: None,
     })
 }
 
 fn media_embed(url: &str, image_url: &str, image: Vec<u8>, width: u32, height: u32) -> Embed {
     let (width, height) = dimensions(Some(&image), width, height);
     Embed {
-        url: url.into(),
-        site: None,
-        title: None,
-        description: None,
         image: Some(image.into()),
         image_url: Some(image_url.into()),
         width,
         height,
         media_only: true,
+        ..Embed::of(url)
     }
 }
 
@@ -143,14 +160,7 @@ fn is_media_host(url: &str) -> bool {
 }
 
 fn is_direct_media(url: &str) -> bool {
-    let path = url
-        .split(['?', '#'])
-        .next()
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    MEDIA_EXTENSIONS
-        .iter()
-        .any(|extension| path.ends_with(extension))
+    has_extension(url, &MEDIA_EXTENSIONS)
 }
 
 async fn server_preview(client: &Client, url: &str) -> Option<OpenGraph> {
@@ -257,22 +267,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn links_are_found_and_classified() {
-        assert_eq!(
-            first_link("look https://tenor.com/view/cat-gif-1 lol"),
-            Some("https://tenor.com/view/cat-gif-1")
-        );
-        assert_eq!(
-            first_link("(https://example.org/a)"),
-            Some("https://example.org/a")
-        );
-        assert_eq!(first_link("no links here"), None);
-        assert_eq!(first_link("see <https://example.org/a>, ok"), None);
-        assert_eq!(first_link("[a](<https://example.org/a>)"), None);
-        assert_eq!(
-            first_link("<https://example.org/a> but https://example.org/b"),
-            Some("https://example.org/b")
-        );
+    fn links_are_classified() {
         assert!(is_direct_media("https://media.tenor.com/x/y.gif?c=1"));
         assert!(!is_direct_media("https://tenor.com/view/cat-gif-1"));
         assert!(is_media_host("https://www.tenor.com/view/x"));

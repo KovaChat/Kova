@@ -16,9 +16,9 @@ private func text(_ sender: String, _ atMs: UInt64, _ album: AlbumPart? = nil) -
         id: MessageId(value: "\(atMs)", sent: true), senderId: sender, senderName: "", senderAvatar: nil,
         timestampMs: atMs, body: .unsupported, edited: false, own: sender == me, mentionsMe: false, state: .sent,
         failure: nil, uploadPercent: nil, warning: nil, editable: false, notice: false, forwarded: nil, reply: nil,
-        reactions: [], thread: nil, readBy: [], link: nil, media: .none, album: album
+        reactions: [], thread: nil, readBy: [], links: [], media: .none, album: album
     )
-    return .text(TextRow(message: message, key: "\(atMs)", time: "", text: nil, link: nil))
+    return .text(TextRow(message: message, key: "\(atMs)", time: "", text: nil, links: []))
 }
 
 private func day(_ timestampMs: UInt64) -> ChatRow {

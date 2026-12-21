@@ -11,9 +11,9 @@ private func row(_ media: MediaVisibility, sent: Bool = true, sticker: Bool = fa
         id: MessageId(value: "1", sent: sent), senderId: "@a:x", senderName: "a", senderAvatar: nil, timestampMs: 0,
         body: .image(value: image), edited: false, own: false, mentionsMe: false, state: .sent, failure: nil,
         uploadPercent: nil, warning: nil, editable: false, notice: false, forwarded: nil, reply: nil,
-        reactions: [], thread: nil, readBy: [], link: nil, media: media, album: nil
+        reactions: [], thread: nil, readBy: [], links: [], media: media, album: nil
     )
-    return TextRow(message: message, key: "1", time: "", text: nil, link: nil)
+    return TextRow(message: message, key: "1", time: "", text: nil, links: [])
 }
 
 struct HiddenMediaTests {

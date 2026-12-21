@@ -56,6 +56,7 @@ pub struct Player {
     time: SharedString,
     seek_track: Rc<Cell<(f32, f32)>>,
     volume_track: Rc<Cell<(f32, f32)>>,
+    seen: Rc<Cell<bool>>,
     _updates: Option<Task<()>>,
     _release: Option<Task<()>>,
 }
@@ -158,6 +159,7 @@ impl ChatView {
             time: time_label(0, clip.duration_ms),
             seek_track: Rc::default(),
             volume_track: Rc::default(),
+            seen: Rc::new(Cell::new(true)),
             _updates: None,
             _release: None,
         });

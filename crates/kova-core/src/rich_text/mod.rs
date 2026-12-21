@@ -13,7 +13,10 @@ use matrix_sdk::ruma::{
     html::Html,
 };
 
-use crate::{Block, RichText, Span, SpanStyle, linkify::linkify, one_line::without_towers};
+use crate::{
+    Block, RichText, Span, SpanStyle, embeds::shown_links, linkify::linkify,
+    one_line::without_towers,
+};
 
 use builder::Builder;
 use images::link_images;
@@ -43,12 +46,19 @@ pub(crate) fn plain(text: &str) -> RichText {
             }],
             ..Block::default()
         }],
+        ..RichText::default()
     };
     linkify(&mut rich);
     rich
 }
 
 pub(crate) fn formatted(plain_body: &str, formatted: Option<&FormattedBody>) -> RichText {
+    let mut rich = read(plain_body, formatted);
+    rich.previews = shown_links(plain_body, &rich);
+    rich
+}
+
+fn read(plain_body: &str, formatted: Option<&FormattedBody>) -> RichText {
     match formatted {
         Some(FormattedBody {
             format: MessageFormat::Html,

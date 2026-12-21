@@ -46,7 +46,7 @@ fn has_pictures(item: &TimelineItem) -> bool {
         return false;
     };
     message.media != MediaVisibility::None
-        || message.link.is_some()
+        || !message.links.is_empty()
         || message.reactions.iter().any(|found| found.media.is_some())
         || message.has_emoticons()
 }
