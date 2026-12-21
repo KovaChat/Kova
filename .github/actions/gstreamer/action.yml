@@ -9,7 +9,11 @@ runs:
         $version = (Get-Content packaging\gstreamer-version.txt).Trim()
         $name = "gstreamer-1.0-msvc-x86_64-$version.exe"
         $url = "https://gstreamer.freedesktop.org/data/pkg/windows/$version/msvc/$name"
-        curl.exe -fsSL --retry 3 -o $name $url
+        foreach ($attempt in 1..10) {
+          curl.exe -fsSL -C - -o $name $url
+          if ($LASTEXITCODE -eq 0) { break }
+          Start-Sleep 5
+        }
         curl.exe -fsSL --retry 3 -o "$name.sha256sum" "$url.sha256sum"
         $expected = (Get-Content "$name.sha256sum").Split(" ")[0]
         if ((Get-FileHash $name -Algorithm SHA256).Hash -ne $expected) { throw "checksum mismatch for $name" }
@@ -27,7 +31,10 @@ runs:
         version=$(cat packaging/gstreamer-version.txt)
         for name in "gstreamer-1.0-$version-universal.pkg" "gstreamer-1.0-devel-$version-universal.pkg"; do
           url="https://gstreamer.freedesktop.org/data/pkg/osx/$version/$name"
-          curl -fsSL --retry 3 -o "$name" "$url"
+          for attempt in {1..10}; do
+            curl -fsSL -C - -o "$name" "$url" && break
+            sleep 5
+          done
           expected=$(curl -fsSL --retry 3 "$url.sha256sum" | cut -d' ' -f1)
           echo "$expected  $name" | shasum -a 256 -c -
           sudo installer -pkg "$name" -target /
