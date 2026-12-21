@@ -23,27 +23,29 @@ public static class Frame {
 }
 
 public static class Letters {
-    static bool IsButton(byte[] bgra, int at) {
-        return Math.Abs(bgra[at] - 168) < 25 && Math.Abs(bgra[at + 1] - 122) < 25 && Math.Abs(bgra[at + 2] - 90) < 25;
+    const int CardColor = 18, Tolerance = 5, WidestLetter = 40, BrightSum = 500;
+
+    static bool IsCard(byte[] bgra, int at) {
+        return Math.Abs(bgra[at] - CardColor) < Tolerance && Math.Abs(bgra[at + 1] - CardColor) < Tolerance && Math.Abs(bgra[at + 2] - CardColor) < Tolerance;
     }
 
     public static int Count(byte[] bgra, int width) {
-        int dark = 0;
+        int bright = 0;
         for (int row = 0; row < bgra.Length; row += width * 4) {
-            int first = -1, last = -1, count = 0;
+            int last = -1, card = 0, letters = 0;
             for (int at = row; at < row + width * 4; at += 4) {
-                if (IsButton(bgra, at)) {
-                    if (first < 0) first = at;
-                    last = at;
-                    count++;
+                if (!IsCard(bgra, at)) continue;
+                if (last >= 0 && at - last <= WidestLetter * 4) {
+                    for (int between = last + 4; between < at; between += 4) {
+                        if (bgra[between] + bgra[between + 1] + bgra[between + 2] > BrightSum) letters++;
+                    }
                 }
+                last = at;
+                card++;
             }
-            if (count <= width / 8) continue;
-            for (int at = first; at <= last; at += 4) {
-                if (bgra[at] + bgra[at + 1] + bgra[at + 2] < 150) dark++;
-            }
+            if (card > width / 8) bright += letters;
         }
-        return dark;
+        return bright;
     }
 }
 "@
@@ -94,9 +96,9 @@ function Save-Screenshot([string]$Name) {
     $pixels = [byte[]]::new($data.Stride * $data.Height)
     [System.Runtime.InteropServices.Marshal]::Copy($data.Scan0, $pixels, 0, $pixels.Length)
     $bitmap.UnlockBits($data)
-    $dark = [Letters]::Count($pixels, $bitmap.Width)
-    Write-Host "$dark dark pixels on the button"
-    if ($dark -lt 20) { throw "the button has no text: $(Get-Content $errors -Raw)" }
+    $bright = [Letters]::Count($pixels, $bitmap.Width)
+    Write-Host "$bright bright pixels on the cards"
+    if ($bright -lt 20) { throw "the cards have no text: $(Get-Content $errors -Raw)" }
 }
 
 Get-CimInstance Win32_VideoController | ForEach-Object { Write-Host "display adapter: $($_.Name)" }

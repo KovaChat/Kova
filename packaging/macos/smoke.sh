@@ -35,17 +35,17 @@ let context = CGContext(
     data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
     space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-var dark = 0
+let (cardColor, tolerance, widestLetter, brightSum) = (18, 5, 40, 500)
+var bright = 0
 for row in 0..<height {
     let colors = (0..<width).map { column in (0..<3).map { Int(pixels[(row * width + column) * 4 + $0]) } }
-    let button = colors.indices.filter { index in
-        zip(colors[index], [90, 122, 168]).allSatisfy { abs($0 - $1) < 25 }
-    }
-    if button.count > width / 8 {
-        dark += colors[button.first!...button.last!].filter { $0.reduce(0, +) < 150 }.count
+    let card = colors.indices.filter { index in colors[index].allSatisfy { abs($0 - cardColor) < tolerance } }
+    guard card.count > width / 8 else { continue }
+    for (left, right) in zip(card, card.dropFirst()) where right - left <= widestLetter {
+        bright += colors[left...right].filter { $0.reduce(0, +) > brightSum }.count
     }
 }
-print(dark)
+print(bright)
 SWIFT
 swiftc -o "$screenshots/letters" "$screenshots/letters.swift"
 rm "$screenshots/letters.swift"
@@ -83,10 +83,10 @@ capture() {
         echo "::warning::no screenshot $1"
         return
     fi
-    dark=$("$screenshots/letters" "$screenshots/$1.png")
-    echo "$dark dark pixels on the button"
-    if [ "$dark" -lt 20 ]; then
-        fail "the button has no text"
+    bright=$("$screenshots/letters" "$screenshots/$1.png")
+    echo "$bright bright pixels on the cards"
+    if [ "$bright" -lt 20 ]; then
+        fail "the cards have no text"
     fi
 }
 
