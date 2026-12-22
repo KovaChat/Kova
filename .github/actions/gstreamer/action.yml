@@ -3,22 +3,56 @@ description: Installs the GStreamer that Kova is built with on Windows and macOS
 runs:
   using: composite
   steps:
-    - if: runner.os == 'Windows'
+    - id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: gstreamer-installer
+        key: gstreamer-${{ runner.os }}-${{ hashFiles('packaging/gstreamer-version.txt') }}
+    - if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         $version = (Get-Content packaging\gstreamer-version.txt).Trim()
         $name = "gstreamer-1.0-msvc-x86_64-$version.exe"
         $url = "https://gstreamer.freedesktop.org/data/pkg/windows/$version/msvc/$name"
-        foreach ($attempt in 1..10) {
-          curl.exe -fsSL -C - -o $name $url
-          if ($LASTEXITCODE -eq 0) { break }
-          Start-Sleep 5
+        New-Item -ItemType Directory -Force gstreamer-installer | Out-Null
+        Set-Location gstreamer-installer
+        foreach ($file in "$name.sha256sum", $name) {
+          foreach ($attempt in 1..40) {
+            curl.exe -fsSL --connect-timeout 30 --speed-limit 1000 --speed-time 60 -C - -o $file ($url.Replace($name, $file))
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep 15
+          }
+          if ($LASTEXITCODE -ne 0) { throw "could not download $file" }
         }
-        curl.exe -fsSL --retry 3 -o "$name.sha256sum" "$url.sha256sum"
         $expected = (Get-Content "$name.sha256sum").Split(" ")[0]
         if ((Get-FileHash $name -Algorithm SHA256).Hash -ne $expected) { throw "checksum mismatch for $name" }
-        Start-Process -Wait ".\$name" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/ALLUSERS", "/TYPE=full", "/DIR=C:\gstreamer"
-        Remove-Item $name, "$name.sha256sum"
+    - if: runner.os == 'macOS' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        version=$(cat packaging/gstreamer-version.txt)
+        mkdir -p gstreamer-installer
+        cd gstreamer-installer
+        for name in "gstreamer-1.0-$version-universal.pkg" "gstreamer-1.0-devel-$version-universal.pkg"; do
+          for file in "$name.sha256sum" "$name"; do
+            for attempt in {1..40}; do
+              curl -fsSL --connect-timeout 30 --speed-limit 1000 --speed-time 60 -C - -o "$file" "https://gstreamer.freedesktop.org/data/pkg/osx/$version/$file" && break
+              sleep 15
+            done
+          done
+          echo "$(cut -d' ' -f1 "$name.sha256sum")  $name" | shasum -a 256 -c -
+        done
+    - if: steps.cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v6
+      with:
+        path: gstreamer-installer
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $installer = (Get-ChildItem gstreamer-installer -Filter *.exe).FullName
+        Start-Process -Wait $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/ALLUSERS", "/TYPE=full", "/DIR=C:\gstreamer"
+        Remove-Item -Recurse gstreamer-installer
         $pc = Get-ChildItem C:\gstreamer -Recurse -Filter gstreamer-1.0.pc | Select-Object -First 1
         if (-not $pc) { throw "gstreamer-1.0.pc not found" }
         $root = $pc.Directory.Parent.Parent.FullName
@@ -28,18 +62,10 @@ runs:
     - if: runner.os == 'macOS'
       shell: bash
       run: |
-        version=$(cat packaging/gstreamer-version.txt)
-        for name in "gstreamer-1.0-$version-universal.pkg" "gstreamer-1.0-devel-$version-universal.pkg"; do
-          url="https://gstreamer.freedesktop.org/data/pkg/osx/$version/$name"
-          for attempt in {1..10}; do
-            curl -fsSL -C - -o "$name" "$url" && break
-            sleep 5
-          done
-          expected=$(curl -fsSL --retry 3 "$url.sha256sum" | cut -d' ' -f1)
-          echo "$expected  $name" | shasum -a 256 -c -
-          sudo installer -pkg "$name" -target /
-          rm "$name"
+        for package in gstreamer-installer/*.pkg; do
+          sudo installer -pkg "$package" -target /
         done
+        rm -r gstreamer-installer
         root=/Library/Frameworks/GStreamer.framework/Versions/1.0
         {
           echo "GSTREAMER_ROOT=$root"
