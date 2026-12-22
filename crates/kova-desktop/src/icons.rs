@@ -155,6 +155,15 @@ mod tests {
     }
 
     #[test]
+    fn the_bundled_font_has_the_name_the_app_asks_for() {
+        let name: Vec<u8> = crate::theme::ICON_FONT
+            .encode_utf16()
+            .flat_map(u16::to_be_bytes)
+            .collect();
+        assert!(FONT.windows(name.len()).any(|bytes| bytes == name));
+    }
+
+    #[test]
     fn every_icon_is_in_the_bundled_font() {
         let codepoints: Vec<usize> = SOURCE
             .split("Icon(\"\\u{")
