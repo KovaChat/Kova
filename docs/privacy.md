@@ -18,6 +18,7 @@ Kova is a Matrix client. It has no ads, no analytics and no tracking. We run two
 - **Klipy GIF search** only works after you add your own Klipy key. Your searches, and which GIF you send, then go to Klipy.
 - **Problem reports** go to our own server, only if you agree. [More below](#problem-reports).
 - **Update checks** ask GitHub once a day for a new version. GitHub sees your IP address. The web version asks the server it came from instead.
+- **The web version** at `web.kova.alessiodam.dev` comes from GitHub, which sees your IP address when it loads. Your login and your keys stay in your browser.
 - **The download buttons on this website** ask GitHub for the newest version. GitHub also hosts this website and sees your IP address.
 - **Links you open** go to your browser or to the app that handles them.
 

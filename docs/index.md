@@ -24,6 +24,22 @@ Questions, ideas and news at `#kova:alessiodam.dev` on Matrix
 </div>
 </div>
 
+## Use it in the browser
+
+<div class="kova-platforms" markdown>
+<div class="kova-platform" markdown>
+:material-web:
+
+<div markdown>
+**Web**
+
+Nothing to install, tested with Chromium and Brave · [What is different](build.md#web)
+</div>
+
+[Open](https://web.kova.alessiodam.dev){ .md-button }
+</div>
+</div>
+
 ## Download
 
 <div class="kova-platforms" markdown>

@@ -59,7 +59,7 @@ cargo install wasm-bindgen-cli --version 0.2.132 --locked
 web/build.sh
 ```
 
-Or take the finished `-web.tar.gz` from a [release](https://github.com/KovaChat/Kova/releases).
+You can use the hosted version at [web.kova.alessiodam.dev](https://web.kova.alessiodam.dev), or take the finished `-web.tar.gz` from a [release](https://github.com/KovaChat/Kova/releases).
 
 Put the files from `target/web` on any web server. It has to
 
