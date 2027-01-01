@@ -7,14 +7,13 @@ use std::{
     time::Duration,
 };
 
-use livekit::webrtc::audio_source::native::NativeAudioSource;
 use screencapturekit::prelude::{
     CMSampleBuffer, CMTime, SCContentFilter, SCError, SCRunningApplication, SCShareableContent,
     SCStream, SCStreamConfiguration, SCStreamOutputType,
 };
 use tokio::sync::oneshot;
 
-use super::{ACTION, AudioApp, CHANNELS, Chunker, SAMPLE_RATE, ShareAudio};
+use super::{ACTION, AudioApp, CHANNELS, Chunker, NativeAudioSource, SAMPLE_RATE, ShareAudio};
 use crate::Error;
 
 const CHECK_INTERVAL: Duration = Duration::from_millis(200);

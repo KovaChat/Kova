@@ -6,14 +6,13 @@ use std::{
     },
 };
 
-use livekit::webrtc::audio_source::native::NativeAudioSource;
 use tokio::sync::oneshot;
 use wasapi::{
     AudioClient, DeviceEnumerator, Direction, SampleType, StreamMode, WasapiError, WaveFormat,
     initialize_mta,
 };
 
-use super::{ACTION, AudioApp, CHANNELS, Chunker, SAMPLE_RATE, ShareAudio};
+use super::{ACTION, AudioApp, CHANNELS, Chunker, NativeAudioSource, SAMPLE_RATE, ShareAudio};
 use crate::Error;
 use crate::one_line;
 
