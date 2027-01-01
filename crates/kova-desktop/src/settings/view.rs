@@ -12,7 +12,6 @@ use kova_core::{
 };
 
 use crate::{
-    autostart,
     emoji::{EmojiManager, EmojiPicker, EmojiStore, Picked},
     input::{Submitted, TextInput},
     people,
@@ -131,6 +130,7 @@ pub struct SettingsView {
     pub(super) block_lists: BlockListFields,
     pub ignored: Vec<Person>,
     pub(super) prompt: Option<Prompt>,
+    #[cfg(not(target_family = "wasm"))]
     pub(super) autostart: bool,
     pub(super) devices: Option<kova_core::MediaDevices>,
     focus_handle: FocusHandle,
@@ -221,7 +221,8 @@ impl SettingsView {
             block_lists,
             ignored: Vec::new(),
             prompt: None,
-            autostart: autostart::is_enabled(),
+            #[cfg(not(target_family = "wasm"))]
+            autostart: crate::autostart::is_enabled(),
             devices: None,
             focus_handle: cx.focus_handle(),
             picker,
@@ -301,7 +302,10 @@ impl SettingsView {
     fn render_nav(&self, compact: bool, cx: &mut Context<Self>) -> AnyElement {
         let mut nav = page_nav("settings-nav", compact).child(nav_head("Settings".into()));
         let admin = people::is_homeserver_admin(cx);
-        let shown = |(section, _): &&NavItem| admin || *section != Section::Homeserver;
+        let shown = |(section, _): &&NavItem| match section {
+            Section::Homeserver => admin,
+            _ => true,
+        };
         let current = self.shown_section(cx);
         for (group, sections) in NAV_GROUPS {
             nav = nav

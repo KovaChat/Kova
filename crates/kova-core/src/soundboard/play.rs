@@ -4,10 +4,10 @@ use std::{
     time::Duration,
 };
 
+use kova_platform::time::Instant;
 use matrix_sdk::{Client, ruma::OwnedMxcUri};
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
-use tokio::time::Instant;
 
 use crate::{downloads, one_line::line};
 
@@ -128,7 +128,7 @@ pub(crate) async fn load(client: &Client, files: &Files, url: String) -> Option<
             bytes
         }
     };
-    tokio::task::spawn_blocking(move || decode(bytes.to_vec(), MAX_SOUND_SECONDS))
+    kova_platform::task::spawn_blocking(move || decode(bytes.to_vec(), MAX_SOUND_SECONDS))
         .await
         .ok()?
         .ok()

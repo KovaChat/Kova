@@ -1,11 +1,9 @@
 use std::sync::Arc;
 
+use kova_platform::time::{Instant, sleep_until};
 use matrix_sdk::ruma::OwnedEventId;
 use qrcode::{Color, QrCode};
-use tokio::{
-    sync::mpsc::UnboundedReceiver,
-    time::{Instant, sleep_until},
-};
+use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::{Error, QrImage};
 

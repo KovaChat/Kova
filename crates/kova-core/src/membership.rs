@@ -252,12 +252,12 @@ async fn ask_to_join(
         match result {
             Ok(response) => return Ok(response.room_id),
             Err(error) if error::is_undecided(&error) => {
-                tokio::time::sleep(pause).await;
+                kova_platform::time::sleep(pause).await;
                 pause = (pause * 2).min(ASK_AGAIN_LIMIT);
             }
             Err(error) if attempt < JOIN_RETRIES && error::is_server_fault(&error) => {
                 attempt += 1;
-                tokio::time::sleep(JOIN_RETRY_DELAY * attempt).await;
+                kova_platform::time::sleep(JOIN_RETRY_DELAY * attempt).await;
             }
             Err(error) => return Err(error),
         }
@@ -287,7 +287,8 @@ async fn arrival(client: &Client, target: &RoomOrAliasId) -> OwnedRoomId {
 }
 
 async fn wait_for_echo(client: &Client, room_id: &RoomId) {
-    let _ = tokio::time::timeout(ECHO_TIMEOUT, client.await_room_remote_echo(room_id)).await;
+    let _ =
+        kova_platform::time::timeout(ECHO_TIMEOUT, client.await_room_remote_echo(room_id)).await;
 }
 
 async fn successor(

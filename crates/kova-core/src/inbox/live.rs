@@ -1,6 +1,7 @@
 use std::{pin::pin, sync::Arc};
 
 use futures_util::{Stream, StreamExt, stream};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room, RoomState,
     deserialized_responses::TimelineEvent,
@@ -17,11 +18,8 @@ use matrix_sdk::{
 use matrix_sdk_ui::sync_service::State;
 use rustc_hash::FxHashSet;
 use tokio::{
-    sync::{
-        broadcast::error::RecvError,
-        mpsc::{self, UnboundedReceiver, UnboundedSender},
-    },
-    task::JoinHandle,
+    sync::broadcast::error::RecvError,
+    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
 };
 
 use super::{
@@ -48,7 +46,7 @@ pub(crate) struct Inbox {
 impl Inbox {
     pub fn open(
         client: Client,
-        states: impl Stream<Item = State> + Send + 'static,
+        states: impl Stream<Item = State> + matrix_sdk::SendOutsideWasm + 'static,
         request: InboxRequest,
         events: UnboundedSender<Event>,
     ) -> Self {
@@ -69,7 +67,7 @@ impl Inbox {
         Self {
             id,
             pages,
-            task: tokio::spawn(live.run(request.from, states)),
+            task: kova_platform::task::spawn(live.run(request.from, states)),
         }
     }
 

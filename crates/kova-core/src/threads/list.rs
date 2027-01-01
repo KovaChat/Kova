@@ -1,6 +1,7 @@
 use std::{pin::pin, sync::Arc};
 
 use futures_util::{StreamExt, stream};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Room,
     ruma::{
@@ -12,7 +13,7 @@ use matrix_sdk_ui::timeline::{
     ThreadListPaginationState, ThreadListService, thread_list_service::ThreadListItem,
 };
 use rustc_hash::FxHashMap;
-use tokio::{sync::mpsc::UnboundedSender, task::JoinHandle};
+use tokio::sync::mpsc::UnboundedSender;
 
 use crate::{Error, Event, revisions};
 
@@ -30,7 +31,7 @@ pub(super) struct ThreadList {
 impl ThreadList {
     pub fn start(room: &Room, room_id: Arc<str>, events: &UnboundedSender<Event>) -> Self {
         let service = Arc::new(ThreadListService::new(room.clone()));
-        let task = tokio::spawn(forward(
+        let task = kova_platform::task::spawn(forward(
             room.clone(),
             room_id,
             service.clone(),
@@ -40,7 +41,7 @@ impl ThreadList {
     }
 
     pub fn load_more(&self, events: &UnboundedSender<Event>) {
-        tokio::spawn(paginate(self.service.clone(), events.clone()));
+        kova_platform::task::spawn(paginate(self.service.clone(), events.clone()));
     }
 }
 
@@ -72,7 +73,7 @@ async fn forward(
             })
             .map(drop),
     ));
-    tokio::spawn(paginate(service.clone(), events.clone()));
+    kova_platform::task::spawn(paginate(service.clone(), events.clone()));
     let mut stamps = Stamps::default();
     while changes.next().await.is_some() {
         let mut threads = Vec::new();

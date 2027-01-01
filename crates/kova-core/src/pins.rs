@@ -4,6 +4,7 @@ use std::{
 };
 
 use futures_util::{StreamExt, future, stream};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Room,
     ruma::{
@@ -12,10 +13,7 @@ use matrix_sdk::{
     },
 };
 use matrix_sdk_ui::timeline::{RoomExt, TimelineFocus};
-use tokio::{
-    sync::mpsc::{self, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedSender};
 
 use crate::{
     Error, Event, ListChange,
@@ -36,7 +34,7 @@ pub(crate) struct Pins {
 impl Pins {
     pub fn watch(room: &Room, room_id: Arc<str>, events: &UnboundedSender<Event>) -> Self {
         Self {
-            watch: tokio::spawn(watch(room.clone(), room_id, events.clone())),
+            watch: kova_platform::task::spawn(watch(room.clone(), room_id, events.clone())),
             panel: Mutex::default(),
         }
     }
@@ -70,7 +68,7 @@ pub(crate) fn pin(
     events: &UnboundedSender<Event>,
 ) {
     let events = events.clone();
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let (result, action) = if pinned {
             (room.pin_event(&event_id).await, PIN_ACTION)
         } else {

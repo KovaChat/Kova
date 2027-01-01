@@ -1,5 +1,6 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
+use gpui::{App, Task};
 use gstreamer::{self as gst, prelude::*};
 use gstreamer_app::AppSink;
 use image::{ExtendedColorType, ImageEncoder, codecs::jpeg::JpegEncoder};
@@ -13,7 +14,11 @@ const RGB_BYTES_PER_PIXEL: usize = 3;
 const JPEG_QUALITY: u8 = 80;
 const PREROLL_TIMEOUT_SECONDS: u64 = 10;
 
-pub fn probe_video(path: &Path) -> Option<MediaDetails> {
+pub fn probe_video(path: PathBuf, cx: &App) -> Task<Option<MediaDetails>> {
+    cx.background_executor().spawn(async move { probe(&path) })
+}
+
+fn probe(path: &Path) -> Option<MediaDetails> {
     super::init()?;
     let uri = gst::glib::filename_to_uri(path, None).ok()?;
     let sink = AppSink::builder()

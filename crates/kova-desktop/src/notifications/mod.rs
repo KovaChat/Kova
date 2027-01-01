@@ -1,7 +1,9 @@
 #[cfg(target_os = "linux")]
 mod dbus;
-#[cfg(not(target_os = "linux"))]
+#[cfg(any(target_os = "windows", target_os = "macos"))]
 mod system;
+#[cfg(target_family = "wasm")]
+mod web;
 
 use std::sync::Arc;
 
@@ -13,8 +15,10 @@ use crate::icons::{self, Icon};
 
 #[cfg(target_os = "linux")]
 pub use dbus::Notifier;
-#[cfg(not(target_os = "linux"))]
+#[cfg(any(target_os = "windows", target_os = "macos"))]
 pub use system::Notifier;
+#[cfg(target_family = "wasm")]
+pub use web::Notifier;
 
 pub const INBOX: &str = "inbox";
 pub const DEVICES: &str = "my-devices";

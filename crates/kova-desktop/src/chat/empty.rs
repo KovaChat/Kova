@@ -164,7 +164,7 @@ impl ChatView {
                             "join",
                             icons::MESSAGE,
                             "Join a room or message someone",
-                            "Ctrl+N",
+                            crate::shortcuts::OPEN_JOIN.label,
                             |this, window, cx| this.open_join(window, cx),
                             cx,
                         ))

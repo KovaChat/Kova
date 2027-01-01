@@ -121,7 +121,7 @@ pub(crate) fn spawn(
     signals: UnboundedSender<Signal>,
 ) {
     let working = working::start(&command, &events);
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let _working = working;
         let result = match command {
             AccountCommand::Load => Ok(Some(AccountEvent::Details(load(&client).await))),
@@ -229,10 +229,13 @@ async fn load(client: &Client) -> AccountDetails {
             .ok()
             .flatten()
             .is_some_and(|config| config.default_action == Some(InvitePermissionAction::Block)),
-        server_software: tokio::time::timeout(LONGEST_VERSION_REQUEST, server_software(client))
-            .await
-            .ok()
-            .flatten(),
+        server_software: kova_platform::time::timeout(
+            LONGEST_VERSION_REQUEST,
+            server_software(client),
+        )
+        .await
+        .ok()
+        .flatten(),
     }
 }
 

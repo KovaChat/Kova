@@ -1,10 +1,7 @@
 mod direct;
 
-use std::{
-    pin::pin,
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{pin::pin, sync::Arc, time::Duration};
 
 use futures_util::{Stream, StreamExt};
 use matrix_sdk::{
@@ -59,7 +56,7 @@ pub(crate) async fn forward(
             return;
         }
     };
-    tokio::spawn(send_loaded(list.loading_state(), events.clone()));
+    kova_platform::task::spawn(send_loaded(list.loading_state(), events.clone()));
     let (stream, controller) = list.entries_with_dynamic_adapters(ROOM_LIMIT);
     controller.set_filter(Box::new(new_filter_non_left()));
     let mut stream = pin!(stream);

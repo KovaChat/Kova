@@ -1,3 +1,7 @@
+#[cfg_attr(target_family = "wasm", path = "video/web.rs")]
+#[cfg_attr(not(target_family = "wasm"), path = "video/native.rs")]
+mod drawing;
+
 use std::{
     fmt, mem,
     sync::{
@@ -7,27 +11,19 @@ use std::{
     time::Duration,
 };
 
+#[cfg(not(target_family = "wasm"))]
 use futures_util::StreamExt;
-use livekit::webrtc::{
-    prelude::{I420Buffer, VideoBuffer, VideoFormatType, VideoRotation},
-    video_frame::native::VideoFrameBufferExt,
-    video_stream::native::NativeVideoStream,
-};
-use tokio::{sync::Notify, task::JoinHandle, time::Instant};
+use kova_platform::{task::JoinHandle, time::Instant};
+use livekit::webrtc::video_stream::native::NativeVideoStream;
+use tokio::sync::Notify;
 
-use super::{rotation::turned, share::scaled_size};
+use super::share::scaled_size;
 
 const BYTES_PER_PIXEL: usize = 4;
 const LARGE_DISPLAY_PIXELS: u64 = 1280 * 720;
 const SMALL_DISPLAY_INTERVAL: Duration = Duration::from_micros(1_000_000 / 30);
 const LARGE_DISPLAY_INTERVAL: Duration = Duration::from_micros(1_000_000 / 60);
 const SIZE_BITS: u32 = 32;
-const PIXEL_FORMAT: VideoFormatType = if cfg!(any(target_os = "android", target_os = "ios")) {
-    VideoFormatType::ABGR
-} else {
-    VideoFormatType::ARGB
-};
-
 pub struct VideoFrame {
     pub width: u32,
     pub height: u32,
@@ -182,7 +178,7 @@ impl ShownVideo {
         #[cfg(any(target_os = "android", target_os = "ios"))]
         super::phone::offer(feed.clone());
         Self {
-            task: tokio::spawn(forward(stream, feed.clone(), resized)),
+            task: kova_platform::task::spawn(forward(stream, feed.clone(), resized)),
             feed,
         }
     }
@@ -220,31 +216,9 @@ async fn forward(
             resized(display.0, display.1);
         }
         shown = Some(now);
-        let buffer = fitted(frame.buffer.to_i420(), frame.rotation, display);
-        let (width, height) = (buffer.width(), buffer.height());
-        feed.publish(width, height, |pixels, stride| {
-            buffer.to_argb(PIXEL_FORMAT, pixels, stride, width as i32, height as i32);
-        });
+        drawing::draw(&stream, &frame, display, &feed);
     }
     feed.close();
-}
-
-fn fitted(mut buffer: I420Buffer, rotation: VideoRotation, display: (u32, u32)) -> I420Buffer {
-    let source = (buffer.width(), buffer.height());
-    let sideways = matches!(
-        rotation,
-        VideoRotation::VideoRotation90 | VideoRotation::VideoRotation270
-    );
-    let display = if sideways {
-        (display.1, display.0)
-    } else {
-        display
-    };
-    let size = fit(source, display);
-    if size != source {
-        buffer = buffer.scale(size.0 as i32, size.1 as i32);
-    }
-    turned(buffer, rotation)
 }
 
 fn is_too_soon(passed: Duration, display: (u32, u32)) -> bool {
@@ -270,20 +244,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn argb_output_is_bgra_in_memory() {
-        let mut buffer = I420Buffer::new(2, 2);
-        let (y, u, v) = buffer.data_mut();
-        y.fill(81);
-        u.fill(90);
-        v.fill(240);
-        let mut bgra = [0u8; 16];
-        buffer.to_argb(VideoFormatType::ARGB, &mut bgra, 8, 2, 2);
-        assert!(bgra[2] > 200, "red sits in the third byte: {bgra:?}");
-        assert!(bgra[0] < 60, "blue sits in the first byte: {bgra:?}");
-        assert_eq!(bgra[3], 255);
-    }
-
-    #[test]
     fn frames_fit_the_tile_and_small_tiles_get_fewer_updates() {
         assert_eq!(fit((2880, 1800), (640, 480)), (640, 400));
         assert_eq!(fit((2880, 1800), (1000, 300)), (480, 300));
@@ -300,16 +260,6 @@ mod tests {
         assert!(is_too_soon(Duration::from_millis(17), small));
         assert!(!is_too_soon(Duration::from_millis(16), large));
         assert!(is_too_soon(Duration::from_millis(8), large));
-    }
-
-    #[test]
-    fn sideways_frames_stand_up_and_fit_the_tile() {
-        let sideways = VideoRotation::VideoRotation90;
-        let shown = fitted(I420Buffer::new(1280, 720), sideways, (360, 640));
-        assert_eq!((shown.width(), shown.height()), (360, 640));
-        let upright = VideoRotation::VideoRotation0;
-        let shown = fitted(I420Buffer::new(1280, 720), upright, (640, 360));
-        assert_eq!((shown.width(), shown.height()), (640, 360));
     }
 
     #[tokio::test]

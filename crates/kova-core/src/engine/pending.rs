@@ -1,5 +1,5 @@
+use kova_platform::task::JoinHandle;
 use matrix_sdk::Client;
-use tokio::task::JoinHandle;
 
 use crate::{
     Error, Event,
@@ -64,10 +64,10 @@ impl Engine {
         &mut self,
         account: AccountStorage,
         new: bool,
-        work: impl Future<Output = Result<Client, Error>> + Send + 'static,
+        work: impl Future<Output = Result<Client, Error>> + matrix_sdk::SendOutsideWasm + 'static,
     ) {
         let (signals, storage) = (self.signals.clone(), account.clone());
-        let task = tokio::spawn(async move {
+        let task = kova_platform::task::spawn(async move {
             let _ = signals.send(match work.await {
                 Ok(client) => Signal::LoggedIn {
                     account: storage,

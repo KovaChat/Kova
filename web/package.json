@@ -1,0 +1,8 @@
+{
+  "name": "kova-web",
+  "private": true,
+  "license": "SEE LICENSE IN ../LICENSE.md",
+  "dependencies": {
+    "livekit-client": "2.26.3"
+  }
+}

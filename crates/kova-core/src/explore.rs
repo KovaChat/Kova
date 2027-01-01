@@ -113,7 +113,7 @@ pub(crate) fn spawn(
     events: UnboundedSender<Event>,
 ) {
     let working = working::start(&command, &events);
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let _working = working;
         let event = match command {
             ExploreCommand::Search { id, query } => ExploreEvent::Page {

@@ -1,8 +1,5 @@
-use std::{
-    pin::pin,
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{pin::pin, sync::Arc, time::Duration};
 
 use futures_util::{Stream, StreamExt};
 use matrix_sdk::{
@@ -42,7 +39,7 @@ impl Reachable {
         let is_running = |state| state == room_list_service::State::Running;
         let mut states = service.state();
         let (sender, receiver) = watch::channel(is_running(states.next_now()));
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             while let Some(state) = states.next().await {
                 if sender.send(is_running(state)).is_err() {
                     return;
@@ -88,7 +85,7 @@ pub(crate) async fn supervise(
             Connection::Locked => {
                 sync.stop().await;
                 while probe(&client).await != Connection::Failing {
-                    tokio::time::sleep(LOCKED_RETRY).await;
+                    kova_platform::time::sleep(LOCKED_RETRY).await;
                 }
                 awake::wait().await;
                 sync.start().await;
@@ -98,7 +95,7 @@ pub(crate) async fn supervise(
                 if started.elapsed() > MAX_RETRY {
                     retry = FIRST_RETRY;
                 }
-                tokio::time::sleep(retry).await;
+                kova_platform::time::sleep(retry).await;
                 retry = (retry * 2).min(MAX_RETRY);
                 awake::wait().await;
                 sync.start().await;
@@ -126,7 +123,7 @@ pub(crate) async fn keep_sending(client: Client) {
             (retry * 2).min(MAX_RETRY)
         };
         failed_at = Instant::now();
-        tokio::time::sleep(retry).await;
+        kova_platform::time::sleep(retry).await;
         queue.set_enabled(true).await;
     }
 }

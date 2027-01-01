@@ -1,22 +1,20 @@
+use kova_platform::{clock::Instant, fs::File};
 use std::{
-    fs::File,
     io,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
+use futures_util::StreamExt;
+use kova_platform::task::{AbortHandle, JoinError};
 use matrix_sdk::{Client, reqwest, ruma::MxcUri, ruma::events::room::MediaSource};
 use matrix_sdk_base::crypto::AttachmentDecryptor;
 use rustc_hash::FxHashMap;
 use sha2::{Digest, Sha256};
-use tokio::{
-    io::AsyncWriteExt,
-    sync::mpsc::UnboundedSender,
-    task::{AbortHandle, JoinError},
-};
+use tokio::{io::AsyncWriteExt, sync::mpsc::UnboundedSender};
 
-use crate::{Error, Event, MediaRef, folders::data_directory, playable, web};
+use crate::{Error, Event, MediaRef, folders::passing_directory, playable, web};
 
 const ACTION: &str = "download the file";
 const OPEN_DIRECTORY: &str = "open-media";
@@ -81,9 +79,10 @@ impl Downloads {
                 let work = open(client.clone(), media.clone(), events.clone());
                 self.start(media.key, events, async move {
                     let opened = work.await?;
-                    let path = tokio::task::spawn_blocking(move || playable::prepare(&opened))
-                        .await
-                        .map_err(stopped)??;
+                    let path =
+                        kova_platform::task::spawn_blocking(move || playable::prepare(&opened))
+                            .await
+                            .map_err(stopped)??;
                     Ok(|key| MediaEvent::Playable { key, path })
                 });
             }
@@ -100,22 +99,22 @@ impl Downloads {
                 }
                 if let Ok(path) = open_path(&key) {
                     playable::forget(&path);
-                    let _ = std::fs::remove_file(part_path(&path));
-                    let _ = std::fs::remove_file(path);
+                    let _ = kova_platform::fs::remove_file(part_path(&path));
+                    let _ = kova_platform::fs::remove_file(path);
                 }
             }
         }
     }
 
-    fn start<F: FnOnce(Arc<str>) -> MediaEvent + Send>(
+    fn start<F: FnOnce(Arc<str>) -> MediaEvent + matrix_sdk::SendOutsideWasm>(
         &self,
         key: Arc<str>,
         events: &UnboundedSender<Event>,
-        work: impl Future<Output = Result<F, Error>> + Send + 'static,
+        work: impl Future<Output = Result<F, Error>> + matrix_sdk::SendOutsideWasm + 'static,
     ) {
         let events = events.clone();
         let finished = key.clone();
-        let task = tokio::spawn(async move {
+        let task = kova_platform::task::spawn(async move {
             let event = match work.await {
                 Ok(event) => event(finished),
                 Err(error) => MediaEvent::Failed {
@@ -149,7 +148,10 @@ async fn open(
     events: UnboundedSender<Event>,
 ) -> Result<PathBuf, Error> {
     let path = open_path(&media.key)?;
-    if !tokio::fs::try_exists(&path).await.map_err(Error::Storage)? {
+    if !kova_platform::async_fs::try_exists(&path)
+        .await
+        .map_err(Error::Storage)?
+    {
         download(&client, &media, &path, &events).await?;
     }
     Ok(path)
@@ -161,12 +163,12 @@ fn stopped(error: JoinError) -> Error {
 
 pub(crate) fn clear_open() {
     if let Ok(directory) = open_directory() {
-        let _ = std::fs::remove_dir_all(directory);
+        let _ = kova_platform::fs::remove_dir_all(directory);
     }
 }
 
 fn open_directory() -> Result<PathBuf, Error> {
-    Ok(data_directory()?.join(OPEN_DIRECTORY))
+    Ok(passing_directory()?.join(OPEN_DIRECTORY))
 }
 
 fn open_path(key: &str) -> Result<PathBuf, Error> {
@@ -195,7 +197,7 @@ fn open_path(key: &str) -> Result<PathBuf, Error> {
 fn create_private(directory: &Path) -> io::Result<()> {
     use std::os::unix::fs::DirBuilderExt;
 
-    std::fs::DirBuilder::new()
+    kova_platform::fs::DirBuilder::new()
         .recursive(true)
         .mode(0o700)
         .create(directory)
@@ -203,7 +205,7 @@ fn create_private(directory: &Path) -> io::Result<()> {
 
 #[cfg(not(unix))]
 fn create_private(directory: &Path) -> io::Result<()> {
-    std::fs::create_dir_all(directory)
+    kova_platform::fs::create_dir_all(directory)
 }
 
 fn part_path(path: &Path) -> PathBuf {
@@ -221,7 +223,7 @@ async fn download(
     let part = part_path(path);
     let result = fetch(client, media, &part, path, events).await;
     if result.is_err() {
-        let _ = tokio::fs::remove_file(&part).await;
+        let _ = kova_platform::async_fs::remove_file(&part).await;
     }
     result
 }
@@ -233,7 +235,7 @@ async fn fetch(
     path: &Path,
     events: &UnboundedSender<Event>,
 ) -> Result<(), Error> {
-    let mut response = match &media.source {
+    let response = match &media.source {
         MediaSource::Plain(url) if media.web => request_from_web(url.as_str()).await?,
         MediaSource::Plain(uri) => request(client, uri).await?,
         MediaSource::Encrypted(file) => request(client, &file.url).await?,
@@ -242,21 +244,20 @@ async fn fetch(
     if media.web && total.is_some_and(|total| total > MAX_WEB_BYTES) {
         return Err(too_large());
     }
-    let mut file = tokio::fs::File::create(part)
+    let mut file = kova_platform::async_fs::File::create(part)
         .await
         .map_err(Error::Storage)?;
     let mut received = 0;
     let mut reported = Instant::now();
-    while let Some(chunk) = response
-        .chunk()
-        .await
-        .map_err(|error| Error::matrix(ACTION)(&error))?
-    {
+    let mut chunks = std::pin::pin!(web::chunks(response));
+    while let Some(chunk) = chunks.next().await {
+        let chunk = chunk.map_err(|error| Error::matrix(ACTION)(&error))?;
+        let chunk = chunk.as_ref();
         received += chunk.len() as u64;
         if media.web && received > MAX_WEB_BYTES {
             return Err(too_large());
         }
-        file.write_all(&chunk).await.map_err(Error::Storage)?;
+        file.write_all(chunk).await.map_err(Error::Storage)?;
         if reported.elapsed() >= PROGRESS_INTERVAL {
             reported = Instant::now();
             let _ = events.send(Event::Media(MediaEvent::Progress {
@@ -269,19 +270,21 @@ async fn fetch(
     file.flush().await.map_err(Error::Storage)?;
     drop(file);
     let MediaSource::Encrypted(encrypted) = &media.source else {
-        return tokio::fs::rename(part, path).await.map_err(Error::Storage);
+        return kova_platform::async_fs::rename(part, path)
+            .await
+            .map_err(Error::Storage);
     };
     let info = encrypted.as_ref().clone().into();
     let (source, target) = (part.to_owned(), path.to_owned());
-    tokio::task::spawn_blocking(move || {
+    kova_platform::task::spawn_blocking(move || {
         let mut input = File::open(&source)?;
         let decrypted = AttachmentDecryptor::new(&mut input, info)
             .map_err(io::Error::other)
             .and_then(|mut reader| io::copy(&mut reader, &mut File::create(&target)?));
         if decrypted.is_err() {
-            let _ = std::fs::remove_file(&target);
+            let _ = kova_platform::fs::remove_file(&target);
         }
-        let _ = std::fs::remove_file(&source);
+        let _ = kova_platform::fs::remove_file(&source);
         decrypted
     })
     .await
@@ -291,15 +294,8 @@ async fn fetch(
 }
 
 pub(crate) async fn fetch_small(client: &Client, uri: &MxcUri, limit: usize) -> Option<Vec<u8>> {
-    let mut response = request(client, uri).await.ok()?;
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.ok()? {
-        if bytes.len() + chunk.len() > limit {
-            return None;
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    Some(bytes)
+    let response = request(client, uri).await.ok()?;
+    web::read_up_to(response, limit).await
 }
 
 fn too_large() -> Error {

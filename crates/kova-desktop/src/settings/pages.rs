@@ -1,7 +1,10 @@
 use crate::zoom::px;
-use gpui::{AnyElement, ClipboardItem, Context, SharedString, div, prelude::*, rgb};
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, rgb};
 
-use crate::{autostart, theme};
+use crate::{
+    shortcuts::{OPEN_JOIN, TAG_GIF},
+    theme,
+};
 
 use super::{
     Settings,
@@ -10,6 +13,7 @@ use super::{
 };
 
 const GAP: f32 = 8.0;
+const QUIT: &str = "Ctrl+Q";
 pub(super) const FIELD_WIDTH: f32 = 180.0;
 const KEY_PADDING: f32 = 6.0;
 const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
@@ -17,7 +21,7 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
         "Navigation",
         &[
             ("Ctrl+K", "Find a room, direct message, space or person"),
-            ("Ctrl+N", "Join a room or message someone"),
+            (OPEN_JOIN.label, "Join a room or message someone"),
             ("Alt+Up / Alt+Down", "Previous or next room"),
             ("Alt+Shift+Up / Alt+Shift+Down", "Previous or next space"),
             ("Ctrl+U", "Show who is in the room"),
@@ -54,7 +58,7 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
             ("Shift+Enter", "Insert its link"),
             ("Tab / Shift+Tab", "Next or previous view"),
             ("Ctrl+S", "Add to or remove from the favorites"),
-            ("Ctrl+T", "Tag the GIF"),
+            (TAG_GIF.label, "Tag the GIF"),
         ],
     ),
     (
@@ -74,7 +78,7 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
             ("Ctrl+,", "Open settings"),
             ("Ctrl+= / Ctrl+-", "Zoom in or out"),
             ("Ctrl+0", "Reset the zoom"),
-            ("Ctrl+Q", "Quit"),
+            (QUIT, "Quit"),
         ],
     ),
 ];
@@ -82,14 +86,6 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
 pub(super) type Toggle = fn(&mut Settings) -> &mut bool;
 
 impl SettingsView {
-    fn toggle_autostart(&mut self, cx: &mut Context<Self>) {
-        self.status = autostart::set(!self.autostart)
-            .err()
-            .map(|error| format!("Couldn't change the startup setting: {error}").into());
-        self.autostart = autostart::is_enabled();
-        cx.notify();
-    }
-
     pub(super) fn render_section(&self, cx: &mut Context<Self>) -> Page {
         let settings = cx.global::<Settings>().clone();
         match self.shown_section(cx) {
@@ -222,6 +218,8 @@ impl SettingsView {
                             title,
                             shortcuts
                                 .iter()
+                                // A browser closes its tabs itself.
+                                .filter(|(keys, _)| !cfg!(target_family = "wasm") || *keys != QUIT)
                                 .map(|(keys, action)| row(*action, "", keycaps(keys)))
                                 .collect(),
                         )
@@ -233,55 +231,7 @@ impl SettingsView {
             Section::Advanced => page(
                 "Advanced",
                 "Settings you rarely need to change.",
-                vec![
-                    self.render_updates(cx),
-                    group(
-                        "Startup",
-                        vec![row(
-                            "Open Kova when you log in",
-                            "Kova starts in the background. Open its window from the tray icon.",
-                            switch("autostart", self.autostart, Self::toggle_autostart, cx),
-                        )],
-                    ),
-                    group(
-                        "Graphics",
-                        vec![toggle(
-                            "integrated-gpu",
-                            "Use the integrated GPU only",
-                            "On laptops with two GPUs, render on the integrated one so the other stays asleep. Takes effect after a restart.",
-                            settings.integrated_gpu,
-                            |s| &mut s.integrated_gpu,
-                            cx,
-                        )],
-                    ),
-                    group(
-                        "Files",
-                        vec![row(
-                            "Settings file",
-                            format!(
-                                "{}. Plain text, safe to edit while the app is closed.",
-                                super::path()
-                                    .map(|path| path.display().to_string())
-                                    .unwrap_or_else(|| "No config folder found".into())
-                            ),
-                            button(
-                                "copy-path",
-                                "Copy path",
-                                false,
-                                Box::new(|this, _, _, cx| {
-                                    if let Some(path) = super::path() {
-                                        cx.write_to_clipboard(ClipboardItem::new_string(
-                                            path.display().to_string(),
-                                        ));
-                                        this.status = Some("Copied the settings file path.".into());
-                                        cx.notify();
-                                    }
-                                }),
-                                cx,
-                            ),
-                        )],
-                    ),
-                ],
+                self.render_advanced(&settings, cx),
             ),
         }
     }

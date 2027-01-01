@@ -8,12 +8,11 @@ use kova_core::{Transfer, TransferCommand, TransferStage};
 use crate::{
     avatar::Avatar,
     chat::{ChatView, GROUP, Start, side_time, size_label},
-    files, icons,
+    files::{self, Place},
+    icons,
     settings::Settings,
     theme,
 };
-
-use super::downloads;
 
 const PADDING_X: f32 = 20.0;
 const AVATAR_SIZE: f32 = 36.0;
@@ -231,7 +230,7 @@ fn actions(transfer: &Transfer, cx: &mut Context<ChatView>) -> Vec<AnyElement> {
                     .on_click(cx.listener(move |_, _, _, cx| {
                         let id = id.clone();
                         files::save_as(
-                            &downloads(),
+                            Place::Downloads,
                             &name,
                             cx,
                             move |this: &mut ChatView, path| {
@@ -245,7 +244,8 @@ fn actions(transfer: &Transfer, cx: &mut Context<ChatView>) -> Vec<AnyElement> {
         TransferStage::Offered | TransferStage::Connecting | TransferStage::Running { .. } => {
             vec![end("Cancel")]
         }
-        TransferStage::Finished { path } if transfer.incoming => {
+        // A page can't open the folder that the browser saves into.
+        TransferStage::Finished { path } if transfer.incoming && !cfg!(target_family = "wasm") => {
             let path = path.clone();
             vec![
                 action("Show in folder", theme::TEXT_SECONDARY)

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use kova_platform::time::Instant;
 use livekit::{DataPacket, prelude::RemoteParticipant};
-use tokio::time::Instant;
 
 use crate::{
     Error, Event,
@@ -89,7 +89,7 @@ impl Live {
         self.sounding.insert(identity.clone(), message.label());
         let client = self.joined.room.client();
         let (files, loaded) = (self.files.clone(), self.loaded.clone());
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let samples = soundboard::load(&client, &files, message.url).await;
             let _ = loaded.send(Loaded { identity, samples });
         });

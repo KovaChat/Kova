@@ -8,10 +8,8 @@ mod moving;
 mod roster;
 mod sounds;
 
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{sync::Arc, time::Duration};
 
 use futures_util::future;
 use matrix_sdk::Room;
@@ -290,8 +288,8 @@ pub(super) async fn until_left(work: impl Future<Output = ()>, leave: impl Futur
 impl Live {
     fn schedule(&self, delay: Duration, timer: Timer) {
         let timers = self.timers.clone();
-        tokio::spawn(async move {
-            tokio::time::sleep(delay).await;
+        kova_platform::task::spawn(async move {
+            kova_platform::time::sleep(delay).await;
             let _ = timers.send(timer);
         });
     }

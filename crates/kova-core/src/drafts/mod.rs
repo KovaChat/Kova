@@ -37,7 +37,7 @@ pub(crate) fn load(
     events: &UnboundedSender<Event>,
 ) {
     let events = events.clone();
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let root = thread_id.as_deref().and_then(|id| EventId::parse(id).ok());
         if let Ok(Some(saved)) = room.load_composer_draft(root.as_deref()).await
             && !saved.plain_text.is_empty()

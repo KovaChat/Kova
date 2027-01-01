@@ -34,7 +34,13 @@ pub(crate) fn low_latency(mut config: StreamConfig) -> StreamConfig {
     config
 }
 
-pub(crate) fn list() -> Result<MediaDevices, Error> {
+pub(crate) async fn list() -> Result<MediaDevices, Error> {
+    kova_platform::task::spawn_blocking(find_all)
+        .await
+        .unwrap_or_else(|error| Err(Error::matrix("list audio devices")(&error)))
+}
+
+fn find_all() -> Result<MediaDevices, Error> {
     let mut found = MediaDevices {
         cameras: camera::cameras(),
         ..MediaDevices::default()

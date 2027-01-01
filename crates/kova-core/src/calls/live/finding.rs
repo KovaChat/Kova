@@ -24,7 +24,7 @@ pub(super) async fn find_server(
     direct: bool,
 ) -> Result<(CallServers, Access), Error> {
     if arrival == Arrival::Answering {
-        let waited = tokio::time::timeout(CALLER_PATIENCE, caller(room)).await;
+        let waited = kova_platform::time::timeout(CALLER_PATIENCE, caller(room)).await;
         waited.map_err(|_| Error::Refused {
             action: ACTION,
             reason: OVER,

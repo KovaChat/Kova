@@ -63,7 +63,11 @@ impl SettingsView {
             vec![
                 row(
                     "API key",
-                    "Needed for Klipy search and trending. Get a free key at partner.klipy.com. It is kept in your system keyring.",
+                    concat!(
+                        "Needed for Klipy search and trending. Get a free key at partner.klipy.com. It is kept in your ",
+                        keyring!(),
+                        "."
+                    ),
                     div()
                         .flex()
                         .items_center()

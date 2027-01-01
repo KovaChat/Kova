@@ -8,7 +8,7 @@ mod wayland;
 mod x11;
 
 use std::sync::OnceLock;
-#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+#[cfg(not(feature = "mobile"))]
 use std::time::Duration;
 
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
@@ -19,7 +19,7 @@ use tokio::sync::watch::{self, Receiver, Sender};
 const PAUSED: usize = 0;
 const AWAY: usize = 1;
 const WITHOUT_A_MONITOR: [bool; 2] = [true, false];
-#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+#[cfg(not(feature = "mobile"))]
 const IDLE_AFTER: [Duration; 2] = [Duration::from_mins(2), Duration::from_mins(10)];
 
 type Levels = [Sender<bool>; 2];
@@ -49,6 +49,13 @@ fn levels() -> &'static Levels {
                 }
             }
         });
+        #[cfg(target_family = "wasm")]
+        for (level, after) in levels.iter().zip(IDLE_AFTER) {
+            let level = level.clone();
+            kova_platform::page::watch_idle(after, move |idle| {
+                level.send_replace(idle);
+            });
+        }
         levels
     })
 }

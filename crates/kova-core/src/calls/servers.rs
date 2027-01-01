@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use kova_platform::time::timeout;
 use matrix_sdk::{
-    Client, Room,
-    reqwest::{self, redirect::Policy},
+    Client, Room, reqwest,
     ruma::{
         ServerName,
         api::client::{account::request_openid_token, rtc::transports},
@@ -11,7 +11,6 @@ use matrix_sdk::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tokio::time::timeout;
 
 use super::{
     membership::{SLOT_ID, member_id},
@@ -215,27 +214,21 @@ impl CallServers {
 }
 
 async fn ask(service: &str, body: &Value) -> Option<ServiceAnswer> {
-    let http = reqwest::Client::builder()
-        .redirect(Policy::none())
-        .timeout(SERVICE_PATIENCE)
-        .build()
-        .ok()?;
-    let mut response = http
+    let http = reqwest::Client::builder();
+    #[cfg(not(target_family = "wasm"))]
+    let http = http.redirect(reqwest::redirect::Policy::none());
+    let http = http.build().ok()?;
+    let response = http
         .post(format!("{}/{TOKEN_PATH}", service.trim_end_matches('/')))
         .header("content-type", "application/json")
+        .timeout(SERVICE_PATIENCE)
         .body(body.to_string())
         .send()
         .await
         .ok()?
         .error_for_status()
         .ok()?;
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.ok()? {
-        if bytes.len() + chunk.len() > LARGEST_ANSWER {
-            return None;
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+    let bytes = crate::web::read_up_to(response, LARGEST_ANSWER).await?;
     serde_json::from_slice(&bytes).ok()
 }
 

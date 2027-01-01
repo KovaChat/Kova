@@ -1,17 +1,16 @@
+use kova_platform::clock::Instant;
 use std::{
     io::Read,
     path::Path,
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    },
-    time::{Duration, Instant},
+    sync::Arc,
+    sync::atomic::{AtomicUsize, Ordering},
+    time::Duration,
 };
 
+use kova_platform::async_fs::File;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tokio::{
-    fs::File,
     io::{AsyncWriteExt, BufWriter},
     sync::mpsc::UnboundedReceiver,
 };
@@ -106,7 +105,7 @@ impl Pipe {
             let closed = async {
                 while !matches!(self.packets.recv().await, Some(Packet::Closed) | None) {}
             };
-            let _ = tokio::time::timeout(GOODBYE, closed).await;
+            let _ = kova_platform::time::timeout(GOODBYE, closed).await;
         }
     }
 
@@ -115,7 +114,7 @@ impl Pipe {
     }
 
     async fn next(&mut self) -> Result<Packet, Problem> {
-        match tokio::time::timeout(STALLED, self.packets.recv()).await {
+        match kova_platform::time::timeout(STALLED, self.packets.recv()).await {
             Ok(Some(Packet::Broken)) => Err(Problem::Damaged),
             Ok(Some(Packet::Closed) | None) | Err(_) => Err(Problem::Lost),
             Ok(Some(packet)) => Ok(packet),
@@ -166,7 +165,7 @@ pub(super) async fn send(
             progress.at(confirmed);
         }
         let length;
-        (file, chunk, length) = tokio::task::spawn_blocking(move || {
+        (file, chunk, length) = kova_platform::task::spawn_blocking(move || {
             let length = file.read(&mut chunk);
             (file, chunk, length)
         })
@@ -207,7 +206,7 @@ pub(super) async fn receive(
 ) -> Result<(), Problem> {
     let result = write(&mut pipe, part, size, progress).await;
     let result = match result {
-        Ok(()) => tokio::fs::rename(part, path)
+        Ok(()) => kova_platform::async_fs::rename(part, path)
             .await
             .map_err(|_| Problem::CantWrite),
         Err(problem) => Err(problem),
@@ -215,7 +214,7 @@ pub(super) async fn receive(
     match result {
         Ok(()) => pipe.say_goodbye(&Note::Saved).await,
         Err(_) => {
-            let _ = tokio::fs::remove_file(part).await;
+            let _ = kova_platform::async_fs::remove_file(part).await;
             pipe.say_goodbye(&Note::Damaged).await;
         }
     }
@@ -304,7 +303,7 @@ mod tests {
     fn folder(name: &str) -> PathBuf {
         let folder =
             std::env::temp_dir().join(format!("kova-transfer-{name}-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).unwrap();
+        kova_platform::fs::create_dir_all(&folder).unwrap();
         folder
     }
 
@@ -319,7 +318,7 @@ mod tests {
         let bytes: Vec<u8> = (0..WINDOW_BYTES as usize * 2 + 5)
             .map(|index| (index * 31 % 251) as u8)
             .collect();
-        std::fs::write(&from, &bytes).unwrap();
+        kova_platform::fs::write(&from, &bytes).unwrap();
         let size = bytes.len() as u64;
         let (left, right) = pipes();
         let offered = outgoing(&from).await;
@@ -328,9 +327,9 @@ mod tests {
             receive(right, &part, &to, size, |_| {})
         );
         assert_eq!((sent, received), (Ok(()), Ok(())));
-        assert!(std::fs::read(&to).unwrap() == bytes);
+        assert!(kova_platform::fs::read(&to).unwrap() == bytes);
         assert!(!part.exists());
-        std::fs::remove_dir_all(folder).unwrap();
+        kova_platform::fs::remove_dir_all(folder).unwrap();
     }
 
     #[tokio::test]
@@ -348,18 +347,18 @@ mod tests {
             assert_eq!(received, Err(Problem::Damaged));
             assert!(!part.exists() && !to.exists());
         }
-        std::fs::remove_dir_all(folder).unwrap();
+        kova_platform::fs::remove_dir_all(folder).unwrap();
     }
 
     #[tokio::test]
     async fn a_file_that_grew_after_the_offer_is_not_sent() {
         let folder = folder("grew");
         let from = folder.join("a");
-        std::fs::write(&from, b"one").unwrap();
+        kova_platform::fs::write(&from, b"one").unwrap();
         let offered = outgoing(&from).await;
-        std::fs::write(&from, b"longer").unwrap();
+        kova_platform::fs::write(&from, b"longer").unwrap();
         let (left, _right) = pipes();
         assert_eq!(send(left, &offered, |_| {}).await, Err(Problem::Changed));
-        std::fs::remove_dir_all(folder).unwrap();
+        kova_platform::fs::remove_dir_all(folder).unwrap();
     }
 }

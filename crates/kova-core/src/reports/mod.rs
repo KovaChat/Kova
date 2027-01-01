@@ -2,21 +2,20 @@ mod freeze;
 mod handled;
 mod system;
 
+use kova_platform::{fs, runtime::Handle};
 use std::{
     backtrace::Backtrace,
-    fs, io,
+    io,
     panic::PanicHookInfo,
     path::{Path, PathBuf},
-    sync::{
-        LazyLock,
-        atomic::{AtomicBool, Ordering},
-    },
+    sync::LazyLock,
+    sync::atomic::{AtomicBool, Ordering},
     time::Duration,
 };
 
 use matrix_sdk::reqwest;
 use serde_json::{Value, json};
-use tokio::{runtime::Handle, sync::Mutex};
+use tokio::sync::Mutex;
 
 use crate::{UpdateChannel, calls::random_id, clock::now_ms, folders::data_directory};
 
@@ -106,17 +105,15 @@ pub(crate) async fn send_reports() {
         return;
     }
     let _one_at_a_time = SENDING.lock().await;
-    let Ok(client) = reqwest::Client::builder().timeout(LONGEST_REQUEST).build() else {
-        return;
-    };
+    let client = reqwest::Client::new();
     for path in waiting() {
-        let Ok(report) = tokio::fs::read(&path).await else {
+        let Ok(report) = kova_platform::async_fs::read(&path).await else {
             continue;
         };
         if !ALLOWED.load(Ordering::Relaxed) || send(&client, report).await.is_err() {
             return;
         }
-        let _ = tokio::fs::remove_file(path).await;
+        let _ = kova_platform::async_fs::remove_file(path).await;
     }
 }
 
@@ -128,6 +125,7 @@ async fn send(client: &reqwest::Client, report: Vec<u8>) -> Result<(), reqwest::
             "X-Sentry-Auth",
             format!("Sentry sentry_version=7, sentry_client=kova/1, sentry_key={KEY}"),
         )
+        .timeout(LONGEST_REQUEST)
         .body(report)
         .send()
         .await?;
@@ -153,7 +151,7 @@ fn waiting() -> Vec<PathBuf> {
 }
 
 async fn report_now(crash: Crash, level: Level) {
-    let kept = tokio::task::spawn_blocking(move || keep(&crash, level)).await;
+    let kept = kova_platform::task::spawn_blocking(move || keep(&crash, level)).await;
     if matches!(kept, Ok(Ok(()))) {
         send_reports().await;
     }

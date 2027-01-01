@@ -1,4 +1,5 @@
-use std::{path::PathBuf, rc::Rc, sync::Arc, time::Instant};
+use kova_platform::clock::Instant;
+use std::{path::PathBuf, rc::Rc, sync::Arc};
 
 use crate::zoom::px;
 use gpui::{

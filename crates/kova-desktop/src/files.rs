@@ -1,16 +1,27 @@
-use std::path::{Path, PathBuf};
+#[cfg(not(target_family = "wasm"))]
+#[path = "files/native.rs"]
+mod system;
+#[cfg(target_family = "wasm")]
+#[path = "files/web.rs"]
+mod system;
 
-use gpui::{Context, PathPromptOptions};
+use std::path::PathBuf;
+
+use gpui::Context;
 use kova_core::one_line;
 
 use crate::toast;
 
-const NO_PICKER: &str =
-    "Couldn't open the file picker. On Linux, check that a desktop portal is installed.";
+pub use system::saved;
 
 const LONGEST_STEM: usize = 180;
 const LONGEST_EXTENSION: usize = 12;
 const UNNAMED: &str = "file";
+
+pub enum Place {
+    Documents,
+    Downloads,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Pick {
@@ -25,18 +36,13 @@ pub fn pick<T: 'static>(
     cx: &mut Context<T>,
     picked: impl FnOnce(&mut T, Vec<PathBuf>, &mut Context<T>) + 'static,
 ) {
-    let receiver = cx.prompt_for_paths(PathPromptOptions {
-        files: what != Pick::Folders,
-        directories: what == Pick::Folders,
-        multiple: what != Pick::File,
-        prompt: Some(label.into()),
-    });
+    let receiver = system::pick(what, label, cx);
     cx.spawn(async move |this, cx| {
         let answer = receiver.await;
         let _ = this.update(cx, |this, cx| match answer {
-            Ok(Ok(Some(paths))) if !paths.is_empty() => picked(this, paths, cx),
-            Ok(Err(_)) => toast::report(NO_PICKER, cx),
-            _ => {}
+            Ok(paths) if !paths.is_empty() => picked(this, paths, cx),
+            Ok(_) => {}
+            Err(problem) => toast::report(problem, cx),
         });
     })
     .detach();
@@ -71,18 +77,18 @@ fn suggested_name(name: &str) -> String {
 }
 
 pub fn save_as<T: 'static>(
-    directory: &Path,
+    place: Place,
     name: &str,
     cx: &mut Context<T>,
     picked: impl FnOnce(&mut T, PathBuf) + 'static,
 ) {
-    let receiver = cx.prompt_for_new_path(directory, Some(&suggested_name(name)));
+    let receiver = system::save_as(place, &suggested_name(name), cx);
     cx.spawn(async move |this, cx| {
         let answer = receiver.await;
         let _ = this.update(cx, |this, cx| match answer {
-            Ok(Ok(Some(path))) => picked(this, path),
-            Ok(Err(_)) => toast::report(NO_PICKER, cx),
-            _ => {}
+            Ok(Some(path)) => picked(this, path),
+            Ok(None) => {}
+            Err(problem) => toast::report(problem, cx),
         });
     })
     .detach();

@@ -5,7 +5,8 @@ mod portal;
 mod registry;
 mod wheel;
 
-use std::time::{Duration, Instant};
+use kova_platform::clock::Instant;
+use std::time::Duration;
 
 use crate::zoom::px;
 use gpui::{
@@ -58,6 +59,16 @@ pub fn start(cx: &mut App) {
 pub fn start(cx: &mut App) {
     cx.set_global(SystemMotion {
         reduced: registry::wants_less(),
+    });
+}
+
+#[cfg(target_family = "wasm")]
+pub fn start(cx: &mut App) {
+    cx.set_global(SystemMotion { reduced: false });
+    let app = cx.to_async();
+    kova_platform::page::watch_reduced_motion(move |reduced| {
+        app.spawn(async move |cx| cx.update(|cx| cx.set_global(SystemMotion { reduced })))
+            .detach();
     });
 }
 

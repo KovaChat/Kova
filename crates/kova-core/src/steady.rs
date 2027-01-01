@@ -4,15 +4,12 @@ use std::{pin::pin, sync::Arc, time::Duration};
 
 use futures_util::{FutureExt, Stream, StreamExt};
 use jiff::tz::TimeZone;
+use kova_platform::{task::JoinHandle, time::Instant};
 use matrix_sdk_ui::{
     eyeball_im::{Vector, VectorDiff},
     timeline::{Timeline, TimelineItem as SdkTimelineItem},
 };
-use tokio::{
-    sync::{Notify, oneshot},
-    task::JoinHandle,
-    time::Instant,
-};
+use tokio::sync::{Notify, oneshot};
 
 use crate::{
     AlbumPart, Error, ListChange, TimelineItem,
@@ -71,7 +68,7 @@ pub(crate) async fn forward(
         let gap = source.list.gap_until();
         let patience = async {
             match gap {
-                Some(until) => tokio::time::sleep_until(until).await,
+                Some(until) => kova_platform::time::sleep_until(until).await,
                 None => std::future::pending().await,
             }
         };
@@ -104,7 +101,7 @@ pub(crate) async fn forward(
             source.whole()
         });
         match (source.list.rebuilding.is_some(), &reload) {
-            (true, None) => reload = Some(tokio::spawn(load_again(timeline.clone()))),
+            (true, None) => reload = Some(kova_platform::task::spawn(load_again(timeline.clone()))),
             (false, Some(running)) => {
                 running.abort();
                 reload = None;

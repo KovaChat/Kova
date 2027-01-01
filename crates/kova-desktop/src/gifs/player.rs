@@ -1,11 +1,10 @@
+use kova_platform::clock::Instant;
 use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-        mpsc::{self, Receiver, SyncSender, TryRecvError},
-    },
+    sync::Arc,
+    sync::atomic::{AtomicUsize, Ordering},
+    sync::mpsc::{self, Receiver, SyncSender, TryRecvError},
     thread,
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use gpui::RenderImage;

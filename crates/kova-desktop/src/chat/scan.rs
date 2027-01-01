@@ -103,7 +103,7 @@ impl ChatView {
 
     fn scan_file(&mut self, cx: &mut Context<Self>) {
         files::pick_one("Scan", cx, |_, path, cx| {
-            let read = cx.background_spawn(async move { std::fs::read(path) });
+            let read = cx.background_spawn(async move { kova_platform::fs::read(path) });
             cx.spawn(async move |this, cx| {
                 let bytes = read.await;
                 let _ = this.update(cx, |this, cx| match bytes {
@@ -118,16 +118,20 @@ impl ChatView {
     }
 
     fn scan_clipboard(&mut self, cx: &mut Context<Self>) {
-        let picture = cx.read_from_clipboard().and_then(|item| {
-            item.into_entries().find_map(|entry| match entry {
-                ClipboardEntry::Image(image) => Some(image.bytes),
-                _ => None,
-            })
-        });
-        match picture {
-            Some(bytes) => self.scan_bytes(bytes),
-            None => self.scan_problem(NO_PICTURE, cx),
-        }
+        let item = cx.read_from_clipboard_async();
+        cx.spawn(async move |this, cx| {
+            let picture = item.await.ok().flatten().and_then(|item| {
+                item.into_entries().find_map(|entry| match entry {
+                    ClipboardEntry::Image(image) => Some(image.bytes),
+                    _ => None,
+                })
+            });
+            let _ = this.update(cx, |this, cx| match picture {
+                Some(bytes) => this.scan_bytes(bytes),
+                None => this.scan_problem(NO_PICTURE, cx),
+            });
+        })
+        .detach();
     }
 
     pub fn scan_problem(&mut self, problem: impl Into<SharedString>, cx: &mut Context<Self>) {

@@ -81,7 +81,7 @@ pub(super) async fn set(
 
 async fn key(client: &Client, server: &ServerName) -> Option<Base64> {
     let http = client.http_client().raw();
-    let mut response = http
+    let response = http
         .get(format!("https://{server}{PATH}"))
         .timeout(TIMEOUT)
         .send()
@@ -89,13 +89,7 @@ async fn key(client: &Client, server: &ServerName) -> Option<Base64> {
         .ok()?
         .error_for_status()
         .ok()?;
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.ok()? {
-        if bytes.len() + chunk.len() > LARGEST_ANSWER {
-            return None;
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+    let bytes = crate::web::read_up_to(response, LARGEST_ANSWER).await?;
     let answer: Answer = serde_json::from_slice(&bytes).ok()?;
     Some(answer.public_keys.ed25519)
 }

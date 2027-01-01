@@ -125,7 +125,6 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-shift-home", SelectDocumentStart, context),
         KeyBinding::new("ctrl-shift-end", SelectDocumentEnd, context),
         KeyBinding::new("ctrl-a", SelectAll, context),
-        KeyBinding::new("ctrl-v", Paste, context),
         KeyBinding::new("ctrl-x", Cut, context),
         KeyBinding::new("ctrl-c", Copy, context),
         KeyBinding::new("ctrl-z", Undo, context),
@@ -134,6 +133,10 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("enter", Submit, context),
         KeyBinding::new("shift-enter", Newline, context),
     ]);
+    // A page only learns what is pasted when the browser handles the keys.
+    if !cfg!(target_family = "wasm") {
+        cx.bind_keys([KeyBinding::new("ctrl-v", Paste, context)]);
+    }
     if cfg!(target_os = "macos") {
         cx.bind_keys([
             KeyBinding::new("shift-delete", Delete, context),

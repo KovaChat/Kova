@@ -3,6 +3,7 @@ mod rules;
 use std::{sync::Arc, time::Duration};
 
 use futures_util::{Stream, StreamExt};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room, RoomState,
     event_handler::EventHandlerDropGuard,
@@ -16,10 +17,7 @@ use matrix_sdk::{
 use matrix_sdk_ui::sync_service::State;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
 use crate::one_line::{line, room_name};
 use crate::{Error, Event, account_data, room_state, working};
@@ -76,7 +74,7 @@ pub(crate) struct PolicyLists {
 impl PolicyLists {
     pub fn start(
         client: &Client,
-        states: impl Stream<Item = State> + Send + Unpin + 'static,
+        states: impl Stream<Item = State> + matrix_sdk::SendOutsideWasm + Unpin + 'static,
         events: UnboundedSender<Event>,
     ) -> Self {
         let (inbox, receiver) = mpsc::unbounded_channel();
@@ -97,7 +95,7 @@ impl PolicyLists {
                     let _ = lists.send(Message::Lists(content));
                 }),
             ],
-            task: tokio::spawn(run(client.clone(), states, receiver, events)),
+            task: kova_platform::task::spawn(run(client.clone(), states, receiver, events)),
             inbox,
         }
     }
@@ -166,7 +164,7 @@ async fn run(
                 Some(Message::Changed(room_id)) => {
                     let watched = rooms.contains(&room_id);
                     if watched {
-                        tokio::time::sleep(SETTLE_TIME).await;
+                        kova_platform::time::sleep(SETTLE_TIME).await;
                     }
                     watched
                 }

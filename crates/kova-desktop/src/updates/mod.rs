@@ -1,4 +1,8 @@
-#[cfg_attr(not(target_os = "windows"), path = "not_installed.rs")]
+#[cfg_attr(target_family = "wasm", path = "web.rs")]
+#[cfg_attr(
+    not(any(target_os = "windows", target_family = "wasm")),
+    path = "not_installed.rs"
+)]
 mod installer;
 mod notice;
 
@@ -6,12 +10,19 @@ use std::{rc::Rc, sync::Arc, time::Duration};
 
 use gpui::{App, FutureExt, Global, SharedString};
 
-use kova_core::{Client, NewVersion, UpdateChannel};
+#[cfg(not(target_family = "wasm"))]
+use kova_core::UpdateChannel;
+use kova_core::{Client, NewVersion};
 
-use crate::{BACKGROUND_FLAG, errors, settings::Settings};
+#[cfg(not(target_family = "wasm"))]
+use crate::BACKGROUND_FLAG;
+#[cfg(not(target_family = "wasm"))]
+use crate::errors;
+use crate::settings::Settings;
 
 use installer::Installer;
 
+#[cfg(not(target_family = "wasm"))]
 pub use installer::run_hooks;
 pub use notice::{open_download, render as render_notice};
 
@@ -39,6 +50,7 @@ pub struct Updates {
 
 impl Global for Updates {}
 
+#[cfg(not(target_family = "wasm"))]
 pub fn install_waiting(channel: UpdateChannel, background: bool) -> bool {
     let arguments: &[&str] = if background { &[BACKGROUND_FLAG] } else { &[] };
     Installer::find().is_some_and(|installer| installer.install(channel, arguments) == Ok(true))
@@ -104,6 +116,20 @@ pub fn check(cx: &mut App) {
     fetch(cx);
 }
 
+#[cfg(target_family = "wasm")]
+pub fn restart(cx: &mut App) {
+    if !can_restart(cx) {
+        return;
+    }
+    cx.spawn(async move |cx| {
+        if let Err(error) = kova_platform::page::reload().await {
+            cx.update(|cx| cx.global_mut::<Updates>().state = State::Failed(error.into()));
+        }
+    })
+    .detach();
+}
+
+#[cfg(not(target_family = "wasm"))]
 pub fn restart(cx: &mut App) {
     let updates = cx.global::<Updates>();
     let Some(installer) = updates.installer.as_ref().filter(|_| !updates.in_call) else {
@@ -124,11 +150,19 @@ fn fetch(cx: &mut App) {
         return;
     }
     let installer = updates.installer.clone();
-    let found = updates.client.newer_version(channel);
+    #[cfg(not(target_family = "wasm"))]
+    let found = {
+        let found = updates.client.newer_version(channel);
+        async move {
+            found
+                .await
+                .map_err(|error| errors::sentence(&error).to_string())
+        }
+    };
+    #[cfg(target_family = "wasm")]
+    let found = installer::newer_version(&updates.client);
     cx.spawn(async move |cx| {
-        let found = found
-            .await
-            .map_err(|error| errors::sentence(&error).to_string());
+        let found = found.await;
         let fetched = match (&found, installer) {
             (Err(error), _) => Err(error.clone()),
             (Ok(None), _) | (_, None) => Ok(None),

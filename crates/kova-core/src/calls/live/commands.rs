@@ -33,7 +33,7 @@ impl Live {
             CallCommand::SetScreenShare(settings) => self.set_screen_share(settings).await,
             CallCommand::LoadShareOptions => {
                 let events = self.events.clone();
-                tokio::task::spawn_blocking(move || {
+                kova_platform::task::spawn_blocking(move || {
                     let _ = events.send(Event::ShareOptions(screen::options()));
                 });
                 return;

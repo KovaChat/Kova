@@ -243,10 +243,10 @@ impl Threads {
         &self,
         action: &'static str,
         events: &UnboundedSender<Event>,
-        work: impl FnOnce(Arc<Timeline>) -> F + Send + 'static,
+        work: impl FnOnce(Arc<Timeline>) -> F + matrix_sdk::SendOutsideWasm + 'static,
     ) where
-        F: Future<Output = Result<(), E>> + Send + 'static,
-        E: std::error::Error + Send + 'static,
+        F: Future<Output = Result<(), E>> + matrix_sdk::SendOutsideWasm + 'static,
+        E: std::error::Error + matrix_sdk::SendOutsideWasm + 'static,
     {
         let Some(pending) = self.timeline() else {
             return;

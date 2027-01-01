@@ -53,7 +53,7 @@ impl ExistingImage {
 }
 
 pub(super) async fn upload(client: &Client, path: &Path) -> Result<Value, String> {
-    let length = tokio::fs::metadata(path)
+    let length = kova_platform::async_fs::metadata(path)
         .await
         .map_err(|error| error.to_string())?
         .len();
@@ -64,7 +64,7 @@ pub(super) async fn upload(client: &Client, path: &Path) -> Result<Value, String
             size_label(MAX_IMAGE_BYTES)
         ));
     }
-    let bytes = tokio::fs::read(path)
+    let bytes = kova_platform::async_fs::read(path)
         .await
         .map_err(|error| error.to_string())?;
     let mime_type = match imagesize::image_type(&bytes) {

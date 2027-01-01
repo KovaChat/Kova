@@ -163,7 +163,7 @@ impl Link {
             .set_local_description(description)
             .await
             .map_err(|_| Problem::NoConnection)?;
-        let _ = tokio::time::timeout(GATHERING, self.gathered.wait_for(|done| *done)).await;
+        let _ = kova_platform::time::timeout(GATHERING, self.gathered.wait_for(|done| *done)).await;
         let mut candidates = Vec::new();
         while let Ok(candidate) = self.candidates.try_recv() {
             candidates.push(candidate);
@@ -176,7 +176,7 @@ impl Link {
     }
 
     pub async fn open(&mut self) -> Result<Pipe, Problem> {
-        let channel = tokio::time::timeout(CONNECTING, self.channels.recv())
+        let channel = kova_platform::time::timeout(CONNECTING, self.channels.recv())
             .await
             .ok()
             .flatten()
@@ -242,10 +242,10 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_file_crosses_a_real_connection() {
         let folder = std::env::temp_dir().join(format!("kova-link-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).unwrap();
+        kova_platform::fs::create_dir_all(&folder).unwrap();
         let (from, part, to) = (folder.join("a"), folder.join("b.part"), folder.join("b"));
         let bytes = vec![7; 20 * 1024 * 1024];
-        std::fs::write(&from, &bytes).unwrap();
+        kova_platform::fs::write(&from, &bytes).unwrap();
         let size = bytes.len() as u64;
         let mut sender = Link::with(RtcConfiguration::default()).unwrap();
         let mut receiver = Link::with(RtcConfiguration::default()).unwrap();
@@ -265,7 +265,7 @@ mod tests {
         };
         let (sent, received) = tokio::join!(sending, receiving);
         assert_eq!((sent, received), (Ok(()), Ok(())));
-        assert!(std::fs::read(&to).unwrap() == bytes);
-        std::fs::remove_dir_all(folder).unwrap();
+        assert!(kova_platform::fs::read(&to).unwrap() == bytes);
+        kova_platform::fs::remove_dir_all(folder).unwrap();
     }
 }

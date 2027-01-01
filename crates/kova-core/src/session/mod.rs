@@ -3,6 +3,7 @@ mod commands;
 
 use std::sync::Arc;
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client,
     event_handler::EventHandlerDropGuard,
@@ -14,17 +15,14 @@ use matrix_sdk_ui::{
 };
 #[cfg(feature = "mobile")]
 use tokio::sync::oneshot;
-use tokio::{
-    sync::{Notify, mpsc::UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::{sync::Notify, sync::mpsc::UnboundedSender};
 
 use crate::{
     Error, Event, GifCommand, ListKind, admin,
     auth::Authorizer,
     awake::{self, watch_awake},
     bridges::Bridges,
-    calls::{Call, Legacy, watch_moves},
+    calls::{Call, Legacy, may_be_sticky, watch_moves},
     downloads::Downloads,
     drafts::{self, Drafts},
     emoji::Emojis,
@@ -125,14 +123,18 @@ impl Session {
             signals: signals.clone(),
             events: events.clone(),
         };
-        tokio::spawn(own.clone().announce());
+        kova_platform::task::spawn(own.clone().announce());
         let _ = client
             .media()
             .set_media_retention_policy(MediaRetentionPolicy::default())
             .await;
+        // The server sends sticky events again only to a new connection, and the SDK forgets them
+        // on a restart. Who is in a call would be missing from it.
+        let resumes = !may_be_sticky(&client).await;
         let sync = Arc::new(
             SyncService::builder(client.clone())
                 .with_offline_mode()
+                .with_share_pos(resumes)
                 .build()
                 .await
                 .map_err(|error| Error::matrix("start syncing")(&error))?,
@@ -159,34 +161,34 @@ impl Session {
         let starts = *awake.borrow_and_update();
         let rooms_again = Arc::new(Notify::new());
         let tasks = [
-            tokio::spawn(rooms::forward(
+            kova_platform::task::spawn(rooms::forward(
                 room_list.clone(),
                 reachable.clone(),
                 rooms_again.clone(),
                 events.clone(),
             )),
-            tokio::spawn(spaces::forward(spaces.clone(), events.clone())),
-            tokio::spawn(encryption::forward(client.clone(), events.clone())),
-            tokio::spawn(sync::supervise(
+            kova_platform::task::spawn(spaces::forward(spaces.clone(), events.clone())),
+            kova_platform::task::spawn(encryption::forward(client.clone(), events.clone())),
+            kova_platform::task::spawn(sync::supervise(
                 client.clone(),
                 sync.clone(),
                 sync.state(),
                 events.clone(),
             )),
-            tokio::spawn(awake::follow(sync.clone(), awake)),
-            tokio::spawn(sync::keep_sending(client.clone())),
-            tokio::spawn(server_features::announce(
+            kova_platform::task::spawn(awake::follow(sync.clone(), awake)),
+            kova_platform::task::spawn(sync::keep_sending(client.clone())),
+            kova_platform::task::spawn(server_features::announce(
                 client.clone(),
                 reachable.clone(),
                 events.clone(),
             )),
-            tokio::spawn(admin::announce(
+            kova_platform::task::spawn(admin::announce(
                 client.clone(),
                 reachable.clone(),
                 events.clone(),
             )),
-            tokio::spawn(ignored::forward(client.clone(), events.clone())),
-            tokio::spawn(sync::watch_session(
+            kova_platform::task::spawn(ignored::forward(client.clone(), events.clone())),
+            kova_platform::task::spawn(sync::watch_session(
                 client.clone(),
                 storage.clone(),
                 signals.clone(),
@@ -195,7 +197,7 @@ impl Session {
         if starts {
             sync.start().await;
         }
-        tokio::spawn(inbox::send_missed(
+        kova_platform::task::spawn(inbox::send_missed(
             client.clone(),
             thread_mentions.clone(),
             events.clone(),

@@ -1,10 +1,10 @@
 use std::net::Ipv4Addr;
 
+use kova_platform::time::timeout;
 use matrix_sdk::reqwest::Url;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
-    time::timeout,
 };
 
 use super::{LOGIN_TIMEOUT, TOO_LONG, belongs_to};
@@ -20,7 +20,9 @@ pub(super) struct Return {
 }
 
 impl Return {
-    pub const REGISTERED: &str = "http://127.0.0.1/";
+    pub fn registered() -> String {
+        "http://127.0.0.1/".into()
+    }
 
     pub async fn prepare() -> Result<Self, Error> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))

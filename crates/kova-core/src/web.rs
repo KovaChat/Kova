@@ -1,21 +1,17 @@
+#[cfg(not(target_family = "wasm"))]
+mod native;
+
 use std::{
-    io,
-    net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+    net::{IpAddr, Ipv4Addr, Ipv6Addr},
     sync::OnceLock,
-    time::Duration,
 };
 
-use matrix_sdk::reqwest::{
-    Client, Url,
-    dns::{Addrs, Name, Resolve, Resolving},
-    redirect::Policy,
-};
+use futures_util::{Stream, StreamExt};
+use matrix_sdk::reqwest::{self, Client, Response, Url};
+#[cfg(not(target_family = "wasm"))]
+use native::build;
 
 const HTTPS: &str = "https";
-const MAX_REDIRECTS: usize = 5;
-const CONNECT_PATIENCE: Duration = Duration::from_secs(15);
-const READ_PATIENCE: Duration = Duration::from_secs(30);
-const AGENT: &str = concat!("Kova/", env!("CARGO_PKG_VERSION"));
 const LOCAL_NAMES: [&str; 5] = ["localhost", "local", "internal", "lan", "home.arpa"];
 
 static CLIENT: OnceLock<Option<Client>> = OnceLock::new();
@@ -24,22 +20,30 @@ pub(crate) fn client() -> Option<&'static Client> {
     CLIENT.get_or_init(build).as_ref()
 }
 
+// The browser keeps pages away from the local network, and follows redirects itself.
+#[cfg(target_family = "wasm")]
 fn build() -> Option<Client> {
-    Client::builder()
-        .user_agent(AGENT)
-        .https_only(true)
-        .connect_timeout(CONNECT_PATIENCE)
-        .read_timeout(READ_PATIENCE)
-        .dns_resolver(PublicAddresses)
-        .redirect(Policy::custom(|attempt| {
-            if attempt.previous().len() > MAX_REDIRECTS || !is_public(attempt.url()) {
-                attempt.error(io::Error::other("this redirect is not allowed"))
-            } else {
-                attempt.follow()
-            }
-        }))
-        .build()
-        .ok()
+    Some(Client::new())
+}
+
+// The whole body, or nothing when it is larger than allowed.
+pub(crate) async fn read_up_to(response: Response, limit: usize) -> Option<Vec<u8>> {
+    let mut chunks = std::pin::pin!(chunks(response));
+    let mut bytes = Vec::new();
+    while let Some(chunk) = chunks.next().await {
+        let chunk = chunk.ok()?;
+        if bytes.len() + chunk.as_ref().len() > limit {
+            return None;
+        }
+        bytes.extend_from_slice(chunk.as_ref());
+    }
+    Some(bytes)
+}
+
+pub(crate) fn chunks(
+    response: Response,
+) -> impl Stream<Item = Result<impl AsRef<[u8]>, reqwest::Error>> {
+    response.bytes_stream()
 }
 
 pub(crate) fn public_url(url: &str) -> Option<Url> {
@@ -103,23 +107,6 @@ fn is_public_v6(address: Ipv6Addr) -> bool {
     }
 }
 
-struct PublicAddresses;
-
-impl Resolve for PublicAddresses {
-    fn resolve(&self, name: Name) -> Resolving {
-        Box::pin(async move {
-            let found: Vec<SocketAddr> = tokio::net::lookup_host((name.as_str(), 0))
-                .await?
-                .filter(|address| is_public_address(address.ip()))
-                .collect();
-            if found.is_empty() {
-                return Err(io::Error::other("this name has no public address").into());
-            }
-            Ok(Box::new(found.into_iter()) as Addrs)
-        })
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,11 +149,5 @@ mod tests {
         ] {
             assert!(public_url(url).is_none(), "{url}");
         }
-    }
-
-    #[tokio::test]
-    async fn names_of_this_device_are_not_resolved() {
-        let name = "localhost".parse().unwrap();
-        assert!(PublicAddresses.resolve(name).await.is_err());
     }
 }

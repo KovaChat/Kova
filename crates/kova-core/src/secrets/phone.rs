@@ -29,7 +29,7 @@ async fn with_store<T: Default + Send + 'static>(
     let Some(store) = STORE.get().cloned() else {
         return T::default();
     };
-    tokio::task::spawn_blocking(move || work(&*store))
+    kova_platform::task::spawn_blocking(move || work(&*store))
         .await
         .unwrap_or_default()
 }

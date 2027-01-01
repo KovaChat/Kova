@@ -97,6 +97,15 @@ impl Sharing {
             || current.frame_rate != settings.frame_rate
             || current.hardware_encoding != settings.hardware_encoding;
         self.params.apply(&settings);
+        #[cfg(target_family = "wasm")]
+        {
+            let (height, frame_rate) = self.params.size();
+            let source = &self.video.captured.source;
+            if let Err(error) = source.resize_screen(height, frame_rate).await {
+                let error = Error::text("change the screen share", error);
+                let _ = events.send(Event::Failed(error));
+            }
+        }
         if encoding_changed
             && let Err(error) = self
                 .video

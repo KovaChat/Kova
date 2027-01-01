@@ -1,8 +1,5 @@
-use std::{
-    collections::VecDeque,
-    ops::Range,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{collections::VecDeque, ops::Range, time::Duration};
 
 use gpui::SharedString;
 

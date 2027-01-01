@@ -94,7 +94,7 @@ impl Working {
         tokio::select! {
             done = work => Ok(done),
             () = cancel.notified() => Err(Unfinished::Cancelled),
-            () = tokio::time::sleep(LONGEST_WAIT) => Err(Unfinished::TooLong),
+            () = kova_platform::time::sleep(LONGEST_WAIT) => Err(Unfinished::TooLong),
         }
     }
 
@@ -144,8 +144,8 @@ impl Working {
             cancel,
         });
         let late = events.clone();
-        tokio::spawn(async move {
-            tokio::time::sleep(PATIENCE).await;
+        kova_platform::task::spawn(async move {
+            kova_platform::time::sleep(PATIENCE).await;
             let mut running = RUNNING.lock().expect("running work lock");
             if let Some(work) = running.iter_mut().find(|work| work.id == id) {
                 work.shown = true;
@@ -391,7 +391,7 @@ mod tests {
         let (events, mut received) = mpsc::unbounded_channel();
         drop(Working::start("Quick", &events));
         let slow = Working::start("Slow", &events);
-        tokio::time::sleep(PATIENCE * 2).await;
+        kova_platform::time::sleep(PATIENCE * 2).await;
         drop(slow);
         drop(events);
         let mut seen = Vec::new();
@@ -404,7 +404,7 @@ mod tests {
     #[tokio::test]
     async fn joining_shows_its_name_and_can_be_cancelled() {
         let (events, mut received) = mpsc::unbounded_channel();
-        let work = tokio::spawn(async move {
+        let work = kova_platform::task::spawn(async move {
             let name = async { Some(Arc::from("Garden")) };
             Working::named_later("Joining", name, &events, std::future::pending::<()>()).await
         });

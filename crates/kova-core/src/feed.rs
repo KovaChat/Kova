@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
-use tokio::{sync::mpsc::UnboundedSender, task::JoinHandle};
+use kova_platform::task::JoinHandle;
+use tokio::sync::mpsc::UnboundedSender;
 
 use crate::Event;
 
@@ -20,14 +21,14 @@ pub(crate) struct Gate {
 impl Feed {
     pub fn spawn<F>(events: &UnboundedSender<Event>, work: impl FnOnce(Gate) -> F) -> Self
     where
-        F: Future<Output = ()> + Send + 'static,
+        F: Future<Output = ()> + matrix_sdk::SendOutsideWasm + 'static,
     {
         let gate = Gate {
             open: Arc::new(Mutex::new(true)),
             events: events.clone(),
         };
         Self {
-            task: tokio::spawn(work(gate.clone())),
+            task: kova_platform::task::spawn(work(gate.clone())),
             gate,
         }
     }

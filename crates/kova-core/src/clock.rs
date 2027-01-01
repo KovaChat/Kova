@@ -1,4 +1,4 @@
-use std::time::{SystemTime, UNIX_EPOCH};
+use kova_platform::clock::{SystemTime, UNIX_EPOCH};
 
 pub(crate) fn now_ms() -> u64 {
     SystemTime::now()

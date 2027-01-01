@@ -38,6 +38,8 @@ const SYSTEM: &str = if cfg!(target_os = "android") {
     "macOS"
 } else if cfg!(target_os = "windows") {
     "Windows"
+} else if cfg!(target_family = "wasm") {
+    "Web"
 } else {
     "Linux"
 };
@@ -322,8 +324,13 @@ pub(crate) async fn bare_client(homeserver: &str) -> Result<Client, Error> {
 }
 
 pub(crate) fn builder() -> ClientBuilder {
-    let version = env!("CARGO_PKG_VERSION");
-    Client::builder().user_agent(format!("{CLIENT_NAME}/{version} ({SYSTEM}; {SYSTEM})"))
+    let builder = Client::builder();
+    #[cfg(not(target_family = "wasm"))]
+    let builder = builder.user_agent(format!(
+        "{CLIENT_NAME}/{} ({SYSTEM}; {SYSTEM})",
+        env!("CARGO_PKG_VERSION")
+    ));
+    builder
 }
 
 pub(crate) fn device_name() -> String {

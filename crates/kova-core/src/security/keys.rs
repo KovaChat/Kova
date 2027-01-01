@@ -1,6 +1,10 @@
+#[cfg_attr(target_family = "wasm", path = "keys/web.rs")]
+#[cfg_attr(not(target_family = "wasm"), path = "keys/native.rs")]
+mod file;
+
 use std::path::PathBuf;
 
-use matrix_sdk::{Client, encryption::RoomKeyImportError};
+use matrix_sdk::Client;
 
 use crate::Error;
 
@@ -14,11 +18,7 @@ pub(super) async fn export(client: &Client, path: PathBuf, passphrase: &str) -> 
             reason: "Choose a passphrase to protect the file.",
         });
     }
-    client
-        .encryption()
-        .export_room_keys(path, passphrase, |_| true)
-        .await
-        .map_err(|error| Error::matrix(EXPORT_ACTION)(&error))
+    file::export(client, path, passphrase).await
 }
 
 pub(super) async fn import(
@@ -26,16 +26,12 @@ pub(super) async fn import(
     path: PathBuf,
     passphrase: &str,
 ) -> Result<(usize, usize), Error> {
-    client
-        .encryption()
-        .import_room_keys(path, passphrase)
-        .await
-        .map(|result| (result.imported_count, result.total_count))
-        .map_err(|error| match error {
-            RoomKeyImportError::Export(_) => Error::Refused {
-                action: IMPORT_ACTION,
-                reason: "The passphrase is wrong or the file is damaged.",
-            },
-            error => Error::matrix(IMPORT_ACTION)(&error),
-        })
+    file::import(client, path, passphrase).await
+}
+
+fn damaged() -> Error {
+    Error::Refused {
+        action: IMPORT_ACTION,
+        reason: "The passphrase is wrong or the file is damaged.",
+    }
 }

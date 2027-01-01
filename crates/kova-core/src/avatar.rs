@@ -30,7 +30,7 @@ pub(crate) fn load(
     reachable: Reachable,
     events: UnboundedSender<Event>,
 ) {
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let bytes = patiently(&client, &media, size, reachable).await;
         let _ = events.send(Event::AvatarLoaded {
             key: media.key,
@@ -48,13 +48,13 @@ async fn patiently(
 ) -> Option<Arc<[u8]>> {
     let mut retries = RETRIES.into_iter();
     loop {
-        let attempt = tokio::time::timeout(LONGEST_LOAD, thumbnail(client, media, size));
+        let attempt = kova_platform::time::timeout(LONGEST_LOAD, thumbnail(client, media, size));
         match attempt.await {
             Ok(Ok(bytes)) => return bytes,
             Ok(Err(error)) if !error.is_unreachable() => return None,
             Ok(Err(_)) | Err(_) => {}
         }
-        tokio::time::sleep(retries.next()?).await;
+        kova_platform::time::sleep(retries.next()?).await;
         reachable.wait().await?;
     }
 }
@@ -89,6 +89,6 @@ pub(crate) async fn picture(
     if !heic::is_heic(&bytes) {
         return Ok(Some(bytes));
     }
-    let drawn = tokio::task::spawn_blocking(move || heic::to_png(&bytes, size)).await;
+    let drawn = kova_platform::task::spawn_blocking(move || heic::to_png(&bytes, size)).await;
     Ok(drawn.ok().flatten())
 }

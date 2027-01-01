@@ -176,7 +176,7 @@ pub(crate) fn spawn(
     events: UnboundedSender<Event>,
 ) {
     let working = working::start(&command, &events);
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let _working = working;
         let event = match run(&client, &spaces, command).await {
             Ok(Some(event)) => event,

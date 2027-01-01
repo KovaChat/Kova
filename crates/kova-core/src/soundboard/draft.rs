@@ -70,7 +70,7 @@ pub(super) async fn open(source: UploadSource) -> Result<(SoundDraft, Opened), E
     let path = Path::new(&file);
     let kind = mime_type(path);
     let name = one_line(&path.file_stem().unwrap_or_default().to_string_lossy()).into();
-    tokio::task::spawn_blocking(move || {
+    kova_platform::task::spawn_blocking(move || {
         let samples = decode(bytes.clone(), MAX_SOURCE_SECONDS)?;
         let frames = (samples.len() / CHANNELS) as u64;
         let duration_ms = (frames * 1000).div_ceil(u64::from(SAMPLE_RATE));
@@ -113,7 +113,9 @@ async fn read(source: UploadSource) -> Result<(Vec<u8>, String), Error> {
         }
         UploadSource::Data { bytes, name } => Ok((bytes, name)),
         UploadSource::Path(path) => {
-            let file = tokio::fs::metadata(&path).await.map_err(Error::Storage)?;
+            let file = kova_platform::async_fs::metadata(&path)
+                .await
+                .map_err(Error::Storage)?;
             if file.len() > MAX_SOURCE_BYTES {
                 return Err(refused(ACTION, TOO_LARGE));
             }
@@ -121,7 +123,9 @@ async fn read(source: UploadSource) -> Result<(Vec<u8>, String), Error> {
                 .file_name()
                 .map(|name| name.to_string_lossy().into_owned())
                 .unwrap_or_default();
-            let bytes = tokio::fs::read(&path).await.map_err(Error::Storage)?;
+            let bytes = kova_platform::async_fs::read(&path)
+                .await
+                .map_err(Error::Storage)?;
             Ok((bytes, name))
         }
     }

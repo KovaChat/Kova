@@ -1,8 +1,7 @@
+use kova_platform::{clock::SystemTime, fs};
 use std::{
-    fs,
     path::{Path, PathBuf},
     sync::atomic::{AtomicUsize, Ordering},
-    time::SystemTime,
 };
 
 use sha2::{Digest, Sha256};
@@ -27,8 +26,8 @@ fn file_name(url: &str) -> String {
 
 pub(super) async fn read(url: &str) -> Option<Vec<u8>> {
     let path = directory()?.join(file_name(url));
-    let bytes = tokio::fs::read(&path).await.ok()?;
-    tokio::task::spawn_blocking(move || touch(&path));
+    let bytes = kova_platform::async_fs::read(&path).await.ok()?;
+    kova_platform::task::spawn_blocking(move || touch(&path));
     Some(bytes)
 }
 
@@ -37,7 +36,7 @@ pub(super) async fn write(url: &str, bytes: Vec<u8>) {
         return;
     };
     let name = file_name(url);
-    let _ = tokio::task::spawn_blocking(move || {
+    let _ = kova_platform::task::spawn_blocking(move || {
         if fs::create_dir_all(&directory).is_err() {
             return;
         }

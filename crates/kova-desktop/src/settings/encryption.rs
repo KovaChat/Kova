@@ -73,14 +73,24 @@ impl SettingsView {
                 RecoveryStatus::Unknown => status(icons::LOCK, "Recovery", checking, true),
             },
             match self.keys {
-                Some((true, _)) => status(icons::KEY, "Recovery key in keyring", "Saved", true),
+                Some((true, _)) => status(
+                    icons::KEY,
+                    concat!("Recovery key in ", keyring!()),
+                    "Saved",
+                    true,
+                ),
                 Some((false, _)) => status(
                     icons::KEY,
-                    "Recovery key in keyring",
+                    concat!("Recovery key in ", keyring!()),
                     "Not saved",
                     recovery != RecoveryStatus::Enabled,
                 ),
-                None => status(icons::KEY, "Recovery key in keyring", checking, true),
+                None => status(
+                    icons::KEY,
+                    concat!("Recovery key in ", keyring!()),
+                    checking,
+                    true,
+                ),
             },
             match self.keys {
                 Some((_, true)) => status(icons::DOWNLOAD, "Key backup", "On", true),
@@ -93,12 +103,12 @@ impl SettingsView {
         match recovery {
             RecoveryStatus::Incomplete => actions.push(row(
                 "Unlock with your recovery key",
-                "Enter the key you saved when you set up recovery. It is then kept in your keyring so this device unlocks by itself.",
+                concat!("Enter the key you saved when you set up recovery. It is then kept in your ", keyring!(), " so this device unlocks by itself."),
                 button("unlock-messages", "Unlock", true, Box::new(|this, _, window, cx| this.ask(Ask::UnlockMessages, window, cx)), cx),
             )),
             RecoveryStatus::Disabled => actions.push(row(
                 "Set up recovery",
-                "Makes a recovery key so you can read your messages on new devices. The key is kept in your keyring.",
+                concat!("Makes a recovery key so you can read your messages on new devices. The key is kept in your ", keyring!(), "."),
                 button("set-up-recovery", "Set up", true, Box::new(|this, _, _, _| {
                     this.show_key_at(KeyPlace::Actions);
                     this.client.enable_recovery();
@@ -142,7 +152,11 @@ impl SettingsView {
         if !key_open && self.keys.is_some_and(|(saved, _)| saved) {
             actions.push(row(
                 "Show recovery key",
-                "Shows the key saved in your keyring, so you can copy it somewhere safe.",
+                concat!(
+                    "Shows the key saved in your ",
+                    keyring!(),
+                    ", so you can copy it somewhere safe."
+                ),
                 button(
                     "show-key",
                     "Show",
@@ -181,7 +195,11 @@ impl SettingsView {
         ) {
             advanced.push(row(
                 "Change recovery key",
-                "Makes a new key and saves it in your keyring. The old key stops working.",
+                concat!(
+                    "Makes a new key and saves it in your ",
+                    keyring!(),
+                    ". The old key stops working."
+                ),
                 button(
                     "change-key",
                     if making { WORKING } else { "Change" },

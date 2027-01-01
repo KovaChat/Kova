@@ -1,4 +1,6 @@
-use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, atomic::AtomicBool};
+
+use kova_platform::task::JoinHandle;
 
 use livekit::webrtc::prelude::{VideoFrame, VideoRotation};
 
@@ -24,10 +26,10 @@ pub(crate) fn run(capture: Capture) {
 }
 
 pub(crate) fn watch(
-    _: &AtomicBool,
+    _: Arc<AtomicBool>,
     _: impl FnMut(u32, u32, usize, &[u8]) -> bool,
-) -> Result<(), &'static str> {
-    Err("the app scans codes itself on phones")
+) -> JoinHandle<Result<(), &'static str>> {
+    kova_platform::task::spawn(async { Err("the app scans codes itself on phones") })
 }
 
 fn rotation(degrees: u32) -> VideoRotation {

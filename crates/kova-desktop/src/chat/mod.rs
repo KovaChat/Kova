@@ -60,7 +60,8 @@ mod view;
 mod viewer;
 mod voice;
 
-use std::{rc::Rc, sync::Arc, time::Instant};
+use kova_platform::clock::Instant;
+use std::{rc::Rc, sync::Arc};
 
 use crate::zoom::px;
 use gpui::{
@@ -126,7 +127,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("escape", CancelCompose, Some(CONTEXT)),
         KeyBinding::new("shift-escape", MarkSpaceRead, Some(CONTEXT)),
         KeyBinding::new("ctrl-u", ToggleMembers, Some(CONTEXT)),
-        KeyBinding::new("ctrl-n", OpenJoin, Some(CONTEXT)),
+        KeyBinding::new(crate::shortcuts::OPEN_JOIN.keys, OpenJoin, Some(CONTEXT)),
         KeyBinding::new("ctrl-k", ToggleSwitcher, Some(CONTEXT)),
         KeyBinding::new("ctrl-f", FocusSearch, Some(CONTEXT)),
         KeyBinding::new("ctrl-j", JumpToDate, Some(CONTEXT)),

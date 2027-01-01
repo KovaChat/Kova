@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use crate::Error;
 
-#[cfg(not(feature = "mobile"))]
+#[cfg(not(any(feature = "mobile", target_family = "wasm")))]
 const APP_DIRECTORY: &str = "kova";
 
 #[cfg(feature = "mobile")]
@@ -27,14 +27,36 @@ pub(crate) fn cache_directory() -> Option<PathBuf> {
     FOLDERS.get().map(|(_, cache)| cache.clone())
 }
 
-#[cfg(not(feature = "mobile"))]
+#[cfg(not(any(feature = "mobile", target_family = "wasm")))]
 pub fn data_directory() -> Result<PathBuf, Error> {
     Ok(dirs::data_dir()
         .ok_or(Error::NoDataDirectory)?
         .join(APP_DIRECTORY))
 }
 
-#[cfg(not(feature = "mobile"))]
+#[cfg(not(any(feature = "mobile", target_family = "wasm")))]
 pub(crate) fn cache_directory() -> Option<PathBuf> {
     Some(dirs::cache_dir()?.join(APP_DIRECTORY))
+}
+
+#[cfg(target_family = "wasm")]
+pub fn data_directory() -> Result<PathBuf, Error> {
+    Ok(kova_platform::fs::KEPT.into())
+}
+
+/// For files that matter only while the app runs.
+#[cfg(target_family = "wasm")]
+pub(crate) fn passing_directory() -> Result<PathBuf, Error> {
+    Ok("/passing".into())
+}
+
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn passing_directory() -> Result<PathBuf, Error> {
+    data_directory()
+}
+
+// The browser already keeps what it loaded.
+#[cfg(target_family = "wasm")]
+pub(crate) fn cache_directory() -> Option<PathBuf> {
+    None
 }

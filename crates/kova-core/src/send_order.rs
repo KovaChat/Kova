@@ -1,3 +1,8 @@
+#[cfg(target_family = "wasm")]
+use std::{
+    cell::RefCell,
+    sync::{Arc, Weak},
+};
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
     path::Path,
@@ -5,8 +10,7 @@ use std::{
 
 use async_trait::async_trait;
 use matrix_sdk::{
-    ClientBuildError, SqliteCryptoStore, SqliteEventCacheStore, SqliteMediaStore, SqliteStateStore,
-    SqliteStoreConfig,
+    ClientBuildError,
     config::StoreConfig,
     cross_process_lock::CrossProcessLockConfig,
     ruma::{
@@ -22,6 +26,12 @@ use matrix_sdk::{
         serde::Raw,
     },
 };
+#[cfg(not(target_family = "wasm"))]
+use matrix_sdk::{
+    SqliteCryptoStore, SqliteEventCacheStore, SqliteMediaStore, SqliteStateStore, SqliteStoreConfig,
+};
+#[cfg(target_family = "wasm")]
+use matrix_sdk_base::crypto::{OlmMachine, OlmMachineBuilder, store::CryptoStore as _};
 use matrix_sdk_base::{
     MinimalRoomMemberEvent, RoomInfo, RoomMemberships, StateChanges, StateStore, StateStoreDataKey,
     StateStoreDataValue,
@@ -32,6 +42,11 @@ use matrix_sdk_base::{
         QueuedRequest, QueuedRequestKind, RoomLoadSettings, SentRequestKey,
         StoredThreadSubscription,
     },
+};
+#[cfg(target_family = "wasm")]
+use matrix_sdk_indexeddb::{
+    IndexeddbCryptoStore, IndexeddbEventCacheStore, IndexeddbMediaStore, IndexeddbStateStore,
+    IndexeddbStores,
 };
 
 use crate::recipients;
@@ -53,13 +68,7 @@ pub(crate) async fn open(
     directory: &Path,
     passphrase: &str,
 ) -> Result<(StoreConfig, CollectStrategy), ClientBuildError> {
-    let config = SqliteStoreConfig::new(directory).passphrase(Some(passphrase));
-    let (state, events, media, crypto) = tokio::try_join!(
-        SqliteStateStore::open_with_config(&config),
-        SqliteEventCacheStore::open_with_config(&config),
-        SqliteMediaStore::open_with_config(&config),
-        SqliteCryptoStore::open_with_config(&config),
-    )?;
+    let (state, events, media, crypto) = open_stores(directory, passphrase).await?;
     let strategy = recipients::strategy(&state).await;
     let config = StoreConfig::new(CrossProcessLockConfig::SingleProcess)
         .state_store(FailedLast(state))
@@ -69,9 +78,78 @@ pub(crate) async fn open(
     Ok((config, strategy))
 }
 
+#[cfg(not(target_family = "wasm"))]
+async fn open_stores(
+    directory: &Path,
+    passphrase: &str,
+) -> Result<
+    (
+        SqliteStateStore,
+        SqliteEventCacheStore,
+        SqliteMediaStore,
+        SqliteCryptoStore,
+    ),
+    ClientBuildError,
+> {
+    let config = SqliteStoreConfig::new(directory).passphrase(Some(passphrase));
+    Ok(tokio::try_join!(
+        SqliteStateStore::open_with_config(&config),
+        SqliteEventCacheStore::open_with_config(&config),
+        SqliteMediaStore::open_with_config(&config),
+        SqliteCryptoStore::open_with_config(&config),
+    )?)
+}
+
+// The databases of the browser have the folder as their name.
+#[cfg(target_family = "wasm")]
+async fn open_stores(
+    directory: &Path,
+    passphrase: &str,
+) -> Result<
+    (
+        IndexeddbStateStore,
+        IndexeddbEventCacheStore,
+        IndexeddbMediaStore,
+        Arc<IndexeddbCryptoStore>,
+    ),
+    ClientBuildError,
+> {
+    let name = directory.to_string_lossy();
+    let stores = IndexeddbStores::open(&name, Some(passphrase)).await?;
+    let crypto = Arc::new(stores.crypto);
+    CRYPTO_STORES.with_borrow_mut(|known| {
+        known.retain(|store| store.strong_count() > 0);
+        known.push(Arc::downgrade(&crypto));
+    });
+    Ok((stores.state, stores.event_cache, stores.media, crypto))
+}
+
+#[cfg(target_family = "wasm")]
+thread_local! {
+    static CRYPTO_STORES: RefCell<Vec<Weak<IndexeddbCryptoStore>>> = const {
+        RefCell::new(Vec::new())
+    };
+}
+
+/// A second machine on the message keys of this client.
+#[cfg(target_family = "wasm")]
+pub(crate) async fn crypto_machine(client: &matrix_sdk::Client) -> Option<OlmMachine> {
+    let (user_id, device_id) = (client.user_id()?, client.device_id()?);
+    let stores = CRYPTO_STORES.with_borrow(Clone::clone);
+    for store in stores.iter().filter_map(Weak::upgrade) {
+        let account = store.load_account().await.ok().flatten();
+        if account.is_some_and(|own| own.user_id() == user_id && own.device_id() == device_id) {
+            let machine = OlmMachineBuilder::new(user_id, device_id).with_crypto_store(store);
+            return machine.build().await.ok();
+        }
+    }
+    None
+}
+
 macro_rules! pass_on {
     ($($name:ident $(<$life:lifetime>)? ($($value:ident: $kind:ty),*) -> $answer:ty;)*) => {
-        #[async_trait]
+        #[cfg_attr(target_family = "wasm", async_trait(?Send))]
+        #[cfg_attr(not(target_family = "wasm"), async_trait)]
         impl<S: StateStore> StateStore for FailedLast<S> {
             type Error = S::Error;
 

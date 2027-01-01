@@ -70,7 +70,7 @@ async fn wait_for_cross_signing(client: &Client) {
         if has_cross_signing(client).await {
             return;
         }
-        tokio::time::sleep(SECRET_WAIT).await;
+        kova_platform::time::sleep(SECRET_WAIT).await;
     }
 }
 

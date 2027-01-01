@@ -1,5 +1,6 @@
+use kova_platform::fs;
 use std::{
-    fs, io,
+    io,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
 };
@@ -42,7 +43,7 @@ pub(crate) struct Protection(Arc<Mutex<Option<Key>>>);
 
 impl Protection {
     pub fn exists(root: &Path) -> bool {
-        path(root).exists()
+        kova_platform::fs::exists(path(root)).unwrap_or_default()
     }
 
     pub fn is_locked(&self, root: &Path) -> bool {
@@ -134,7 +135,7 @@ async fn derive(
     let password = Zeroizing::new(password);
     let failed = |error: argon2::Error| Error::Storage(io::Error::other(error.to_string()));
     let params = Params::new(memory_kib, passes, lanes, Some(KEY_BYTES)).map_err(failed)?;
-    tokio::task::spawn_blocking(move || {
+    kova_platform::task::spawn_blocking(move || {
         let mut key = Key::default();
         Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
             .hash_password_into(password.as_bytes(), &salt, key.as_mut_slice())

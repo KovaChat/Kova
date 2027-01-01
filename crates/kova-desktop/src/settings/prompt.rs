@@ -10,7 +10,7 @@ use kova_core::{
 };
 
 use crate::{
-    files,
+    files::{self, Place},
     input::{Submitted, TextInput},
     theme,
     ui::{ButtonKind, button, dialog, dialog_layer, switch},
@@ -363,8 +363,7 @@ impl SettingsView {
                 password: None,
             }),
             Ask::ExportKeys => {
-                let directory = dirs::document_dir().unwrap_or_else(|| PathBuf::from("."));
-                files::save_as(&directory, KEY_FILE, cx, move |this, path| {
+                files::save_as(Place::Documents, KEY_FILE, cx, move |this, path| {
                     this.client.security(SecurityCommand::ExportKeys {
                         path,
                         passphrase: value,

@@ -10,6 +10,7 @@ mod unicode;
 
 use std::sync::Arc;
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room,
     event_handler::EventHandlerDropGuard,
@@ -23,11 +24,8 @@ use matrix_sdk::{
 };
 use matrix_sdk_ui::spaces::SpaceService;
 use tokio::{
-    sync::{
-        Mutex,
-        mpsc::{self, UnboundedSender},
-    },
-    task::JoinHandle,
+    sync::Mutex,
+    sync::mpsc::{self, UnboundedSender},
 };
 
 use crate::{Error, Event, MediaRef, account_data, avatar, working};
@@ -193,7 +191,7 @@ impl Emojis {
                 client.event_handler_drop_guard(state_handler),
                 client.event_handler_drop_guard(account_handler),
             ],
-            task: tokio::spawn(settings::run(client.clone(), inbox, events.clone())),
+            task: kova_platform::task::spawn(settings::run(client.clone(), inbox, events.clone())),
             client: client.clone(),
             loader,
             writes: Arc::default(),
@@ -213,7 +211,7 @@ impl Emojis {
         match command {
             EmojiCommand::LoadPacks(room_id) => {
                 let loader = self.loader.clone();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let result = match OwnedRoomId::try_from(&*room_id) {
                         Ok(parsed) => loader.room_packs(&parsed).await,
                         Err(error) => Err(Error::matrix("load the emoji packs")(&error)),
@@ -229,7 +227,7 @@ impl Emojis {
                 });
             }
             EmojiCommand::LoadImage(media) => {
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let mut settings = MediaThumbnailSettings::with_method(
                         Method::Scale,
                         UInt::from(IMAGE_PIXELS),
@@ -267,7 +265,7 @@ impl Emojis {
                 let PackRef::Room { room_id, state_key } = pack else {
                     return;
                 };
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let _working = working;
                     match account_data::enable_pack(
                         &client,
@@ -288,7 +286,7 @@ impl Emojis {
             }
             EmojiCommand::LoadLibrary(scope) => {
                 let loader = self.loader.clone();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     if scope.is_none() {
                         let library = Arc::new(library::personal(&loader).await);
                         send(
@@ -319,10 +317,13 @@ impl Emojis {
                 });
             }
             EmojiCommand::LoadFile(path) => {
-                tokio::spawn(async move {
-                    let bytes = match tokio::fs::metadata(&*path).await {
+                kova_platform::task::spawn(async move {
+                    let bytes = match kova_platform::async_fs::metadata(&*path).await {
                         Ok(metadata) if metadata.len() <= MAX_IMAGE_BYTES => {
-                            tokio::fs::read(&*path).await.ok().map(Arc::from)
+                            kova_platform::async_fs::read(&*path)
+                                .await
+                                .ok()
+                                .map(Arc::from)
                         }
                         _ => None,
                     };
@@ -331,7 +332,7 @@ impl Emojis {
             }
             EmojiCommand::EditPack { pack, edits } => {
                 let writer = self.writer();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let _working = working;
                     writer.edit(pack, edits).await
                 });
@@ -342,7 +343,7 @@ impl Emojis {
                 image,
             } => {
                 let writer = self.writer();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let _working = working;
                     writer.create(room_id, name, image).await
                 });
@@ -354,7 +355,7 @@ impl Emojis {
                 keep,
             } => {
                 let writer = self.writer();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let _working = working;
                     writer.transfer(from, to, shortcodes, keep).await
                 });

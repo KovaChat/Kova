@@ -21,10 +21,13 @@ With [just](https://just.systems) installed, `just` lists short commands for eve
 | Path | What is in it |
 | --- | --- |
 | `crates/kova-core` | Everything about Matrix, without any interface |
-| `crates/kova-desktop` | The desktop app, made with GPUI |
+| `crates/kova-desktop` | The desktop app and the web version, made with GPUI |
+| `crates/kova-platform` | Files, time, tasks and the page, for the system and the browser |
+| `crates/kova-livekit` | The LiveKit client of the browser, with the interface of the Rust one |
 | `crates/kova-mobile` | The bridge between the core and phones |
 | `android` | The Android app, made with Jetpack Compose |
 | `ios` | The iOS app, made with SwiftUI |
+| `web` | The page around the web version and its build script |
 | `docs` | The documentation site |
 
 ## Local homeserver
@@ -51,6 +54,14 @@ If you changed `kova-core`, `kova-mobile` or `android`, run these too. They need
 ```sh
 cargo ndk -t x86_64 -P 29 clippy -p kova-mobile -- -D warnings
 cd android && ./gradlew testDebugUnitTest lintDebug
+```
+
+If you changed `kova-core`, `kova-desktop`, `kova-platform`, `kova-livekit` or `web`, check the web version too. [Build it yourself](https://kova.alessiodam.dev/build/#web) lists the tools.
+
+```sh
+cargo clippy --target wasm32-unknown-unknown -p kova-desktop -- -D warnings
+web/build.sh dev
+python3 -m http.server -d target/web 8090
 ```
 
 ## Documentation

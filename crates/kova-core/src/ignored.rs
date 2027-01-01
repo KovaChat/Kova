@@ -54,7 +54,7 @@ pub(crate) fn set(
     events: &UnboundedSender<Event>,
 ) {
     let (client, events) = (client.clone(), events.clone());
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let action = if ignored {
             "ignore the user"
         } else {

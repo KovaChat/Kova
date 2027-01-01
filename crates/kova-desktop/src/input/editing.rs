@@ -2,7 +2,6 @@ use gpui::{
     Action, App, ClipboardEntry, ClipboardItem, Context, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, Point, ScrollEvent, Window,
 };
-use gstreamer::glib::filename_from_uri;
 
 use super::{
     Copy, Cut, CutOrDelete, Newline, Paste, PastedFile, PastedFiles, Redo, SelectAll, Submit,
@@ -157,9 +156,17 @@ impl TextInput {
     }
 
     pub(super) fn paste(&mut self, _: &Paste, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(item) = cx.read_from_clipboard() else {
-            return;
-        };
+        if let Some(item) = cx.read_from_clipboard() {
+            self.paste_item(item, window, cx);
+        }
+    }
+
+    pub(super) fn paste_item(
+        &mut self,
+        item: ClipboardItem,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.accepts_files {
             let files: Vec<PastedFile> = item
                 .entries()
@@ -306,11 +313,18 @@ impl TextInput {
     }
 }
 
+// A browser never says where a file is.
+#[cfg(target_family = "wasm")]
+fn linked_files(_: &str) -> Vec<PastedFile> {
+    Vec::new()
+}
+
+#[cfg(not(target_family = "wasm"))]
 fn linked_files(text: &str) -> Vec<PastedFile> {
     text.lines()
         .map(|line| {
-            let (path, _) = filename_from_uri(line.trim()).ok()?;
-            path.is_file().then_some(PastedFile::Path(path))
+            let (path, _) = gstreamer::glib::filename_from_uri(line.trim()).ok()?;
+            kova_platform::fs::is_file(&path).then_some(PastedFile::Path(path))
         })
         .collect::<Option<_>>()
         .unwrap_or_default()
@@ -323,9 +337,9 @@ mod tests {
     #[test]
     fn only_text_made_of_links_to_files_pastes_as_files() {
         let directory = std::env::temp_dir().join(format!("kova paste {}", std::process::id()));
-        std::fs::create_dir_all(&directory).unwrap();
+        kova_platform::fs::create_dir_all(&directory).unwrap();
         let file = directory.join("a b.mp4");
-        std::fs::write(&file, b"x").unwrap();
+        kova_platform::fs::write(&file, b"x").unwrap();
         let link = gstreamer::glib::filename_to_uri(&file, None).unwrap();
         assert!(link.contains("a%20b.mp4"));
         let files = linked_files(&format!("{link}\n{link}\n"));
@@ -334,7 +348,7 @@ mod tests {
         assert!(linked_files(&format!("look at {link}")).is_empty());
         assert!(linked_files(&format!("{link}\nhello")).is_empty());
         assert!(linked_files(&file.to_string_lossy()).is_empty());
-        std::fs::remove_dir_all(directory).unwrap();
+        kova_platform::fs::remove_dir_all(directory).unwrap();
         assert!(linked_files(&link).is_empty());
     }
 }

@@ -16,6 +16,26 @@ const TEXT_SIZE_STEP: f32 = 1.0;
 const VALUE_WIDTH: f32 = 48.0;
 
 impl SettingsView {
+    #[cfg(not(target_family = "wasm"))]
+    fn set_font(&mut self, family: String, cx: &mut Context<Self>) {
+        self.update(|settings| settings.font_family = family, cx);
+    }
+
+    #[cfg(target_family = "wasm")]
+    fn set_font(&mut self, family: String, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let usable = crate::web::use_font(family.clone(), cx).await;
+            let _ = this.update(cx, |this, cx| match usable {
+                Ok(()) => this.update(|settings| settings.font_family = family, cx),
+                Err(problem) => {
+                    this.status = Some(problem.into());
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
     pub(super) fn render_appearance(&self, settings: &Settings, cx: &mut Context<Self>) -> Page {
         let mut sounds = Vec::new();
         if settings.plays_notification_sounds() {
@@ -176,10 +196,7 @@ impl SettingsView {
                                     Box::new(|this, _, _, cx| {
                                         let family = this.font.read(cx).text().trim().to_string();
                                         if !family.is_empty() {
-                                            this.update(
-                                                |settings| settings.font_family = family,
-                                                cx,
-                                            );
+                                            this.set_font(family, cx);
                                         }
                                     }),
                                     cx,

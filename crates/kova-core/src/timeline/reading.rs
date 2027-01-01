@@ -64,7 +64,7 @@ pub(crate) async fn send_receipts(
         } else if reading.changed().await.is_err() {
             return;
         }
-        tokio::time::sleep(RECEIPT_INTERVAL).await;
+        kova_platform::time::sleep(RECEIPT_INTERVAL).await;
     }
 }
 
@@ -121,7 +121,7 @@ impl OpenRoom {
             return;
         }
         let timeline = self.timeline.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let _ = timeline.room().typing_notice(typing).await;
         });
     }

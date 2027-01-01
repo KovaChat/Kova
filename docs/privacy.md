@@ -17,7 +17,7 @@ Kova is a Matrix client. It has no ads, no analytics and no tracking. We run two
 - **Videos and sounds in link previews** load straight from their site, but only after you press play or save them. Kova doesn't open a web page for that, so there are no cookies and no scripts. The site sees your IP address. For a video on Bluesky, that is Bluesky and the server of the person who posted it.
 - **Klipy GIF search** only works after you add your own Klipy key. Your searches, and which GIF you send, then go to Klipy.
 - **Problem reports** go to our own server, only if you agree. [More below](#problem-reports).
-- **Update checks** ask GitHub once a day for a new version. GitHub sees your IP address.
+- **Update checks** ask GitHub once a day for a new version. GitHub sees your IP address. The web version asks the server it came from instead.
 - **The download buttons on this website** ask GitHub for the newest version. GitHub also hosts this website and sees your IP address.
 - **Links you open** go to your browser or to the app that handles them.
 

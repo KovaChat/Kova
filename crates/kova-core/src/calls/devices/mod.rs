@@ -1,12 +1,16 @@
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
 mod desktop;
+#[cfg(target_family = "wasm")]
+mod web;
 
 use std::sync::{Arc, Mutex};
 
 use super::audio::settings::{self, DEFAULT_VOLUME};
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
 pub(crate) use desktop::{chosen, find, list, low_latency};
+#[cfg(target_family = "wasm")]
+pub(crate) use web::{chosen, list};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MediaDevice {
@@ -89,6 +93,6 @@ pub(crate) fn choose(choice: DeviceChoice) {
 }
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
-pub(crate) fn list() -> Result<MediaDevices, crate::Error> {
+pub(crate) async fn list() -> Result<MediaDevices, crate::Error> {
     Ok(MediaDevices::default())
 }

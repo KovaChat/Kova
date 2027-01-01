@@ -15,12 +15,11 @@ mod samples;
 mod tracks;
 mod webp;
 
+use kova_platform::{clock::SystemTime, fs::File};
 use std::{
-    fs::File,
     io::{self, Cursor, Read, Seek},
     ops::Range,
     path::{Path, PathBuf},
-    time::SystemTime,
 };
 
 use crate::{Error, UploadSource};
@@ -306,7 +305,7 @@ fn rebuilt(bytes: &[u8], pieces: Vec<Piece>) -> Result<Vec<u8>, Error> {
 async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, Error> + Send + 'static,
 ) -> Result<T, Error> {
-    tokio::task::spawn_blocking(work)
+    kova_platform::task::spawn_blocking(work)
         .await
         .map_err(|error| Error::Storage(io::Error::other(error)))?
 }

@@ -1,10 +1,8 @@
 use std::sync::Mutex;
 
+use kova_platform::time::timeout;
 use matrix_sdk::reqwest::Url;
-use tokio::{
-    sync::oneshot::{self, Sender},
-    time::timeout,
-};
+use tokio::sync::oneshot::{self, Sender};
 
 use super::{LOGIN_TIMEOUT, TOO_LONG, belongs_to};
 use crate::Error;
@@ -19,14 +17,16 @@ struct Waiting {
 pub(super) struct Return;
 
 impl Return {
-    pub const REGISTERED: &str = "com.github.alessiodam.kova:/login";
+    pub fn registered() -> String {
+        "com.github.alessiodam.kova:/login".into()
+    }
 
     pub async fn prepare() -> Result<Self, Error> {
         Ok(Self)
     }
 
     pub fn redirect(&self) -> Url {
-        Url::parse(Self::REGISTERED).expect("redirect is a url")
+        Url::parse(&Self::registered()).expect("redirect is a url")
     }
 
     pub fn wait(self, state: &str) -> impl Future<Output = Result<Url, Error>> + use<> {

@@ -64,6 +64,11 @@ impl ChatView {
                     let Some(recorder) = &recording.recorder else {
                         return false;
                     };
+                    if recorder.failed() {
+                        this.cancel_recording(cx);
+                        this.composer_error = Some(START_FAILED.into());
+                        return false;
+                    }
                     let elapsed = recorder.elapsed_ms();
                     recording.elapsed = player::duration_label(Some(elapsed));
                     cx.notify();
@@ -118,7 +123,7 @@ impl ChatView {
             return;
         };
         self.refocus_composer = true;
-        let task = cx.background_spawn(async move { recorder.finish() });
+        let task = recorder.finish(cx);
         cx.spawn(async move |this, cx| {
             let clip = task.await;
             let _ = this.update(cx, |this, cx| {

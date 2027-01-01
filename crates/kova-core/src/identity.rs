@@ -88,7 +88,7 @@ impl Identity {
     pub fn handle(&self, command: IdentityCommand, events: &UnboundedSender<Event>) {
         let (identity, events) = (self.clone(), events.clone());
         let working = working::start(&command, &events);
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let _working = working;
             let event = match identity.run(command).await {
                 Ok(event) => event,

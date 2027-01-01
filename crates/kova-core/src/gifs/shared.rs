@@ -1,7 +1,5 @@
-use std::{
-    path::{Path, PathBuf},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use kova_platform::clock::{SystemTime, UNIX_EPOCH};
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -59,7 +57,7 @@ pub(super) fn path() -> Option<PathBuf> {
 }
 
 pub(super) async fn load(path: &Path) -> Option<(GifLibrary, Stamp)> {
-    let bytes = tokio::fs::read(path).await.ok()?;
+    let bytes = kova_platform::async_fs::read(path).await.ok()?;
     let packed: Packed = serde_json::from_slice(&bytes).ok()?;
     let stamp = packed.meta.stamp()?;
     let chunks: Vec<_> = packed.chunks.into_iter().map(Some).collect();
@@ -69,15 +67,15 @@ pub(super) async fn load(path: &Path) -> Option<(GifLibrary, Stamp)> {
 pub(super) async fn save(path: &Path, packed: &Packed) -> Result<(), Error> {
     let bytes = serde_json::to_vec(packed).map_err(|error| Error::Storage(error.into()))?;
     if let Some(directory) = path.parent() {
-        tokio::fs::create_dir_all(directory)
+        kova_platform::async_fs::create_dir_all(directory)
             .await
             .map_err(Error::Storage)?;
     }
     let temporary = path.with_extension(TEMPORARY_EXTENSION);
-    tokio::fs::write(&temporary, bytes)
+    kova_platform::async_fs::write(&temporary, bytes)
         .await
         .map_err(Error::Storage)?;
-    tokio::fs::rename(&temporary, path)
+    kova_platform::async_fs::rename(&temporary, path)
         .await
         .map_err(Error::Storage)
 }

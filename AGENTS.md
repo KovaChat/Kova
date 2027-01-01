@@ -24,6 +24,7 @@ When two goals conflict, the one higher in this list wins.
 - `kova-core` holds all Matrix logic and knows nothing about any UI. Its public API has no types from the Matrix SDK.
 - The apps render state and send commands. They hold no Matrix logic.
 - `kova-mobile` only translates between the core and the Android and iOS apps through UniFFI. When a public core type changes, update the bridge and check both apps.
+- The web version is `kova-desktop` compiled for the browser. Only `kova-platform`, `kova-livekit` and small `web` modules know about it.
 - One responsibility per module. Split a file along real seams when it grows past a few hundred lines. No collections of unrelated helpers.
 
 ## Code
@@ -74,6 +75,8 @@ cd android
 adb -s <device> install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+For the web version, `web/build.sh dev` puts a page into `target/web`. See [the setup](docs/build.md#web).
+
 For iOS 18 or newer, follow the [xtool setup for macOS or Linux](docs/build.md#ios). `ios/prepare.sh release` builds the Rust library for an iPhone and generates the Swift bindings.
 
 - Never build `kova-mobile` and `kova-desktop` in one cargo command. The desktop app would lose the system keyring.
@@ -87,6 +90,12 @@ All of these have to pass before a change is done:
 cargo fmt --check
 cargo clippy --workspace --exclude kova-mobile --all-targets -- -D warnings
 cargo test --workspace --exclude kova-mobile
+```
+
+After a change to `kova-core`, `kova-desktop`, `kova-platform` or `kova-livekit`, also run:
+
+```sh
+cargo clippy --target wasm32-unknown-unknown -p kova-desktop -- -D warnings
 ```
 
 After a change to `kova-core`, `kova-mobile` or `android`, also run:

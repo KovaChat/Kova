@@ -1,7 +1,5 @@
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{sync::Arc, time::Duration};
 
 use matrix_sdk::{
     Client,
@@ -137,7 +135,7 @@ async fn poll(
     let deadline = Instant::now() + Duration::from_secs(authorization.expires_in);
     let mut wait = Duration::from_secs(authorization.interval.unwrap_or(DEFAULT_INTERVAL));
     while Instant::now() < deadline {
-        tokio::time::sleep(wait).await;
+        kova_platform::time::sleep(wait).await;
         let request = form(
             http.post(endpoint.clone()),
             &[

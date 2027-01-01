@@ -61,15 +61,15 @@ impl Pushes {
         let sync = self.sync.clone();
         let running = self.running.clone();
         running.fetch_add(1, Ordering::AcqRel);
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             if !awake::is_awake() {
                 sync.start().await;
             }
             let look = look(client, notifier, &legacy, room, event);
-            let found = tokio::time::timeout(LONGEST_LOOK, look).await;
+            let found = kova_platform::time::timeout(LONGEST_LOOK, look).await;
             let _ = done.send(found.unwrap_or(false));
             if legacy.rings_in(&room_id) {
-                tokio::time::sleep(LONGEST_RING).await;
+                kova_platform::time::sleep(LONGEST_RING).await;
             }
             if running.fetch_sub(1, Ordering::AcqRel) == 1 && !awake::is_awake() {
                 sync.stop().await;
@@ -109,7 +109,7 @@ pub(crate) fn register(client: Client, token: String, events: UnboundedSender<Ev
         profile_tag: None,
         lang: LANGUAGE.into(),
     };
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         if let Err(error) = client.pusher().set(pusher.into(), false).await {
             let error = Error::matrix("turn on push notifications")(&error);
             let _ = events.send(Event::Failed(error));

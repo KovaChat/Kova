@@ -1,8 +1,6 @@
 mod row;
 mod store;
 
-use std::path::PathBuf;
-
 use gpui::App;
 use kova_core::{Transfer, TransferStage};
 
@@ -23,10 +21,4 @@ pub fn offer(transfer: &Transfer, cx: &App) -> Option<String> {
 
 pub fn is_own(user_id: &str, cx: &App) -> bool {
     people::own_id(cx).is_some_and(|own_id| *own_id == *user_id)
-}
-
-fn downloads() -> PathBuf {
-    dirs::download_dir()
-        .or_else(dirs::home_dir)
-        .unwrap_or_default()
 }

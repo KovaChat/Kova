@@ -15,7 +15,11 @@ const PADDING: f32 = 8.0;
 const FIELD_PADDING: f32 = 12.0;
 const KEEP: &str =
     "You need this key to read encrypted messages on a new device. Keep it somewhere safe.";
-const NO_KEY: &str = "There is no recovery key in your keyring for this account.";
+const NO_KEY: &str = concat!(
+    "There is no recovery key in your ",
+    keyring!(),
+    " for this account."
+);
 
 #[derive(Clone, Copy, Default, PartialEq)]
 pub(super) enum KeyPlace {

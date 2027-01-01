@@ -6,13 +6,13 @@ use gpui::{
     WindowBackgroundAppearance, WindowBounds, WindowDecorations, WindowHandle, WindowOptions,
     prelude::*, size,
 };
-use kova_core::{Chime, Client, Event, Handled, ListKind, ProfileCommand};
+use kova_core::{Chime, Client, Event, Handled, ListKind, ProfileCommand, TransferStage};
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::{
     APP_ID, TITLE, block_lists,
     call::incoming,
-    emoji, media_previews,
+    emoji, files, media_previews,
     notifications::{self, Announced, Notifier, Post},
     people, placement, profile, reports,
     root::{Root, title_bar::CloseWindow},
@@ -128,7 +128,7 @@ impl Controller {
         self.show(cx);
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
     pub fn notification_clicked(&mut self, room_id: Arc<str>, cx: &mut Context<Self>) {
         let thread_id = self.notifier.take_thread(&room_id);
         self.open_room(room_id, thread_id, cx);
@@ -155,6 +155,8 @@ impl Controller {
         let controller = cx.entity();
         let opened = cx.open_window(options, move |window, cx| {
             reports::set_gpu(window);
+            #[cfg(target_family = "wasm")]
+            crate::web::watch_drags(window, cx);
             let closing = controller.downgrade();
             window.on_window_should_close(cx, move |window, cx| {
                 before_closing(&closing, window, cx);
@@ -329,6 +331,9 @@ impl Controller {
                     self.notifier
                         .post(notifications::offered(title, room_id), cx);
                 }
+                if let TransferStage::Finished { path } = &transfer.stage {
+                    files::saved(path, cx);
+                }
                 cx.default_global::<Transfers>().apply(transfer);
             }
             Event::Transfers(history) => cx.set_global(Transfers::new(history)),
@@ -348,6 +353,8 @@ impl Controller {
             Event::Profiles(event) if self.window.is_none() => profile::handle(event, None, cx),
             event => {
                 if let Event::LoggedIn { user_id } = &event {
+                    #[cfg(target_family = "wasm")]
+                    kova_platform::page::ask_to_notify();
                     cx.set_global(Transfers::default());
                     profile::reset(user_id.clone(), cx);
                 }

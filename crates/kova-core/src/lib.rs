@@ -1,3 +1,6 @@
+// On the web everything stays on the thread of the page, and `Arc` is there for the other platforms.
+#![cfg_attr(target_family = "wasm", allow(clippy::arc_with_non_send_sync))]
+
 mod account;
 mod account_data;
 mod admin;

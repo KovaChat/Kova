@@ -76,8 +76,11 @@ pub(crate) fn decode(bytes: &[u8], size: u32) -> Option<DynamicImage> {
 }
 
 pub(crate) async fn to_png(bytes: Vec<u8>, size: u32) -> Option<Vec<u8>> {
-    let drawing = tokio::task::spawn_blocking(move || encode(&bytes, size));
-    tokio::time::timeout(TIMEOUT, drawing).await.ok()?.ok()?
+    let drawing = kova_platform::task::spawn_blocking(move || encode(&bytes, size));
+    kova_platform::time::timeout(TIMEOUT, drawing)
+        .await
+        .ok()?
+        .ok()?
 }
 
 fn encode(bytes: &[u8], size: u32) -> Option<Vec<u8>> {
@@ -215,13 +218,13 @@ mod tests {
         RgbaImage::from_pixel(4, 4, image::Rgba([0, 255, 0, 255]))
             .write_to(&mut Cursor::new(&mut png), ImageFormat::Png)
             .unwrap();
-        std::fs::write(&file, &png).unwrap();
+        kova_platform::fs::write(&file, &png).unwrap();
         let source = svg(&format!(
             r#"<image width="20" height="10" xlink:href="{0}"/><image width="20" height="10" href="file://{0}"/>"#,
             file.display()
         ));
         let image = decode(source.as_bytes(), 20).unwrap().into_rgba8();
-        std::fs::remove_file(file).unwrap();
+        kova_platform::fs::remove_file(file).unwrap();
         assert!(image.pixels().all(|pixel| pixel.0[3] == 0));
     }
 

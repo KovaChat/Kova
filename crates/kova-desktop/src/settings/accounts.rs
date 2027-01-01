@@ -10,7 +10,10 @@ use super::{
     view::{SettingsEvent, SettingsView},
 };
 
+#[cfg(not(target_family = "wasm"))]
 const APP_PASSWORD: &str = "Your system has no keyring, so your login is stored in a file that only your user can read. An app password encrypts it.";
+#[cfg(target_family = "wasm")]
+const APP_PASSWORD: &str = "Your login is stored in this browser, where a browser extension or someone else who uses it could read it. An app password encrypts it.";
 
 const GAP: f32 = 8.0;
 const ACCOUNT_AVATAR: f32 = 28.0;

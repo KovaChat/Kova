@@ -12,6 +12,7 @@ use std::{
 };
 
 use futures_util::{Stream, future};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Room,
     event_handler::EventHandlerDropGuard,
@@ -29,8 +30,8 @@ use matrix_sdk_ui::{
     },
 };
 use tokio::{
-    sync::{Notify, mpsc::UnboundedSender, oneshot, watch},
-    task::JoinHandle,
+    sync::mpsc::UnboundedSender,
+    sync::{Notify, oneshot, watch},
 };
 
 use crate::{
@@ -132,13 +133,13 @@ impl OpenRoom {
         let pins = Pins::watch(room, room_id.clone(), events);
         let (typing_guard, typing) = room.subscribe_to_typing_notifications();
         let tasks = [
-            tokio::spawn(forward_typing(
+            kova_platform::task::spawn(forward_typing(
                 room.clone(),
                 room_id.clone(),
                 typing,
                 events.clone(),
             )),
-            tokio::spawn(recipients::forward_excluded(
+            kova_platform::task::spawn(recipients::forward_excluded(
                 room.clone(),
                 room_id.clone(),
                 events.clone(),
@@ -221,7 +222,7 @@ impl OpenRoom {
     pub fn load_newer(&self, events: &UnboundedSender<Event>) {
         let (timeline, events) = (self.timeline.clone(), events.clone());
         let room_id = self.room_id.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let reached_end = match timeline.paginate_forwards(HISTORY_PAGE_EVENTS).await {
                 Ok(reached_end) => reached_end,
                 Err(error) => {
@@ -248,7 +249,7 @@ impl OpenRoom {
     pub fn message(&self, command: MessageCommand, events: &UnboundedSender<Event>) {
         let thread = self.threads.timeline();
         let (timeline, events) = (self.timeline.clone(), events.clone());
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let timeline = match command.message() {
                 Some(id) => threads::owner(timeline, thread, id).await,
                 None => timeline,
@@ -265,7 +266,7 @@ impl OpenRoom {
         events: &UnboundedSender<Event>,
         work: impl FnOnce(Arc<Timeline>) -> F,
     ) where
-        F: Future<Output = Result<(), E>> + Send + 'static,
+        F: Future<Output = Result<(), E>> + matrix_sdk::SendOutsideWasm + 'static,
         E: std::error::Error + 'static,
     {
         spawn(work(self.timeline.clone()), action, events);
@@ -274,10 +275,10 @@ impl OpenRoom {
 
 pub(crate) fn spawn<F, E>(future: F, action: &'static str, events: &UnboundedSender<Event>)
 where
-    F: Future<Output = Result<(), E>> + Send + 'static,
+    F: Future<Output = Result<(), E>> + matrix_sdk::SendOutsideWasm + 'static,
     E: std::error::Error + 'static,
 {
-    tokio::spawn(report(future, action, events.clone()));
+    kova_platform::task::spawn(report(future, action, events.clone()));
 }
 
 pub(crate) async fn report<F, E>(future: F, action: &'static str, events: UnboundedSender<Event>)
@@ -333,7 +334,7 @@ fn event_id(id: MessageId) -> Option<OwnedEventId> {
 }
 
 fn load_history(timeline: Arc<Timeline>, room_id: Arc<str>, gate: Gate) {
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let reached_start = match timeline.paginate_backwards(HISTORY_PAGE_EVENTS).await {
             Ok(reached_start) => reached_start,
             Err(error) => {

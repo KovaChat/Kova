@@ -1,7 +1,5 @@
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{sync::Arc, time::Duration};
 
 use gpui::{Context, Entity, SharedString, Window};
 use kova_core::{

@@ -1,6 +1,10 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
 use image::ImageFormat;
+use kova_platform::task::{JoinHandle, spawn_blocking};
 use livekit::webrtc::{
     native::yuv_helper,
     prelude::{I420Buffer, VideoBuffer},
@@ -46,6 +50,13 @@ pub(crate) fn run(mut capture: Capture) {
 }
 
 pub(crate) fn watch(
+    running: Arc<AtomicBool>,
+    frame: impl FnMut(u32, u32, usize, &[u8]) -> bool + Send + 'static,
+) -> JoinHandle<Result<(), NokhwaError>> {
+    spawn_blocking(move || film(&running, frame))
+}
+
+fn film(
     running: &AtomicBool,
     mut frame: impl FnMut(u32, u32, usize, &[u8]) -> bool,
 ) -> Result<(), NokhwaError> {

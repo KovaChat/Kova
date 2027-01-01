@@ -5,14 +5,14 @@ mod command;
 mod phone;
 mod rooms;
 
-use std::{path::PathBuf, sync::Arc, time::Duration};
+#[cfg(not(target_family = "wasm"))]
+use std::time::Duration;
+use std::{path::PathBuf, sync::Arc};
 
-use tokio::{
-    runtime::{Builder, Runtime},
-    sync::{
-        mpsc::{self, UnboundedReceiver, UnboundedSender},
-        oneshot,
-    },
+use kova_platform::runtime::{self, Runtime};
+use tokio::sync::{
+    mpsc::{self, UnboundedReceiver, UnboundedSender},
+    oneshot,
 };
 
 use crate::{
@@ -27,6 +27,7 @@ const WORKER_THREADS: usize = 2;
 /// The Matrix SDK drops the parsed HTML of a message level by level, and one message can hold more
 /// levels than the usual 2 MB take.
 const STACK_BYTES: usize = 8 * 1024 * 1024;
+#[cfg(not(target_family = "wasm"))]
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub struct Client {
@@ -40,15 +41,11 @@ impl Client {
     }
 
     fn open() -> Result<(Self, UnboundedReceiver<Event>), Error> {
+        #[cfg(not(target_family = "wasm"))]
         let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let storage = Storage::new()?;
-        let runtime = Builder::new_multi_thread()
-            .worker_threads(WORKER_THREADS)
-            .thread_name("matrix")
-            .thread_stack_size(STACK_BYTES)
-            .enable_all()
-            .build()
-            .map_err(Error::Runtime)?;
+        let runtime =
+            runtime::start("matrix", WORKER_THREADS, STACK_BYTES).map_err(Error::Runtime)?;
         let (commands, command_receiver) = mpsc::unbounded_channel();
         let (events, event_receiver) = mpsc::unbounded_channel();
         runtime.spawn(engine::run(storage, command_receiver, events));
@@ -58,7 +55,8 @@ impl Client {
     pub fn newer_version(
         &self,
         channel: UpdateChannel,
-    ) -> impl Future<Output = Result<Option<NewVersion>, Error>> + Send + use<> {
+    ) -> impl Future<Output = Result<Option<NewVersion>, Error>> + matrix_sdk::SendOutsideWasm + use<>
+    {
         let (found, answer) = oneshot::channel();
         self.runtime.spawn(async move {
             let result = new_version::find(channel).await;
@@ -209,9 +207,13 @@ impl Client {
     pub fn shutdown(&self) {
         let (done, finished) = oneshot::channel();
         self.command(Command::Shutdown(done));
+        // A page can't wait while it closes.
+        #[cfg(target_family = "wasm")]
+        drop(finished);
+        #[cfg(not(target_family = "wasm"))]
         let _ = self
             .runtime
-            .block_on(async { tokio::time::timeout(SHUTDOWN_TIMEOUT, finished).await });
+            .block_on(async { kova_platform::time::timeout(SHUTDOWN_TIMEOUT, finished).await });
     }
 
     fn command(&self, command: Command) {

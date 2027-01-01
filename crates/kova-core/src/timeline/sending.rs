@@ -294,7 +294,7 @@ impl OpenRoom {
         events: &UnboundedSender<Event>,
         work: impl FnOnce(Arc<Timeline>) -> F,
     ) where
-        F: Future<Output = Result<(), E>> + Send + 'static,
+        F: Future<Output = Result<(), E>> + matrix_sdk::SendOutsideWasm + 'static,
         E: std::error::Error + 'static,
     {
         self.outbox

@@ -4,15 +4,13 @@ mod server;
 
 use std::sync::Arc;
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room,
     ruma::{OwnedRoomId, RoomId, UserId},
 };
 use rustc_hash::FxHashMap;
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
 use crate::one_line::member_name;
 use crate::{Error, Event, MediaRef, avatar};
@@ -76,7 +74,7 @@ impl Search {
         let (more, requests) = mpsc::unbounded_channel();
         Self {
             more,
-            task: tokio::spawn(run(client, request, requests, events)),
+            task: kova_platform::task::spawn(run(client, request, requests, events)),
         }
     }
 

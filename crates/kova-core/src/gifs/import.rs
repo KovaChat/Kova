@@ -1,8 +1,9 @@
 use std::{collections::HashMap, fmt, sync::Arc};
 
+use kova_platform::task::JoinSet;
 use matrix_sdk::{Client, reqwest};
 use serde::Deserialize;
-use tokio::{sync::mpsc::UnboundedSender, task::JoinSet};
+use tokio::sync::mpsc::UnboundedSender;
 
 use crate::Event;
 

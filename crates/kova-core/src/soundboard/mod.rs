@@ -138,7 +138,7 @@ impl Sounds {
             SoundCommand::PreviewSound(sound) => {
                 let (client, files) = (self.client.clone(), self.files.clone());
                 let signals = self.signals.clone();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let samples = load(&client, &files, sound.url.to_string()).await;
                     let _ = signals.send(Signal::PreviewSound(samples));
                 });
@@ -217,7 +217,8 @@ impl Sounds {
         let (client, events) = (self.client.clone(), self.events.clone());
         let (room_id, drafts) = (place.room_id.clone(), self.drafts.clone());
         self.change(room_id, async move {
-            let upload = tokio::task::spawn_blocking(move || draft.upload(start_ms, end_ms)).await;
+            let upload =
+                kova_platform::task::spawn_blocking(move || draft.upload(start_ms, end_ms)).await;
             let saved = match upload {
                 Ok(Ok(upload)) => edit::add(&client, &place, upload, &name, emoji.as_deref()).await,
                 Ok(Err(error)) => Err(error),
@@ -234,7 +235,7 @@ impl Sounds {
     fn change(
         &self,
         room_id: Arc<str>,
-        work: impl Future<Output = Result<(), Error>> + Send + 'static,
+        work: impl Future<Output = Result<(), Error>> + matrix_sdk::SendOutsideWasm + 'static,
     ) {
         let events = self.events.clone();
         self.outbox.push(async move {

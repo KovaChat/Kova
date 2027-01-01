@@ -1,5 +1,5 @@
+use kova_platform::{fs, fs::File};
 use std::{
-    fs::{self, File},
     io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
 };
@@ -61,7 +61,10 @@ impl From<Refusal> for Error {
 
 // Not every iOS version opens Ogg files, but all play the same Opus packets from a CAF file.
 pub(crate) fn prepare(path: &Path) -> Result<PathBuf, Error> {
-    if let Some(known) = converted(path).into_iter().find(|path| path.exists()) {
+    if let Some(known) = converted(path)
+        .into_iter()
+        .find(|path| fs::exists(path).unwrap_or_default())
+    {
         return Ok(known);
     }
     let mut file = File::open(path).map_err(Error::Storage)?;
@@ -199,20 +202,36 @@ fn push_number(table: &mut Vec<u8>, number: u32) {
     table.push(number as u8 & 0x7f);
 }
 
+#[cfg(not(target_family = "wasm"))]
+fn source(input: File) -> io::Result<File> {
+    Ok(input)
+}
+
+#[cfg(target_family = "wasm")]
+fn source(mut input: File) -> io::Result<io::Cursor<Vec<u8>>> {
+    let mut bytes = Vec::new();
+    io::Read::read_to_end(&mut input, &mut bytes)?;
+    Ok(io::Cursor::new(bytes))
+}
+
 fn to_wav(input: File, output: &mut BufWriter<File>) -> Result<(), Refusal> {
     output.write_all(&wav_header(SAMPLE_RATE, 0))?;
     let (mut known_rate, mut size, mut full) = (SAMPLE_RATE, 0, None);
-    let streamed = decode::stream(Box::new(input), MAX_DECODED_SECONDS, |rate, samples| {
-        known_rate = rate;
-        for sample in samples {
-            if let Err(error) = output.write_all(&sample.to_le_bytes()) {
-                full = Some(error);
-                return Err(Unplayable::Unknown);
+    let streamed = decode::stream(
+        Box::new(source(input)?),
+        MAX_DECODED_SECONDS,
+        |rate, samples| {
+            known_rate = rate;
+            for sample in samples {
+                if let Err(error) = output.write_all(&sample.to_le_bytes()) {
+                    full = Some(error);
+                    return Err(Unplayable::Unknown);
+                }
+                size += SAMPLE_BYTES;
             }
-            size += SAMPLE_BYTES;
-        }
-        Ok(())
-    });
+            Ok(())
+        },
+    );
     if let Some(error) = full {
         return Err(error.into());
     }

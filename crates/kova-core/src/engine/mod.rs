@@ -210,7 +210,7 @@ impl Engine {
                 _,
             ) => {
                 let auth = self.auth.clone();
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let result = login::reset_password(
                         &homeserver,
                         email,
@@ -227,7 +227,7 @@ impl Engine {
             (Command::Admin(command), Some(open)) => open.admin(command, &events),
             (Command::Identity(command), Some(open)) => open.identity(command, &events),
             (Command::LoadLoginIcon { homeserver, icon }, _) => {
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let bytes = login_methods::icon(&homeserver, &icon).await;
                     let _ = events.send(Event::LoginIcon {
                         key: icon.key,
@@ -237,7 +237,7 @@ impl Engine {
             }
             (Command::Room(command), Some(open)) => open.room(command, &events),
             (Command::Discover(homeserver), _) => {
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let _ = events.send(match login_methods::discover(&homeserver).await {
                         Ok(methods) => Event::LoginMethods(methods),
                         Err(error) => Event::LoginFailed(error),
@@ -332,8 +332,8 @@ impl Engine {
             (Command::Transfer(command), Some(open)) => open.transfer(command),
             (Command::Sounds(command), Some(open)) => open.sounds(command),
             (Command::LoadCallDevices, _) => {
-                tokio::task::spawn_blocking(move || {
-                    let _ = events.send(match crate::calls::list_devices() {
+                kova_platform::task::spawn(async move {
+                    let _ = events.send(match crate::calls::list_devices().await {
                         Ok(devices) => Event::CallDevices(devices),
                         Err(error) => Event::Failed(error),
                     });

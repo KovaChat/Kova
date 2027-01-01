@@ -20,14 +20,14 @@ pub(crate) struct Answers {
 
 impl Answers {
     pub fn start(client: &Client, status: OwnStatus) -> Self {
-        tokio::spawn(list_this_computer(client.clone()));
+        kova_platform::task::spawn(list_this_computer(client.clone()));
         let paused = watch_paused();
         let answering = client.clone();
         let handler = device_messages::watch_own(client, ASK_TYPE, move |device_id, ask: Ask| {
             let active =
                 !*paused.borrow() && !status.do_not_disturb() && NOTIFIES.load(Ordering::Relaxed);
             let client = answering.clone();
-            tokio::spawn(async move {
+            kova_platform::task::spawn(async move {
                 let answer = Answer { id: ask.id, active };
                 let _ = device_messages::send_own(
                     &client,

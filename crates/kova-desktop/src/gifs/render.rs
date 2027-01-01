@@ -40,7 +40,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("tab", NextView, Some(CONTEXT)),
         KeyBinding::new("shift-tab", PreviousView, Some(CONTEXT)),
         KeyBinding::new("ctrl-s", ToggleFavorite, Some(CONTEXT)),
-        KeyBinding::new("ctrl-t", TagGif, Some(CONTEXT)),
+        KeyBinding::new(crate::shortcuts::TAG_GIF.keys, TagGif, Some(CONTEXT)),
     ]);
     let search = format!("{SEARCH_CONTEXT} > TextInput");
     for context in [CONTEXT, search.as_str()] {

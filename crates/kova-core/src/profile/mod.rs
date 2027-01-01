@@ -157,7 +157,7 @@ impl Profiles {
         watcher: PresenceWatcher,
     ) -> Self {
         let (commands, receiver) = mpsc::unbounded_channel();
-        tokio::spawn(run(own, spaces, status, watcher, receiver));
+        kova_platform::task::spawn(run(own, spaces, status, watcher, receiver));
         Self { commands }
     }
 
@@ -219,10 +219,12 @@ async fn run(
                 if support.presence {
                     let (client, watcher) = (client.clone(), watcher.clone());
                     let user_id = user_id.clone();
-                    tokio::spawn(async move { watcher.load_one(&client, &user_id).await });
+                    kova_platform::task::spawn(
+                        async move { watcher.load_one(&client, &user_id).await },
+                    );
                 }
                 let (client, spaces, events) = (client.clone(), spaces.clone(), events.clone());
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let request = card::Request {
                         user_id,
                         room_id,
@@ -236,7 +238,7 @@ async fn run(
                 });
             }
             ProfileCommand::LoadOwn => {
-                tokio::spawn(edit::send_own(
+                kova_platform::task::spawn(edit::send_own(
                     client.clone(),
                     support,
                     status.choice(),
@@ -252,7 +254,7 @@ async fn run(
                     support,
                     status.clone(),
                 );
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     let _working = working;
                     applied.await;
                 });

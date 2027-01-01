@@ -1,14 +1,12 @@
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
+use kova_platform::task::AbortHandle;
 use matrix_sdk::{
     Client,
     ruma::{OwnedDeviceId, OwnedUserId, UserId},
 };
 use rustc_hash::FxHashMap;
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
-    task::AbortHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
 use super::{
     ACTION, Transfer, TransferCommand, TransferStage, hides_address,
@@ -103,7 +101,7 @@ impl Actor {
                 }
                 Message::Command(TransferCommand::CheckRelay) => {
                     let (client, events) = (self.client.clone(), self.events.clone());
-                    tokio::spawn(async move {
+                    kova_platform::task::spawn(async move {
                         if let Some(offered) = offers_relay(&client).await {
                             let _ = events.send(Event::Relay(offered));
                         }
@@ -166,7 +164,9 @@ impl Actor {
         };
         let user_id =
             UserId::parse(&*transfer.user_id).map_err(|error| Error::matrix(ACTION)(&error))?;
-        let file = tokio::fs::metadata(&path).await.map_err(Error::Storage)?;
+        let file = kova_platform::async_fs::metadata(&path)
+            .await
+            .map_err(Error::Storage)?;
         if !file.is_file() {
             return Err(refused(NO_FILE));
         }
@@ -199,8 +199,8 @@ impl Actor {
         let _ = self.events.send(Event::Transfer(transfer.clone()));
         let id = transfer.id.to_string();
         let (inbox, expired) = (self.inbox.clone(), id.clone());
-        tokio::spawn(async move {
-            tokio::time::sleep(LIFETIME).await;
+        kova_platform::task::spawn(async move {
+            kova_platform::time::sleep(LIFETIME).await;
             let _ = inbox.send(Message::Expired(expired));
         });
         self.entries.insert(
@@ -251,7 +251,7 @@ impl Actor {
         };
         entry.peer = Some(peer);
         entry.steps = Some(steps);
-        entry.running = Some(tokio::spawn(run.start()).abort_handle());
+        entry.running = Some(kova_platform::task::spawn(run.start()).abort_handle());
         self.show(id, TransferStage::Connecting);
     }
 
@@ -361,7 +361,7 @@ impl Actor {
             && started
             && !finished
         {
-            let _ = tokio::fs::remove_file(part_path(path)).await;
+            let _ = kova_platform::async_fs::remove_file(part_path(path)).await;
         }
         let worth_remembering = match entry.transfer.stage {
             TransferStage::Cancelled => started,

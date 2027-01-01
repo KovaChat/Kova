@@ -65,7 +65,7 @@ pub(crate) async fn register(client: &Client, notifier: Notifier) {
             async move {
                 let raw = raw.cast_unchecked();
                 if notifier.is_new(&raw) {
-                    tokio::spawn(notifier.post_late(client, room, raw));
+                    kova_platform::task::spawn(notifier.post_late(client, room, raw));
                 }
             }
         },
@@ -77,7 +77,7 @@ pub(crate) async fn register(client: &Client, notifier: Notifier) {
                 async move {
                     let RawAnySyncOrStrippedTimelineEvent::Sync(raw) = notification.event else {
                         if notifies(&notification.actions) {
-                            tokio::spawn(invites::post(notifier, client, room));
+                            kova_platform::task::spawn(invites::post(notifier, client, room));
                         }
                         return;
                     };
@@ -85,7 +85,12 @@ pub(crate) async fn register(client: &Client, notifier: Notifier) {
                         && notifier.is_new(&raw)
                         && notifier.remember(&raw).await
                     {
-                        tokio::spawn(notifier.post(client, room, raw, notification.actions));
+                        kova_platform::task::spawn(notifier.post(
+                            client,
+                            room,
+                            raw,
+                            notification.actions,
+                        ));
                     }
                 }
             },
@@ -280,7 +285,7 @@ async fn decrypt(
     let context = room.push_context().await.ok().flatten();
     for attempt in 0..DECRYPT_ATTEMPTS {
         if attempt > 0 {
-            tokio::time::sleep(DECRYPT_RETRY).await;
+            kova_platform::time::sleep(DECRYPT_RETRY).await;
         }
         if let Ok(event) = room.decrypt_event(encrypted, context.as_ref()).await
             && !event.kind.is_utd()

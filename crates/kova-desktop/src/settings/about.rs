@@ -45,18 +45,15 @@ pub(super) fn facts(window: &Window, cx: &App) -> Vec<Fact> {
     );
     facts.push(("Graphics", graphics.into()));
     facts.push(("Scale", format!("{}", window.scale_factor()).into()));
-    facts.push((
-        "Video playback",
-        gstreamer::version_string().to_string().into(),
-    ));
+    facts.push(("Video playback", crate::multimedia::engine().into()));
     facts
 }
 
 #[cfg(target_os = "linux")]
 fn system() -> String {
-    let release = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
+    let release = kova_platform::fs::read_to_string("/etc/os-release").unwrap_or_default();
     let name = release_name(&release).unwrap_or("Linux");
-    match std::fs::read_to_string("/proc/sys/kernel/osrelease") {
+    match kova_platform::fs::read_to_string("/proc/sys/kernel/osrelease") {
         Ok(kernel) => format!("{name}, kernel {}", kernel.trim()),
         Err(_) => name.to_owned(),
     }
@@ -84,6 +81,11 @@ fn system() -> String {
         text("DisplayVersion"),
         text("CurrentBuildNumber")
     )
+}
+
+#[cfg(target_family = "wasm")]
+fn system() -> String {
+    kova_platform::page::user_agent()
 }
 
 #[cfg(target_os = "macos")]

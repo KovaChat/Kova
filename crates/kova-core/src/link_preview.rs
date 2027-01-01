@@ -55,7 +55,7 @@ impl LinkPreviews {
             return;
         }
         let (previews, client, events) = (self.clone(), client.clone(), events.clone());
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let site = site(&url);
             let ask = site.as_ref().and_then(|site| site.ask.as_deref());
             let answer = client

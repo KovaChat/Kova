@@ -60,7 +60,7 @@ impl Session {
     }
 
     pub fn load_channels(&self, space_id: Arc<str>, events: &UnboundedSender<Event>) {
-        tokio::spawn(spaces::send_channels(
+        kova_platform::task::spawn(spaces::send_channels(
             self.client.clone(),
             self.spaces.clone(),
             space_id,
@@ -72,7 +72,7 @@ impl Session {
         let client = self.client.clone();
         let events = events.clone();
         let working = Working::start("Unlocking your messages", &events);
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let _working = working;
             let result = encryption::recover(&client, &key).await.err();
             let _ = events.send(Event::Recovered(result));
@@ -83,7 +83,7 @@ impl Session {
         let client = self.client.clone();
         let events = events.clone();
         let working = Working::start("Making a recovery key", &events);
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let _working = working;
             let _ = events.send(match encryption::enable(&client).await {
                 Ok(key) => Event::RecoveryKey(key),
@@ -96,7 +96,7 @@ impl Session {
         let client = self.client.clone();
         let synced = self.synced_members.clone();
         let events = events.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             if let Err(error) = members::load(&client, room_id, &synced, &events).await {
                 let _ = events.send(Event::Failed(error));
             }
@@ -116,7 +116,7 @@ impl Session {
     pub fn load_media(&self, media: MediaRef, thumbnail: bool, events: &UnboundedSender<Event>) {
         let client = self.client.clone();
         let events = events.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let bytes = media::load(&client, &media, thumbnail)
                 .await
                 .ok()
@@ -145,7 +145,7 @@ impl Session {
         events: &UnboundedSender<Event>,
     ) {
         let (previews, events) = (self.previews.previews.clone(), events.clone());
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             if let Err(error) = previews.run(command).await {
                 let _ = events.send(Event::Failed(error));
             }
@@ -190,7 +190,7 @@ impl Session {
         };
         let signals = self.signals.clone();
         let label = change.label();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let direct_invite = membership::direct_invite(&client, &change).await;
             let joined = change.joins().map(ToOwned::to_owned);
             let work = membership::apply(&client, &mentions, change);
@@ -215,7 +215,7 @@ impl Session {
                     let _ = events.send(Event::Joined { room_id, address });
                     if let Some(room_id) = direct_invite {
                         let _ = signals.send(Signal::WatchRoom(room_id.clone()));
-                        tokio::time::sleep(FIRST_EVENTS_WAIT).await;
+                        kova_platform::time::sleep(FIRST_EVENTS_WAIT).await;
                         let _ = signals.send(Signal::UnwatchRoom(room_id));
                     }
                 }
@@ -230,7 +230,7 @@ impl Session {
     pub fn set_klipy_key(&self, key: Option<String>, events: &UnboundedSender<Event>) {
         let applied = key.clone();
         let events = events.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let saved = match key.as_deref().map(str::trim).filter(|key| !key.is_empty()) {
                 Some(key) => secrets::store(SecretKind::KlipyKey, KLIPY_ACCOUNT, key).await,
                 None => {
@@ -302,7 +302,7 @@ impl Session {
     pub fn load_people(&self, events: &UnboundedSender<Event>) {
         let client = self.client.clone();
         let events = events.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let _ = events.send(Event::People(people::load(&client).await));
         });
     }

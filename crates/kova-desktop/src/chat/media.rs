@@ -1,11 +1,12 @@
-use std::{path::PathBuf, sync::Arc};
+use std::sync::Arc;
 
 use crate::zoom::px;
 use gpui::{AnyElement, Context, ObjectFit, RenderImage, SharedString, div, img, prelude::*, rgb};
 use kova_core::MediaRef;
 
 use crate::{
-    files, icons,
+    files::{self, Place},
+    icons,
     settings::Settings,
     theme,
     ui::{picture, tooltip},
@@ -36,8 +37,7 @@ const UNITS: [&str; 4] = ["B", "KB", "MB", "GB"];
 
 impl ChatView {
     pub fn save(&mut self, media: MediaRef, name: SharedString, cx: &mut Context<Self>) {
-        let directory = dirs::download_dir().unwrap_or_else(|| PathBuf::from("."));
-        files::save_as(&directory, &name, cx, move |this, path| {
+        files::save_as(Place::Downloads, &name, cx, move |this, path| {
             this.downloads.insert(media.key.clone(), 0);
             this.client.save_media(media, path)
         });

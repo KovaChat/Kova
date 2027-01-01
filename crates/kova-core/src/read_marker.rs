@@ -40,7 +40,7 @@ pub(crate) async fn send_unread_start(
     }
     let room = room.clone();
     let events = events.clone();
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let mut read_until_ms = None;
         for event_id in read {
             if let Ok(event) = room.load_or_fetch_event(&event_id, None).await

@@ -6,10 +6,8 @@ use std::{
     time::Duration,
 };
 
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver},
-    time::{Instant, sleep, timeout_at},
-};
+use kova_platform::time::{Instant, sleep, timeout_at};
+use tokio::sync::mpsc::{self, UnboundedReceiver};
 
 use super::{ALLOWED, Crash, Level, REPORTS_CRASHES, report_now};
 use crate::Event;
@@ -60,7 +58,7 @@ pub fn watch_for_freezes(
 ) -> (
     UnboundedReceiver<Event>,
     Handled,
-    impl Future<Output = ()> + Send,
+    impl Future<Output = ()> + matrix_sdk::SendOutsideWasm,
 ) {
     let (forward, forwarded) = mpsc::unbounded_channel();
     let handled = Handled::default();
@@ -106,7 +104,7 @@ fn report_freeze() {
     if !REPORTS_CRASHES {
         eprintln!("the app did not respond for {LONGEST_PAUSE:?}");
     } else if ALLOWED.load(Ordering::Relaxed) {
-        tokio::spawn(report_now(
+        kova_platform::task::spawn(report_now(
             Crash {
                 kind: "freeze".into(),
                 message: String::new(),

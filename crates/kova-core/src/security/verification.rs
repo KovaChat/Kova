@@ -1,6 +1,7 @@
 use std::{pin::pin, sync::Arc, time::Duration};
 
 use futures_util::{StreamExt, stream};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room,
     encryption::verification::{
@@ -15,7 +16,7 @@ use matrix_sdk::{
         },
     },
 };
-use tokio::{sync::mpsc::UnboundedSender, task::JoinHandle};
+use tokio::sync::mpsc::UnboundedSender;
 
 use super::Verifier;
 use crate::one_line::line;
@@ -92,7 +93,7 @@ pub(crate) fn register(client: &Client, verifier: &Verifier) {
                     && now_ms().saturating_sub(sent_ms) < REQUEST_LIFETIME_MS
                     && verifier.is_new(&format!("{RETRY_PREFIX}{flow_id}"))
                 {
-                    tokio::spawn(receive_again(client, room, event.sender, verifier));
+                    kova_platform::task::spawn(receive_again(client, room, event.sender, verifier));
                 }
             }
         },
@@ -107,7 +108,7 @@ async fn receive_again(client: Client, room: Room, sender: OwnedUserId, verifier
         .is_ok()
     {
         let _watched = verifier.watch(&room);
-        tokio::time::sleep(REDELIVERY_WAIT).await;
+        kova_platform::time::sleep(REDELIVERY_WAIT).await;
     }
 }
 
@@ -120,7 +121,7 @@ async fn incoming(client: &Client, sender: &UserId, flow_id: &str, verifier: Ver
         return false;
     };
     if !request.we_started() && verifier.is_new(flow_id) {
-        tokio::spawn(drive(client.clone(), request, verifier));
+        kova_platform::task::spawn(drive(client.clone(), request, verifier));
     }
     true
 }
@@ -151,7 +152,7 @@ pub(crate) async fn verify_own(
             .await
             .map_err(|error| Error::matrix(action)(&error))?,
     };
-    tokio::spawn(drive(client.clone(), request, verifier.clone()));
+    kova_platform::task::spawn(drive(client.clone(), request, verifier.clone()));
     Ok(())
 }
 
@@ -171,7 +172,7 @@ pub(crate) async fn verify_user(
         .request_verification_with_methods(methods())
         .await
         .map_err(|error| Error::matrix(action)(&error))?;
-    tokio::spawn(drive(client.clone(), request, verifier.clone()));
+    kova_platform::task::spawn(drive(client.clone(), request, verifier.clone()));
     Ok(())
 }
 
@@ -379,8 +380,12 @@ async fn drive(client: Client, request: VerificationRequest, verifier: Verifier)
                 }
                 let reporter = reporter.clone();
                 running = Some(match verification {
-                    SdkVerification::SasV1(sas) => tokio::spawn(drive_sas(sas, reporter)),
-                    SdkVerification::QrV1(code) => tokio::spawn(drive_code(code, reporter)),
+                    SdkVerification::SasV1(sas) => {
+                        kova_platform::task::spawn(drive_sas(sas, reporter))
+                    }
+                    SdkVerification::QrV1(code) => {
+                        kova_platform::task::spawn(drive_code(code, reporter))
+                    }
                     _ => {
                         let _ = request.cancel().await;
                         reporter.send(VerificationStage::Cancelled(UNSUPPORTED_METHOD.into()));

@@ -3493,7 +3493,6 @@ dependencies = [
  "uuid",
  "wasm-bindgen",
  "wasm-bindgen-futures",
- "wasm_thread",
  "web-sys",
  "web-time",
 ]
@@ -3593,7 +3592,6 @@ dependencies = [
  "futures",
  "parking_lot",
  "rand 0.9.5",
- "wasm_thread",
  "web-time",
 ]
 
@@ -4440,10 +4438,12 @@ dependencies = [
  "jiff-core 1.1.1",
  "jiff-static 1.1.1",
  "jiff-tzdb-platform 1.0.0",
+ "js-sys",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "wasm-bindgen",
  "windows-link 0.2.1",
 ]
 
@@ -4604,12 +4604,13 @@ dependencies = [
 
 [[package]]
 name = "js-sys"
-version = "0.3.107"
+version = "0.3.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
+checksum = "a1480b4ad6df5021934febb2496e2df2c0eaf8e9ae156d6abdf92aea7f95a111"
 dependencies = [
  "cfg-if 1.0.5",
  "futures-util",
+ "tokio",
  "wasm-bindgen",
 ]
 
@@ -4704,11 +4705,15 @@ dependencies = [
  "image",
  "imagesize",
  "jiff 1.1.1",
+ "js-sys",
  "keyring-core",
+ "kova-livekit",
+ "kova-platform",
  "libpulse-binding",
  "livekit",
  "matrix-sdk",
  "matrix-sdk-base",
+ "matrix-sdk-indexeddb",
  "matrix-sdk-ui",
  "mime",
  "nokhwa",
@@ -4734,6 +4739,8 @@ dependencies = [
  "tokio",
  "unicode-segmentation",
  "wasapi",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "wayland-client",
  "wayland-protocols",
  "wayland-protocols-wlr",
@@ -4756,8 +4763,11 @@ dependencies = [
  "gstreamer-app",
  "image",
  "jiff 1.1.1",
+ "js-sys",
  "kova-core",
+ "kova-platform",
  "log",
+ "ogg",
  "os_info",
  "rustc-hash 2.1.5",
  "serde",
@@ -4767,10 +4777,25 @@ dependencies = [
  "tray-icon",
  "unicode-segmentation",
  "velopack",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "windows-registry 0.101.0",
  "winresource",
  "winsafe",
  "zbus 6.8.0",
+]
+
+[[package]]
+name = "kova-livekit"
+version = "1.0.0"
+dependencies = [
+ "js-sys",
+ "kova-platform",
+ "serde",
+ "serde_json",
+ "tokio",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
 ]
 
 [[package]]
@@ -4786,6 +4811,19 @@ dependencies = [
  "rustls-platform-verifier",
  "uniffi",
  "webrtc-sys-build",
+]
+
+[[package]]
+name = "kova-platform"
+version = "1.0.0"
+dependencies = [
+ "futures-util",
+ "gloo-timers",
+ "js-sys",
+ "tokio",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-time",
 ]
 
 [[package]]
@@ -5575,6 +5613,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.4",
  "gloo-utils",
+ "growable-bloom-filter",
  "hkdf",
  "itertools 0.15.0",
  "js-sys",
@@ -10385,9 +10424,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen"
-version = "0.2.130"
+version = "0.2.132"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"
+checksum = "45cc1476b9a4c61ec1b19912bdf1ccd03c8a8e4484e12ee90bc00f2cff4c3cbb"
 dependencies = [
  "cfg-if 1.0.5",
  "rustversion",
@@ -10397,20 +10436,19 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-futures"
-version = "0.4.80"
+version = "0.4.82"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e14e0327cb5368ad60ccb22d04a9827a693c95a926d8d125e9fa39e0baec501"
+checksum = "ea6b7d02f901da6ac4d265b1bbac82ff476baa0d71c44dc2d11b932ba7b40729"
 dependencies = [
  "js-sys",
- "tokio",
  "wasm-bindgen",
 ]
 
 [[package]]
 name = "wasm-bindgen-macro"
-version = "0.2.130"
+version = "0.2.132"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"
+checksum = "442b7d8178db108ec5dda5f8e685c98e3b424dd1117af8e63273b572d6e8234c"
 dependencies = [
  "quote",
  "wasm-bindgen-macro-support",
@@ -10418,9 +10456,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-macro-support"
-version = "0.2.130"
+version = "0.2.132"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"
+checksum = "5ba427587579bf98179c14059d8e1d2e5812770a37f20a65aeda29b9df624922"
 dependencies = [
  "bumpalo",
  "proc-macro2",
@@ -10431,9 +10469,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-shared"
-version = "0.2.130"
+version = "0.2.132"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
+checksum = "c9813275f14911f6a1794500ec1287dae4bfc2943f50e85aa6b1e9db1af7ed60"
 dependencies = [
  "unicode-ident",
 ]
@@ -10465,18 +10503,6 @@ dependencies = [
  "js-sys",
  "smallvec",
  "tokio",
- "wasm-bindgen",
- "web-sys",
-]
-
-[[package]]
-name = "wasm_thread"
-version = "0.3.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b7516db7f32decdadb1c3b8deb1b7d78b9df7606c5cc2f6241737c2ab3a0258e"
-dependencies = [
- "futures",
- "js-sys",
  "wasm-bindgen",
  "web-sys",
 ]
@@ -10582,9 +10608,9 @@ dependencies = [
 
 [[package]]
 name = "web-sys"
-version = "0.3.107"
+version = "0.3.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
+checksum = "7d71417e47eca67f937e5f3998ffa2986ee334c34c799d05c0fbdfaa47f866ff"
 dependencies = [
  "js-sys",
  "wasm-bindgen",

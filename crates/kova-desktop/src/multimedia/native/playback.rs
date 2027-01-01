@@ -1,60 +1,22 @@
 use std::{
     path::Path,
     sync::{
-        Arc, Mutex, MutexGuard,
+        Arc,
         atomic::{AtomicBool, Ordering},
     },
 };
 
 use gstreamer::{self as gst, prelude::*};
 use gstreamer_app::{AppSink, AppSinkCallbacks};
-use tokio::sync::Notify;
+
+use crate::multimedia::updates::{Updates, VideoFrame};
 
 const BYTES_PER_PIXEL: usize = 4;
 const MIN_FRAME_SIDE: u32 = 2;
 
-pub struct VideoFrame {
-    pub width: u32,
-    pub height: u32,
-    pub bgra: Vec<u8>,
-    pub position_ms: Option<u64>,
-}
-
-#[derive(Default)]
-pub struct Update {
-    pub frame: Option<VideoFrame>,
-    pub ended: bool,
-    pub failed: bool,
-}
-
-#[derive(Default)]
 struct Shared {
-    update: Mutex<Update>,
-    ready: Notify,
+    updates: Updates,
     moving_to_start: AtomicBool,
-}
-
-impl Shared {
-    fn lock(&self) -> MutexGuard<'_, Update> {
-        self.update
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-
-    fn publish(&self, change: impl FnOnce(&mut Update)) {
-        change(&mut self.lock());
-        self.ready.notify_one();
-    }
-}
-
-#[derive(Clone)]
-pub struct Updates(Arc<Shared>);
-
-impl Updates {
-    pub async fn next(&self) -> Update {
-        self.0.ready.notified().await;
-        std::mem::take(&mut *self.0.lock())
-    }
 }
 
 pub struct Playback {
@@ -73,7 +35,7 @@ impl Playback {
             .ok()?;
         let shared = Arc::new(Shared {
             moving_to_start: (position_ms > 0).into(),
-            ..Shared::default()
+            updates: Updates::default(),
         });
         let sink = AppSink::builder()
             .caps(&frame_caps(max_size))
@@ -87,7 +49,9 @@ impl Playback {
         let start = playbin.downgrade();
         bus.set_sync_handler(move |_, message| {
             match message.view() {
-                gst::MessageView::Eos(_) => bus_shared.publish(|update| update.ended = true),
+                gst::MessageView::Eos(_) => {
+                    bus_shared.updates.publish(|update| update.ended = true)
+                }
                 gst::MessageView::AsyncDone(_) => {
                     if bus_shared.moving_to_start.swap(false, Ordering::AcqRel)
                         && let Some(playbin) = start.upgrade()
@@ -98,7 +62,9 @@ impl Playback {
                         });
                     }
                 }
-                gst::MessageView::Error(_) => bus_shared.publish(|update| update.failed = true),
+                gst::MessageView::Error(_) => {
+                    bus_shared.updates.publish(|update| update.failed = true)
+                }
                 _ => {}
             }
             gst::BusSyncReply::Drop
@@ -117,7 +83,7 @@ impl Playback {
     }
 
     pub fn updates(&self) -> Updates {
-        Updates(self.shared.clone())
+        self.shared.updates.clone()
     }
 
     pub fn set_playing(&self, playing: bool) {
@@ -127,7 +93,7 @@ impl Playback {
             gst::State::Paused
         };
         let _ = self.playbin.set_state(state);
-        self.shared.ready.notify_one();
+        self.shared.updates.publish(|_| ());
     }
 
     pub fn position_ms(&self) -> Option<u64> {
@@ -207,7 +173,7 @@ fn publish_sample(
         return Ok(gst::FlowSuccess::Ok);
     }
     let frame = frame(sample).ok_or(gst::FlowError::Error)?;
-    shared.publish(|update| update.frame = Some(frame));
+    shared.updates.publish(|update| update.frame = Some(frame));
     Ok(gst::FlowSuccess::Ok)
 }
 

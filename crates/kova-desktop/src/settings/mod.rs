@@ -1,7 +1,21 @@
 mod about;
+#[cfg(not(target_family = "wasm"))]
+macro_rules! keyring {
+    () => {
+        "keyring"
+    };
+}
+#[cfg(target_family = "wasm")]
+macro_rules! keyring {
+    () => {
+        "browser"
+    };
+}
+
 mod account;
 mod accounts;
 mod admin;
+mod advanced;
 mod appearance;
 mod block_lists;
 mod bridge_login;
@@ -24,7 +38,8 @@ mod updates;
 mod view;
 mod voice;
 
-use std::{fs, path::PathBuf};
+use kova_platform::fs;
+use std::path::PathBuf;
 
 use gpui::{App, Global, KeyBinding, actions};
 use kova_core::{CameraResolution, DEFAULT_VOLUME, MAX_VOLUME, UpdateChannel};
@@ -34,6 +49,7 @@ use crate::theme;
 
 pub use view::{Section, SettingsEvent, SettingsView};
 
+#[cfg(not(target_family = "wasm"))]
 const APP_DIRECTORY: &str = "kova";
 const SETTINGS_FILE: &str = "settings.toml";
 const PREVIOUS_FONT: &str = "JetBrainsMono Nerd Font";
@@ -241,8 +257,14 @@ pub fn install(settings: Settings, cx: &mut App) {
     cx.set_global(settings);
 }
 
+#[cfg(not(target_family = "wasm"))]
 pub fn path() -> Option<PathBuf> {
     Some(dirs::config_dir()?.join(APP_DIRECTORY).join(SETTINGS_FILE))
+}
+
+#[cfg(target_family = "wasm")]
+pub fn path() -> Option<PathBuf> {
+    Some(kova_core::data_directory().ok()?.join(SETTINGS_FILE))
 }
 
 pub fn bind_keys(cx: &mut App) {

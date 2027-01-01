@@ -1,6 +1,12 @@
 use gpui::Window;
 use kova_core::set_system_details;
 
+#[cfg(target_family = "wasm")]
+pub(super) fn describe() {
+    set_system_details([("browser".to_owned(), kova_platform::page::user_agent())]);
+}
+
+#[cfg(not(target_family = "wasm"))]
 pub(super) fn describe() {
     let system = os_info::get();
     let details = [

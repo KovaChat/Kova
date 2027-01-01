@@ -13,11 +13,9 @@ use std::{
     },
 };
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{Client, event_handler::EventHandlerDropGuard};
-use tokio::{
-    sync::mpsc::{self, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedSender};
 
 use crate::{Event, PersonalDataChoice, device_messages};
 use actor::{Actor, Message};
@@ -90,7 +88,7 @@ impl Transfers {
         let actor = Actor::new(client.clone(), events, inbox.clone());
         Self {
             inbox,
-            task: tokio::spawn(actor.run(receiver)),
+            task: kova_platform::task::spawn(actor.run(receiver)),
             _handler: handler,
         }
     }

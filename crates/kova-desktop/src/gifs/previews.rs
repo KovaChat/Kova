@@ -1,4 +1,5 @@
-use std::{sync::Arc, time::Instant};
+use kova_platform::clock::Instant;
+use std::sync::Arc;
 
 use rustc_hash::FxHashMap;
 

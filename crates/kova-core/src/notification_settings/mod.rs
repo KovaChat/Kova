@@ -4,6 +4,7 @@ mod ledger;
 
 use std::sync::Arc;
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, NotificationSettingsError,
     event_handler::EventHandlerDropGuard,
@@ -16,10 +17,7 @@ use matrix_sdk::{
 use matrix_sdk_ui::spaces::SpaceService;
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
-use tokio::{
-    sync::mpsc::{self, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedSender};
 
 use crate::{Event, account_data};
 
@@ -112,7 +110,13 @@ impl Notifications {
             _handler: account_data::watch(client, actor::EVENT_TYPE, move |content| {
                 let _ = changed.send(content);
             }),
-            task: tokio::spawn(actor::run(client.clone(), spaces, receiver, remote, events)),
+            task: kova_platform::task::spawn(actor::run(
+                client.clone(),
+                spaces,
+                receiver,
+                remote,
+                events,
+            )),
             inbox,
         }
     }

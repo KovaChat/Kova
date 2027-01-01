@@ -82,7 +82,11 @@ fn may_be_signed(info: &EncryptionInfo) -> bool {
 pub(crate) fn watch<T: DeserializeOwned + Send + 'static>(
     client: &Client,
     event_type: &'static str,
-    received: impl Fn(Sender, T) + Clone + Send + Sync + 'static,
+    received: impl Fn(Sender, T)
+    + Clone
+    + matrix_sdk::SendOutsideWasm
+    + matrix_sdk::SyncOutsideWasm
+    + 'static,
 ) -> EventHandlerDropGuard {
     let handler = client.add_event_handler(
         move |event: Raw<AnyToDeviceEvent>, info: Option<EncryptionInfo>, client: Client| {
@@ -94,7 +98,7 @@ pub(crate) fn watch<T: DeserializeOwned + Send + 'static>(
                     received(sender, content);
                 } else if may_be_signed(&info) {
                     let (received, client) = (received.clone(), client.clone());
-                    tokio::spawn(async move {
+                    kova_platform::task::spawn(async move {
                         if let Some(sender) = Sender::fetched(&client, &info).await {
                             received(sender, content);
                         }
@@ -110,7 +114,11 @@ pub(crate) fn watch<T: DeserializeOwned + Send + 'static>(
 pub(crate) fn watch_own<T: DeserializeOwned + Send + 'static>(
     client: &Client,
     event_type: &'static str,
-    received: impl Fn(OwnedDeviceId, T) + Clone + Send + Sync + 'static,
+    received: impl Fn(OwnedDeviceId, T)
+    + Clone
+    + matrix_sdk::SendOutsideWasm
+    + matrix_sdk::SyncOutsideWasm
+    + 'static,
 ) -> EventHandlerDropGuard {
     let own = client.session_meta().cloned();
     watch(client, event_type, move |sender, content| {

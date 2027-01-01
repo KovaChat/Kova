@@ -176,14 +176,17 @@ impl CallView {
                     .when(settings.audio != ShareAudio::Off, |this| {
                         this.children(audio_choices(settings, options, cx))
                     })
-                    .child(toggle(
-                        "hardware-encoding",
-                        "Hardware encoding",
-                        settings.hardware_encoding,
-                        cx,
-                        |settings| settings.hardware_encoding = !settings.hardware_encoding,
-                    ))
-                    .child(note(HARDWARE_NOTE)),
+                    // A browser chooses its encoder itself.
+                    .when(!cfg!(target_family = "wasm"), |this| {
+                        this.child(toggle(
+                            "hardware-encoding",
+                            "Hardware encoding",
+                            settings.hardware_encoding,
+                            cx,
+                            |settings| settings.hardware_encoding = !settings.hardware_encoding,
+                        ))
+                        .child(note(HARDWARE_NOTE))
+                    }),
             )
             .child(actions(live, cx));
         Some(dialog.into_any_element())

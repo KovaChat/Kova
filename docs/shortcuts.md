@@ -2,6 +2,8 @@
 
 Kova uses the same keys on Linux, Windows and macOS. On a Mac, too, it is ++ctrl++ and not ++cmd++. Only undo and redo also work with ++cmd+z++ and ++cmd+shift+z++. The list is also in Kova under **Settings**, **Keyboard shortcuts**.
 
+A browser keeps some keys for itself. In the web version, ++alt+n++ replaces ++ctrl+n++ and ++alt+t++ replaces ++ctrl+t++.
+
 ## Navigation
 
 | Keys | What they do |

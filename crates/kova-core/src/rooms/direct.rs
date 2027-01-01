@@ -34,7 +34,7 @@ pub(super) struct Settler {
 impl Settler {
     pub fn start(reachable: Reachable) -> Self {
         let (rooms, receiver) = mpsc::unbounded_channel();
-        tokio::spawn(settle(receiver, reachable));
+        kova_platform::task::spawn(settle(receiver, reachable));
         Self {
             checked: FxHashSet::default(),
             queued: FxHashSet::default(),
@@ -71,7 +71,7 @@ async fn settle(mut rooms: UnboundedReceiver<Room>, mut reachable: Reachable) {
             }
             match room.sync_members().await {
                 Err(error) if Error::matrix(LOAD_ACTION)(&error).is_unreachable() => {
-                    tokio::time::sleep(RETRY_DELAY).await;
+                    kova_platform::time::sleep(RETRY_DELAY).await;
                 }
                 _ => break,
             }

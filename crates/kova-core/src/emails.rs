@@ -46,7 +46,7 @@ pub enum EmailEvent {
 
 pub(crate) fn spawn(client: Client, command: EmailCommand, events: UnboundedSender<Event>) {
     let working = working::start(&command, &events);
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let _working = working;
         let emit = |event| {
             let _ = events.send(Event::Emails(event));

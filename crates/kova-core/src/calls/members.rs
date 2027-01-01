@@ -1,5 +1,6 @@
 use std::{sync::Arc, time::Duration};
 
+use kova_platform::time::Instant;
 use matrix_sdk::{
     Room, RoomMemberships,
     deserialized_responses::RawAnySyncOrStrippedState,
@@ -7,7 +8,6 @@ use matrix_sdk::{
 };
 use matrix_sdk_ui::room_list_service::RoomListItem;
 use rustc_hash::FxHashMap;
-use tokio::time::Instant;
 
 use super::{
     membership::{
@@ -58,7 +58,7 @@ impl Expiries {
         let Some(next) = self.0.values().min().copied() else {
             return std::future::pending().await;
         };
-        tokio::time::sleep_until(next).await;
+        kova_platform::time::sleep_until(next).await;
         self.0.retain(|_, expiry| *expiry > next);
     }
 }

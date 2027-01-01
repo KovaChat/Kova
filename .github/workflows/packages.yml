@@ -44,6 +44,31 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - if: inputs.dev
+        shell: bash
+        run: packaging/dev-version.sh ${{ inputs.dev }}
+      - run: rustup update stable --no-self-update && rustup default stable && rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - name: Install wasm-bindgen
+        run: cargo install --locked wasm-bindgen-cli --version "$(cargo pkgid wasm-bindgen | sed 's/.*[@#]//')"
+      - run: packaging/web/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kova-web
+          path: dist/*
+          if-no-files-found: error
+
   arch:
     needs: linux
     runs-on: ubuntu-24.04

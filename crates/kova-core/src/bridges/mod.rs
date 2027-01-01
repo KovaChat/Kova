@@ -159,7 +159,7 @@ impl Bridges {
                 if let Some((service, line)) = self.line(&network) {
                     let (sender, answers) = mpsc::unbounded_channel();
                     self.answers = Some(sender);
-                    tokio::spawn(line.connect(service, method, answers));
+                    kova_platform::task::spawn(line.connect(service, method, answers));
                 }
             }
             BridgeCommand::Answer(answer) => {
@@ -170,7 +170,7 @@ impl Bridges {
             BridgeCommand::Cancel => self.answers = None,
             BridgeCommand::Disconnect { network, login_id } => {
                 if let Some((_, line)) = self.line(&network) {
-                    tokio::spawn(async move {
+                    kova_platform::task::spawn(async move {
                         let _working = working;
                         line.disconnect(&login_id).await;
                     });
@@ -199,7 +199,7 @@ impl Bridges {
         for (service, bot) in &self.bots {
             let known = self.client.get_dm_room(bot).is_some();
             if known && let Some((_, line)) = self.line(service.id) {
-                tokio::spawn(async move { line.check().await });
+                kova_platform::task::spawn(async move { line.check().await });
             }
             bridges.push(Bridge {
                 network: service.id.into(),

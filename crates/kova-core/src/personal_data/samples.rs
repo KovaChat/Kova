@@ -327,14 +327,14 @@ async fn a_raw_photo_is_found_but_never_cleaned() {
 #[tokio::test]
 async fn a_file_is_cleaned_without_changing_the_original() {
     let path = std::env::temp_dir().join(format!("kova-position-{}", std::process::id()));
-    std::fs::write(&path, movie()).unwrap();
+    kova_platform::fs::write(&path, movie()).unwrap();
     let file = Outgoing::new(path.clone(), "send", Some(PersonalDataChoice::Remove))
         .await
         .unwrap();
     let (bytes, _) = file.clone().read("send").await.unwrap();
     assert!(bytes == without_personal_data(&movie()));
-    assert!(std::fs::read(&path).unwrap() == movie());
-    std::fs::write(&path, b"another").unwrap();
+    assert!(kova_platform::fs::read(&path).unwrap() == movie());
+    kova_platform::fs::write(&path, b"another").unwrap();
     assert!(file.open().unwrap().is_none());
-    std::fs::remove_file(path).unwrap();
+    kova_platform::fs::remove_file(path).unwrap();
 }

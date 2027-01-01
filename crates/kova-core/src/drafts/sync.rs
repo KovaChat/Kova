@@ -1,17 +1,17 @@
 use std::{sync::Arc, time::Duration};
 
+use kova_platform::{
+    task::JoinHandle,
+    time::{Instant, sleep_until},
+};
 use matrix_sdk::{
     Client,
     event_handler::EventHandlerDropGuard,
     ruma::{events::AnyGlobalAccountDataEvent, serde::Raw},
 };
 use tokio::{
-    sync::{
-        mpsc::{self, UnboundedReceiver, UnboundedSender},
-        oneshot,
-    },
-    task::JoinHandle,
-    time::{Instant, sleep_until},
+    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
+    sync::oneshot,
 };
 
 use crate::{
@@ -64,7 +64,12 @@ impl Drafts {
         Self {
             inbox,
             writes,
-            task: tokio::spawn(run(client.clone(), receiver, written, events.clone())),
+            task: kova_platform::task::spawn(run(
+                client.clone(),
+                receiver,
+                written,
+                events.clone(),
+            )),
             _handler: client.event_handler_drop_guard(handler),
             client: client.clone(),
             events,
@@ -83,7 +88,7 @@ impl Drafts {
     pub async fn finish(&self) {
         let (done, finished) = oneshot::channel();
         let _ = self.inbox.send(Message::Finish(done));
-        let _ = tokio::time::timeout(LAST_UPLOAD, finished).await;
+        let _ = kova_platform::time::timeout(LAST_UPLOAD, finished).await;
     }
 }
 

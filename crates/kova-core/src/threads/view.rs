@@ -61,7 +61,7 @@ impl OpenThread {
     }
 
     pub fn load_older(&self, events: &UnboundedSender<Event>) {
-        tokio::spawn(load_older(
+        kova_platform::task::spawn(load_older(
             self.timeline.clone(),
             self.root_id.clone(),
             events.clone(),

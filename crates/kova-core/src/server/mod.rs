@@ -215,7 +215,7 @@ pub(crate) fn spawn(
     events: UnboundedSender<Event>,
 ) {
     let working = working::start(&command, &events);
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let _working = working;
         let result = match command {
             ServerCommand::LoadMemberList(room_id) => directory::stream(&client, room_id, &events)

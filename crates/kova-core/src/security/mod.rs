@@ -97,7 +97,7 @@ pub(crate) fn spawn(
     verifier: Verifier,
 ) {
     let working = working::start(&command, &verifier.events);
-    tokio::spawn(async move {
+    kova_platform::task::spawn(async move {
         let _working = working;
         let events = &verifier.events;
         let emit = |event: Event| {

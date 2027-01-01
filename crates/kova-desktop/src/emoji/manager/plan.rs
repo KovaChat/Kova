@@ -1,5 +1,5 @@
+use kova_platform::fs;
 use std::{
-    fs,
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -109,13 +109,13 @@ impl Plan {
 pub(super) fn collect(paths: Vec<PathBuf>) -> Vec<(PathBuf, u64)> {
     let mut files = Vec::new();
     for path in paths {
-        if path.is_dir() {
+        if kova_platform::fs::is_dir(&path) {
             let mut found: Vec<PathBuf> = fs::read_dir(&path)
                 .into_iter()
                 .flatten()
                 .flatten()
                 .map(|entry| entry.path())
-                .filter(|path| path.is_file() && is_image_file(path))
+                .filter(|path| kova_platform::fs::is_file(path) && is_image_file(path))
                 .collect();
             found.sort();
             files.extend(found);

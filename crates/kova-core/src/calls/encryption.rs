@@ -1,7 +1,5 @@
-use std::{
-    collections::BTreeMap,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{collections::BTreeMap, time::Duration};
 
 use livekit::{
     Room as LiveKitRoom,

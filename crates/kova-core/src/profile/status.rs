@@ -1,15 +1,13 @@
 use std::{sync::Arc, time::Duration};
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client,
     event_handler::EventHandlerDropGuard,
     ruma::{api::FeatureFlag, presence::PresenceState},
 };
 use serde::{Deserialize, Serialize};
-use tokio::{
-    sync::{mpsc::UnboundedSender, watch},
-    task::JoinHandle,
-};
+use tokio::{sync::mpsc::UnboundedSender, sync::watch};
 
 use crate::one_line::line;
 use crate::{Error, Event, account_data, awake::watch_awake, error, idle::watch_away};
@@ -137,7 +135,7 @@ impl StatusTask {
             _handler: account_data::watch(client, CHOICE_EVENT, move |content| {
                 remote.replace(serde_json::from_value(content).unwrap_or_default());
             }),
-            task: tokio::spawn(run(client.clone(), own.clone(), watcher, events)),
+            task: kova_platform::task::spawn(run(client.clone(), own.clone(), watcher, events)),
         }
     }
 }

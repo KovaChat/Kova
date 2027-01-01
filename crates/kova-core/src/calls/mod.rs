@@ -18,6 +18,7 @@ mod members;
 mod membership;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 pub mod phone;
+#[cfg(not(target_family = "wasm"))]
 mod rotation;
 mod screen;
 mod screen_audio;
@@ -33,16 +34,14 @@ mod volumes;
 
 use std::sync::Arc;
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room,
     ruma::{RoomId, room::RoomType},
 };
 use tokio::{
-    sync::{
-        mpsc::{self, UnboundedReceiver, UnboundedSender},
-        oneshot,
-    },
-    task::JoinHandle,
+    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
+    sync::oneshot,
 };
 
 use crate::{Error, Event};
@@ -164,11 +163,11 @@ impl Call {
         run: impl FnOnce(UnboundedReceiver<CallCommand>, oneshot::Receiver<()>) -> F,
     ) -> Self
     where
-        F: Future<Output = ()> + Send + 'static,
+        F: Future<Output = ()> + matrix_sdk::SendOutsideWasm + 'static,
     {
         let (commands, receiver) = mpsc::unbounded_channel();
         let (leave, left) = oneshot::channel();
-        let task = tokio::spawn(run(receiver, left));
+        let task = kova_platform::task::spawn(run(receiver, left));
         Self {
             room_id,
             commands,
@@ -202,7 +201,7 @@ mod tests {
         let (commands, _receiver) = mpsc::unbounded_channel();
         let (leave, left) = oneshot::channel();
         let (torn_down, teardown) = oneshot::channel();
-        let task = tokio::spawn(async move {
+        let task = kova_platform::task::spawn(async move {
             live::until_left(std::future::pending(), left).await;
             let _ = torn_down.send(());
         });
@@ -223,7 +222,7 @@ mod tests {
     #[tokio::test]
     async fn a_dropped_call_still_tears_down() {
         let (leave, left) = oneshot::channel::<()>();
-        let work = tokio::spawn(live::until_left(std::future::pending(), left));
+        let work = kova_platform::task::spawn(live::until_left(std::future::pending(), left));
         drop(leave);
         assert!(work.await.is_ok());
     }

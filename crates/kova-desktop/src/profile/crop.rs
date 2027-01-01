@@ -65,7 +65,8 @@ struct Placed {
 impl Cropper {
     pub fn new(slot: PictureSlot, path: PathBuf, cx: &mut Context<Self>) -> Self {
         let read = path.clone();
-        let decoded = cx.background_spawn(async move { decode(&std::fs::read(read).ok()?) });
+        let decoded =
+            cx.background_spawn(async move { decode(&kova_platform::fs::read(read).ok()?) });
         cx.spawn(async move |this, cx| {
             let picture = decoded.await;
             this.update(cx, |this, cx| match picture {

@@ -49,6 +49,33 @@ open dist/kova-*.dmg
 
 Drag Kova to Applications.
 
+## Web
+
+The web version is the desktop app, compiled for the browser. You need [Bun](https://bun.sh) and the [`wasm-bindgen`](https://crates.io/crates/wasm-bindgen-cli) tool in the version that `Cargo.lock` names.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.132 --locked
+web/build.sh
+```
+
+Or take the finished `-web.tar.gz` from a [release](https://github.com/KovaChat/Kova/releases).
+
+Put the files from `target/web` on any web server. It has to
+
+- use `https`, because browsers only allow calls, encryption and notifications there. `http://localhost` works for a test.
+- have its own domain or subdomain, because every page on the same domain can read what Kova stores.
+- send `.wasm` files as `application/wasm`, compressed with Brotli if possible. That makes 13 MB out of 58 MB.
+- send the header `Content-Security-Policy: frame-ancestors 'none'`, so no other page can embed Kova.
+
+Kova runs in one tab at a time. A browser has no keyring, so your login and your keys are in the storage of the browser. Turn on the app password under **Settings > Accounts** to encrypt the login, and only use a Kova from someone you trust.
+
+Kova asks its server once a day for a newer version, and offers a reload when there is one. Put the whole `target/web` there each time, because `index.html` names the version.
+
+Chrome and Edge can install Kova as an app under **Settings > Advanced**. It then has its own window and icon, the icon shows when something waits, and the browser can open it when you log in.
+
+The browser sets a few limits. There is no tray and no choice of the video encoder, Kova can't show a saved file in its folder, some video formats don't play, and links to media on other websites only play if that website allows it. When you share your screen, the browser decides which sound it can share.
+
 ## Android
 
 Needs Android 10 or newer. Install the Android SDK with NDK, connect your phone with USB debugging on, and run:

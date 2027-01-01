@@ -105,7 +105,7 @@ impl Run {
     }
 
     async fn step(&mut self) -> Result<Step, Problem> {
-        tokio::time::timeout(DESCRIBING, self.steps.recv())
+        kova_platform::time::timeout(DESCRIBING, self.steps.recv())
             .await
             .ok()
             .flatten()

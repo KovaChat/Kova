@@ -6,17 +6,15 @@ use std::{
     time::Duration,
 };
 
+use kova_platform::time::Instant;
 use matrix_sdk::{
     Client,
     event_handler::EventHandlerDropGuard,
     ruma::{DeviceId, OwnedDeviceId},
 };
 use tokio::{
-    sync::{
-        mpsc::{self, UnboundedReceiver, UnboundedSender},
-        oneshot,
-    },
-    time::Instant,
+    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
+    sync::oneshot,
 };
 
 use super::{ACTION, ANSWER_TYPE, ASK_TYPE, Answer, Ask, COMPUTERS_TYPE, Listed};
@@ -44,7 +42,7 @@ impl Computers {
         let handler = device_messages::watch_own(client, ANSWER_TYPE, move |_, answer: Answer| {
             let _ = answers.send(answer);
         });
-        tokio::spawn(run(client.clone(), asked, answered));
+        kova_platform::task::spawn(run(client.clone(), asked, answered));
         Self {
             questions,
             _handler: Arc::new(handler),
@@ -71,7 +69,7 @@ async fn run(
         let remembered = last.filter(|(at, _)| at.elapsed() < REMEMBERED);
         let active = match remembered {
             Some((_, active)) => active,
-            None => tokio::time::timeout(PATIENCE, ask(&client, &mut answers))
+            None => kova_platform::time::timeout(PATIENCE, ask(&client, &mut answers))
                 .await
                 .unwrap_or(false),
         };

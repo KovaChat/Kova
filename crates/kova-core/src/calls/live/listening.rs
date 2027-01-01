@@ -143,7 +143,7 @@ impl Listening {
     }
 
     fn start(&self, address: &str, ways: &[Transport]) {
-        tokio::spawn(listen(
+        kova_platform::task::spawn(listen(
             self.servers.clone(),
             address.to_owned(),
             ways.to_vec(),
@@ -227,7 +227,7 @@ impl Live {
         self.other_names = other_names(members.iter().map(|member| &member.membership));
         for livekit in self.listening.follow(members) {
             self.forget(&livekit);
-            tokio::spawn(async move { livekit.close().await });
+            kova_platform::task::spawn(async move { livekit.close().await });
         }
     }
 

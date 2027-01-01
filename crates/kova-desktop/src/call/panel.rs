@@ -1,4 +1,5 @@
-use std::time::{Duration, Instant};
+use kova_platform::clock::Instant;
+use std::time::Duration;
 
 use crate::zoom::px;
 use gpui::{AnyElement, Context, Div, SharedString, Window, div, prelude::*, rgb};

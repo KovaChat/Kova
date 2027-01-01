@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use kova_platform::{task::JoinHandle, time::timeout};
 use livekit::{
     Room as LiveKitRoom, RoomEvent, RoomOptions,
     e2ee::E2eeOptions,
@@ -8,11 +9,7 @@ use livekit::{
     webrtc::audio_source::RtcAudioSource,
 };
 use matrix_sdk::{Room, ruma::api::client::delayed_events::update_delayed_event::UpdateAction};
-use tokio::{
-    sync::{mpsc::UnboundedReceiver, oneshot},
-    task::JoinHandle,
-    time::timeout,
-};
+use tokio::{sync::mpsc::UnboundedReceiver, sync::oneshot};
 
 use super::{
     announce::Announcement,
@@ -169,7 +166,7 @@ async fn guard_leave(
         .await;
     delegated
         .is_err()
-        .then(|| tokio::spawn(keep_alive(client, delay_id)))
+        .then(|| kova_platform::task::spawn(keep_alive(client, delay_id)))
 }
 
 pub(crate) async fn connect(
@@ -214,7 +211,7 @@ async fn publish_microphone(
 }
 
 async fn keep_alive(client: matrix_sdk::Client, delay_id: String) {
-    let mut interval = tokio::time::interval(KEEPALIVE_INTERVAL);
+    let mut interval = kova_platform::time::interval(KEEPALIVE_INTERVAL);
     loop {
         interval.tick().await;
         if client

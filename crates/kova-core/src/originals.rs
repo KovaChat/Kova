@@ -78,7 +78,7 @@ impl Originals {
             return;
         };
         if self.requested.insert(reply.to_owned()) {
-            tokio::spawn(load(
+            kova_platform::task::spawn(load(
                 self.timeline.clone(),
                 self.edited.clone(),
                 reply.to_owned(),

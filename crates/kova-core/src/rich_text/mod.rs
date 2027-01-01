@@ -299,7 +299,7 @@ mod tests {
     fn hostile_bodies_stay_small_and_fast() {
         const SIZE: usize = 64_000;
         let of = |part: &str| part.repeat(SIZE / part.len());
-        let started = std::time::Instant::now();
+        let started = kova_platform::clock::Instant::now();
         for html in [
             of("<b>"),
             of("<blockquote>"),

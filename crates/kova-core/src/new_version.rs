@@ -77,12 +77,10 @@ impl Release {
 }
 
 pub(crate) async fn find(channel: UpdateChannel) -> Result<Option<NewVersion>, reqwest::Error> {
-    let client = reqwest::Client::builder()
-        .user_agent(AGENT)
-        .timeout(LONGEST_REQUEST)
-        .build()?;
+    let client = reqwest::Client::builder().user_agent(AGENT).build()?;
     let releases = client
         .get(TEST_RELEASES.unwrap_or(RELEASES))
+        .timeout(LONGEST_REQUEST)
         .send()
         .await?
         .error_for_status()?

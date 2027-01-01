@@ -1,6 +1,10 @@
-use std::{ops::Range, time::Instant};
+use kova_platform::clock::Instant;
+use std::ops::Range;
 
-use gpui::{Bounds, Context, EntityInputHandler, Pixels, Point, UTF16Selection, Window, point};
+use gpui::{
+    Bounds, ClipboardItem, Context, EntityInputHandler, Pixels, Point, UTF16Selection, Window,
+    point,
+};
 
 use super::{
     TextInput,
@@ -126,6 +130,10 @@ impl TextInput {
 }
 
 impl EntityInputHandler for TextInput {
+    fn paste(&mut self, item: ClipboardItem, window: &mut Window, cx: &mut Context<Self>) {
+        self.paste_item(item, window, cx);
+    }
+
     fn text_for_range(
         &mut self,
         range_utf16: Range<usize>,

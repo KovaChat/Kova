@@ -1,3 +1,5 @@
+#[cfg(any(target_family = "wasm", test))]
+mod file;
 #[cfg(feature = "mobile")]
 mod phone;
 
@@ -148,9 +150,74 @@ mod platform {
 
 #[cfg(all(
     not(feature = "mobile"),
-    not(any(target_os = "linux", target_os = "windows", target_os = "macos"))
+    not(any(
+        target_os = "linux",
+        target_os = "windows",
+        target_os = "macos",
+        target_family = "wasm"
+    ))
 ))]
 compile_error!("this system needs the mobile feature, which brings a store for secrets");
+
+// A browser has no safe place for secrets. They stay in the files, which the app password protects.
+#[cfg(target_family = "wasm")]
+mod platform {
+    use std::cell::RefCell;
+
+    use super::{SecretKind, file::SecretFile};
+
+    thread_local! {
+        static FILE: RefCell<Option<SecretFile>> = const { RefCell::new(None) };
+    }
+
+    pub(crate) fn keep_in(file: SecretFile) {
+        FILE.set(Some(file));
+    }
+
+    // The login has its own file for every account.
+    fn key(kind: SecretKind, account: &str) -> Option<String> {
+        match kind {
+            SecretKind::Session => None,
+            SecretKind::RecoveryKey => Some(format!("recovery-key {account}")),
+            SecretKind::KlipyKey => Some(format!("klipy-key {account}")),
+        }
+    }
+
+    pub(crate) async fn are_available() -> bool {
+        false
+    }
+
+    pub(crate) async fn load(kind: SecretKind, account: &str) -> Option<String> {
+        let key = key(kind, account)?;
+        FILE.with_borrow(|file| file.as_ref()?.read().ok()?.remove(&key))
+    }
+
+    pub(crate) async fn store(kind: SecretKind, account: &str, value: &str) -> bool {
+        key(kind, account).is_some_and(|key| change(key, Some(value.to_owned())))
+    }
+
+    pub(crate) async fn delete(kind: SecretKind, account: &str) {
+        if let Some(key) = key(kind, account) {
+            change(key, None);
+        }
+    }
+
+    fn change(key: String, value: Option<String>) -> bool {
+        FILE.with_borrow(|file| {
+            let Some(file) = file else {
+                return false;
+            };
+            let Ok(mut secrets) = file.read() else {
+                return false;
+            };
+            match value {
+                Some(value) => secrets.insert(key, value),
+                None => secrets.remove(&key),
+            };
+            file.write(secrets).is_ok()
+        })
+    }
+}
 
 #[cfg(feature = "mobile")]
 pub use phone::{SecretStore, set_store};
@@ -158,3 +225,5 @@ pub use phone::{SecretStore, set_store};
 pub(crate) use phone::{are_available, delete, load, store};
 #[cfg(not(feature = "mobile"))]
 pub(crate) use platform::{are_available, delete, load, store};
+#[cfg(target_family = "wasm")]
+pub(crate) use {file::SecretFile, platform::keep_in};

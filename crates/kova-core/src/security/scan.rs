@@ -1,9 +1,8 @@
+use kova_platform::clock::Instant;
 use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-    time::{Duration, Instant},
+    sync::Arc,
+    sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
 };
 
 use matrix_sdk::{Client, encryption::verification::QrVerificationData};
@@ -48,35 +47,33 @@ impl CameraScan {
         let (found, code) = oneshot::channel();
         let sender = events.clone();
         let watching = running.clone();
-        let camera = tokio::task::spawn_blocking(move || {
-            let mut found = Some(found);
-            let mut last = None;
-            calls::watch_camera(&watching, |width, height, stride, luma| {
-                if last.is_some_and(|last: Instant| last.elapsed() < FRAME_INTERVAL) {
-                    return true;
-                }
-                last = Some(Instant::now());
-                let gray: Arc<[u8]> = luma
-                    .chunks(stride)
-                    .take(height as usize)
-                    .flat_map(|row| &row[..width as usize])
-                    .copied()
-                    .collect();
-                let payload = decode_qr_code(&gray, width, height);
-                let frame = ScanFrame {
-                    width,
-                    height,
-                    gray,
-                };
-                let _ = sender.send(Event::Security(SecurityEvent::ScanFrame(frame)));
-                if let Some(payload) = payload
-                    && let Some(found) = found.take()
-                {
-                    let _ = found.send(payload);
-                    return false;
-                }
-                true
-            })
+        let mut found = Some(found);
+        let mut last = None;
+        let camera = calls::watch_camera(watching, move |width, height, stride, luma| {
+            if last.is_some_and(|last: Instant| last.elapsed() < FRAME_INTERVAL) {
+                return true;
+            }
+            last = Some(Instant::now());
+            let gray: Arc<[u8]> = luma
+                .chunks(stride)
+                .take(height as usize)
+                .flat_map(|row| &row[..width as usize])
+                .copied()
+                .collect();
+            let payload = decode_qr_code(&gray, width, height);
+            let frame = ScanFrame {
+                width,
+                height,
+                gray,
+            };
+            let _ = sender.send(Event::Security(SecurityEvent::ScanFrame(frame)));
+            if let Some(payload) = payload
+                && let Some(found) = found.take()
+            {
+                let _ = found.send(payload);
+                return false;
+            }
+            true
         });
         let Ok(payload) = code.await else {
             return match camera.await {
@@ -102,7 +99,7 @@ pub(super) async fn image(
 }
 
 pub(crate) async fn read_code(picture: Vec<u8>) -> Option<Vec<u8>> {
-    tokio::task::spawn_blocking(move || read_image(&picture))
+    kova_platform::task::spawn_blocking(move || read_image(&picture))
         .await
         .ok()
         .flatten()

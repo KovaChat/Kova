@@ -1,15 +1,14 @@
 mod negotiation;
 
-use std::{net::Ipv4Addr, time::Instant};
+use kova_platform::clock::Instant;
+use std::net::Ipv4Addr;
 
+use kova_platform::time::{self, Duration, sleep};
 use livekit::webrtc::{media_stream_track::MediaStreamTrack, peer_connection::PeerConnectionState};
 use matrix_sdk::Room;
 use tokio::{
-    sync::{
-        mpsc::{self, UnboundedReceiver, UnboundedSender},
-        oneshot,
-    },
-    time::{self, Duration, sleep},
+    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
+    sync::oneshot,
 };
 
 use crate::{
@@ -201,7 +200,7 @@ impl LegacyCall {
                 self.batch.extend(public);
                 if first {
                     let flush = self.flush.clone();
-                    tokio::spawn(async move {
+                    kova_platform::task::spawn(async move {
                         sleep(CANDIDATE_DELAY).await;
                         let _ = flush.send(());
                     });
@@ -274,7 +273,7 @@ impl LegacyCall {
             CallCommand::SetScreenShare(settings) => self.set_screen(settings).await,
             CallCommand::LoadShareOptions => {
                 let events = self.events.clone();
-                tokio::task::spawn_blocking(move || {
+                kova_platform::task::spawn_blocking(move || {
                     let _ = events.send(Event::ShareOptions(screen::options()));
                 });
             }

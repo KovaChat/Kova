@@ -1,4 +1,4 @@
-use futures_util::future::BoxFuture;
+use matrix_sdk::BoxFuture;
 use tokio::sync::mpsc::{self, UnboundedSender};
 
 #[derive(Clone)]
@@ -7,7 +7,7 @@ pub(crate) struct Outbox(UnboundedSender<BoxFuture<'static, ()>>);
 impl Outbox {
     pub fn new() -> Self {
         let (sender, mut receiver) = mpsc::unbounded_channel::<BoxFuture<'static, ()>>();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             while let Some(work) = receiver.recv().await {
                 work.await;
             }
@@ -15,7 +15,7 @@ impl Outbox {
         Self(sender)
     }
 
-    pub fn push(&self, work: impl Future<Output = ()> + Send + 'static) {
+    pub fn push(&self, work: impl Future<Output = ()> + matrix_sdk::SendOutsideWasm + 'static) {
         let _ = self.0.send(Box::pin(work));
     }
 }
@@ -33,7 +33,7 @@ mod tests {
         for (name, delay) in [("slow", 20), ("fast", 0)] {
             let done = done.clone();
             outbox.push(async move {
-                tokio::time::sleep(Duration::from_millis(delay)).await;
+                kova_platform::time::sleep(Duration::from_millis(delay)).await;
                 let _ = done.send(name);
             });
         }

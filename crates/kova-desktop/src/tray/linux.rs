@@ -7,7 +7,7 @@ use zbus::{
 };
 
 use super::{
-    ICON_SIZE, icon,
+    icon::{ICON_SIZE, icon},
     menu::{self, Menu},
 };
 use crate::controller::Controller;

@@ -1,17 +1,23 @@
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
 mod desktop;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 pub(super) mod phone;
 #[cfg(any(target_os = "android", target_os = "ios", test))]
 mod range;
+#[cfg(target_family = "wasm")]
+mod web;
 
+#[cfg(not(target_family = "wasm"))]
 use livekit::webrtc::{native::yuv_helper, prelude::I420Buffer};
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
 pub(crate) use desktop::{cameras, run, watch};
 #[cfg(any(target_os = "android", target_os = "ios"))]
 pub(crate) use phone::{run, watch};
+#[cfg(target_family = "wasm")]
+pub(crate) use web::{run, watch};
 
+#[cfg(not(target_family = "wasm"))]
 fn nv12_to_i420(raw: &[u8], width: u32, height: u32) -> I420Buffer {
     let (luma, chroma) = raw.split_at(width as usize * height as usize);
     let mut buffer = I420Buffer::new(width, height);

@@ -1,20 +1,21 @@
-use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-    thread,
-    time::Duration,
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
 };
+#[cfg(not(target_family = "wasm"))]
+use std::time::Duration;
 
+#[cfg(not(target_family = "wasm"))]
+use livekit::webrtc::prelude::{I420Buffer, VideoFrame, VideoRotation};
 use livekit::{
     Room as LiveKitRoom,
     options::{TrackPublishOptions, VideoCodec, VideoEncoderBackend, VideoEncoding, VideoPreset},
     prelude::{LocalTrack, LocalTrackPublication, LocalVideoTrack, TrackSource},
     webrtc::{
-        prelude::{I420Buffer, RtcVideoSource, VideoFrame, VideoResolution, VideoRotation},
+        prelude::{RtcVideoSource, VideoResolution},
         video_source::native::NativeVideoSource,
         video_stream::native::NativeVideoStream,
+        video_track::RtcVideoTrack,
     },
 };
 use tokio::sync::mpsc::UnboundedSender;
@@ -28,8 +29,11 @@ const SCREEN_RESOLUTION: VideoResolution = VideoResolution {
 };
 
 const SMALL_SCREEN: VideoPreset = VideoPreset::new(640, 360, 400_000, 15.0);
+#[cfg(not(target_family = "wasm"))]
 const SHRUNK_SIZE: u32 = 32;
+#[cfg(not(target_family = "wasm"))]
 const SHRUNK_FRAMES: usize = 4;
+#[cfg(not(target_family = "wasm"))]
 const SHRUNK_INTERVAL: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -57,6 +61,7 @@ impl VideoKind {
 pub(crate) struct Capture {
     source: NativeVideoSource,
     pub running: Arc<AtomicBool>,
+    #[cfg(not(target_family = "wasm"))]
     shrunk: Arc<AtomicBool>,
     error: Option<Error>,
     kind: VideoKind,
@@ -66,22 +71,37 @@ pub(crate) struct Capture {
 pub(crate) type CaptureEnded = (VideoKind, Option<Error>);
 
 impl Capture {
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
     pub fn is_running(&self) -> bool {
         self.running.load(Ordering::Acquire)
     }
 
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
     pub fn failed(&mut self, message: &dyn std::fmt::Display) {
         self.running.store(false, Ordering::Release);
         self.error = Some(Error::text(self.kind.action(), message));
     }
 
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_family = "wasm")))]
     pub fn send(&self, buffer: I420Buffer) {
         self.send_frame(&VideoFrame::new(VideoRotation::VideoRotation0, buffer));
     }
 
+    #[cfg(target_family = "wasm")]
+    pub fn source(&self) -> NativeVideoSource {
+        self.source.clone()
+    }
+
+    // Who publishes the video already waits for it, and reports the error.
+    #[cfg(target_family = "wasm")]
+    pub fn failed(mut self, message: &dyn std::fmt::Display) {
+        self.running.store(false, Ordering::Release);
+        if !self.source.fail(&message.to_string()) {
+            self.error = Some(Error::text(self.kind.action(), message));
+        }
+    }
+
+    #[cfg(not(target_family = "wasm"))]
     pub fn send_frame(&self, frame: &VideoFrame<I420Buffer>) {
         if !self.shrunk.load(Ordering::Acquire) {
             self.source.capture_frame(frame);
@@ -98,6 +118,7 @@ impl Drop for Capture {
 
 pub(crate) struct Captured {
     pub source: NativeVideoSource,
+    kind: VideoKind,
     pub name: &'static str,
     running: Arc<AtomicBool>,
     shrunk: Arc<AtomicBool>,
@@ -122,17 +143,22 @@ impl Captured {
         let capture = Capture {
             source: source.clone(),
             running: running.clone(),
+            #[cfg(not(target_family = "wasm"))]
             shrunk: shrunk.clone(),
             error: None,
             kind,
             ended,
         };
-        thread::Builder::new()
+        #[cfg(target_family = "wasm")]
+        run(capture);
+        #[cfg(not(target_family = "wasm"))]
+        std::thread::Builder::new()
             .name(kind.name().into())
             .spawn(move || run(capture))
             .map_err(|error| Error::matrix(kind.action())(&error))?;
         Ok(Self {
             source,
+            kind,
             name: kind.name(),
             running,
             shrunk,
@@ -140,11 +166,10 @@ impl Captured {
     }
 
     pub fn preview_stream(&self) -> NativeVideoStream {
-        let track = LocalVideoTrack::create_video_track(
-            self.name,
+        NativeVideoStream::new(track_of(
+            self.kind,
             RtcVideoSource::Native(self.source.clone()),
-        );
-        NativeVideoStream::new(track.rtc_track())
+        ))
     }
 
     pub fn is_running(&self) -> bool {
@@ -153,17 +178,28 @@ impl Captured {
 
     pub fn end(&self) {
         self.running.store(false, Ordering::Release);
+        #[cfg(target_family = "wasm")]
+        self.source.stop();
     }
 
+    // A browser frees the encoder on its own.
+    #[cfg(target_family = "wasm")]
+    pub async fn shrink_encoder(&self) {}
+
+    #[cfg(not(target_family = "wasm"))]
     pub async fn shrink_encoder(&self) {
         self.shrunk.store(true, Ordering::Release);
         let black = I420Buffer::new_black(SHRUNK_SIZE, SHRUNK_SIZE);
         let frame = VideoFrame::new(VideoRotation::VideoRotation0, black);
         for _ in 0..SHRUNK_FRAMES {
             self.source.capture_frame(&frame);
-            tokio::time::sleep(SHRUNK_INTERVAL).await;
+            kova_platform::time::sleep(SHRUNK_INTERVAL).await;
         }
     }
+}
+
+pub(crate) fn track_of(kind: VideoKind, source: RtcVideoSource) -> RtcVideoTrack {
+    LocalVideoTrack::create_video_track(kind.name(), source).rtc_track()
 }
 
 pub(crate) struct LocalVideo {

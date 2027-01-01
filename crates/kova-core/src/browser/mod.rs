@@ -1,17 +1,22 @@
-#[cfg(not(feature = "mobile"))]
+#[cfg(not(any(feature = "mobile", target_family = "wasm")))]
 #[path = "loopback.rs"]
 mod listener;
 #[cfg(feature = "mobile")]
 #[path = "app_link.rs"]
 mod listener;
+#[cfg(target_family = "wasm")]
+#[path = "web.rs"]
+mod listener;
+#[cfg(any(target_family = "wasm", test))]
+mod page_client;
 
 use std::time::Duration;
 
+#[cfg(not(target_family = "wasm"))]
+use matrix_sdk::authentication::oauth::registration::ApplicationType;
 use matrix_sdk::{
     Client,
-    authentication::oauth::registration::{
-        ApplicationType, ClientMetadata, Localized, OAuthGrantType,
-    },
+    authentication::oauth::registration::{ClientMetadata, Localized, OAuthGrantType},
     reqwest::Url,
     ruma::{
         OwnedDeviceId, api::client::discovery::get_authorization_server_metadata::v1::Prompt,
@@ -25,6 +30,8 @@ use crate::{Error, Event, error::LOGIN_ACTION, login::CLIENT_NAME, storage::new_
 use listener::Return;
 #[cfg(feature = "mobile")]
 pub(crate) use listener::returned;
+#[cfg(target_family = "wasm")]
+use page_client::PageClient;
 
 pub(crate) const CLIENT_URI: &str = "https://github.com/KovaChat/Kova";
 const REGISTER_PARAMETER: &str = "&action=register";
@@ -43,13 +50,22 @@ pub(crate) async fn oauth(
     events: &UnboundedSender<Event>,
 ) -> Result<(), Error> {
     let browser = Return::prepare().await?;
-    let registered = Url::parse(Return::REGISTERED).expect("redirect is a url");
+    let registered = Url::parse(&Return::registered()).expect("redirect is a url");
+    let project = Url::parse(CLIENT_URI).expect("client uri is a url");
+    #[cfg(target_family = "wasm")]
+    let PageClient {
+        application,
+        client_uri,
+        redirect: registered,
+    } = page_client::identity(registered, project);
+    #[cfg(not(target_family = "wasm"))]
+    let (application, client_uri) = (ApplicationType::Native, project);
     let mut metadata = ClientMetadata::new(
-        ApplicationType::Native,
+        application,
         vec![OAuthGrantType::AuthorizationCode {
             redirect_uris: vec![registered],
         }],
-        Localized::new(Url::parse(CLIENT_URI).expect("client uri is a url"), []),
+        Localized::new(client_uri, []),
     );
     metadata.client_name = Some(Localized::new(CLIENT_NAME.to_owned(), []));
     let registration = Raw::new(&metadata).expect("client metadata serializes");

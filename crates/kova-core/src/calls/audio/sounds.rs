@@ -1,23 +1,15 @@
 use std::{
     sync::{
-        Arc, Mutex, PoisonError,
+        Mutex, PoisonError,
         atomic::{AtomicBool, Ordering},
-        mpsc,
     },
-    thread,
-    time::{Duration, Instant},
+    time::Duration,
 };
 
-use cpal::{
-    StreamConfig,
-    traits::{DeviceTrait, StreamTrait},
-};
+use kova_platform::clock::Instant;
 
-use super::{CHANNELS, SAMPLE_RATE, settings};
-use crate::{
-    calls::devices::{self, Direction},
-    soundboard::decode::decode,
-};
+use super::playing::Playing;
+use crate::soundboard::decode::decode;
 
 const RINGTONE: &[u8] = include_bytes!("../../../../../assets/sounds/raw/ringtone.ogg");
 const MESSAGE: &[u8] = include_bytes!("../../../../../assets/sounds/raw/message.ogg");
@@ -27,16 +19,13 @@ const UNMUTE: &[u8] = include_bytes!("../../../../../assets/sounds/raw/unmute.og
 const DEAFEN: &[u8] = include_bytes!("../../../../../assets/sounds/raw/deafen.ogg");
 const UNDEAFEN: &[u8] = include_bytes!("../../../../../assets/sounds/raw/undeafen.ogg");
 const LONGEST_SECONDS: usize = 20;
-const VOLUME: f32 = 0.5;
+pub(super) const VOLUME: f32 = 0.5;
 const QUIET_AFTER_A_SOUND: Duration = Duration::from_secs(3);
-const OUTPUT_DELAY: Duration = Duration::from_millis(300);
-const LONGEST_CHIME: Duration = Duration::from_secs(4);
-const FADE: Duration = Duration::from_millis(30);
 
 static LAST: Mutex<Option<Instant>> = Mutex::new(None);
 
 static RINGS: AtomicBool = AtomicBool::new(true);
-static PLAYING: Mutex<Option<mpsc::Sender<()>>> = Mutex::new(None);
+static PLAYING: Mutex<Option<Playing>> = Mutex::new(None);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Chime {
@@ -63,20 +52,7 @@ impl Chime {
     }
 
     pub fn preview(self) {
-        let (playing, replaced) = mpsc::channel();
-        *PLAYING.lock().unwrap_or_else(PoisonError::into_inner) = Some(playing);
-        let bytes = self.bytes();
-        thread::spawn(move || {
-            let sound = samples(bytes);
-            let seconds = (sound.len() / CHANNELS) as f64 / f64::from(SAMPLE_RATE);
-            let length = (Duration::from_secs_f64(seconds) + OUTPUT_DELAY).min(LONGEST_CHIME);
-            let fades = Arc::new(AtomicBool::new(false));
-            if let Ok(_stream) = play(sound, false, fades.clone()) {
-                let _ = replaced.recv_timeout(length);
-                fades.store(true, Ordering::Relaxed);
-                thread::sleep(FADE + OUTPUT_DELAY);
-            }
-        });
+        *PLAYING.lock().unwrap_or_else(PoisonError::into_inner) = Some(Playing::once(self.bytes()));
     }
 
     fn bytes(self) -> &'static [u8] {
@@ -101,89 +77,26 @@ fn is_due(last: Option<Instant>, now: Instant) -> bool {
 }
 
 pub struct Ringtone {
-    _playing: mpsc::Sender<()>,
+    _playing: Option<Playing>,
 }
 
 impl Ringtone {
     pub fn start() -> Self {
-        let (playing, stopped) = mpsc::channel();
-        if !RINGS.load(Ordering::Relaxed) {
-            return Self { _playing: playing };
+        let rings = RINGS.load(Ordering::Relaxed);
+        Self {
+            _playing: rings.then(|| Playing::again_and_again(RINGTONE)),
         }
-        thread::spawn(move || {
-            if let Ok(_stream) = play(samples(RINGTONE), true, Arc::default()) {
-                let _ = stopped.recv();
-            }
-        });
-        Self { _playing: playing }
     }
 }
 
-fn play(
-    sound: Vec<i16>,
-    repeats: bool,
-    fades: Arc<AtomicBool>,
-) -> Result<cpal::Stream, cpal::Error> {
-    let device = devices::find(
-        Direction::Output,
-        devices::chosen(Direction::Output).as_deref(),
-    )
-    .ok_or(cpal::ErrorKind::DeviceNotAvailable)?;
-    let config: StreamConfig = device.default_output_config()?.into();
-    let channels = usize::from(config.channels);
-    let step = f64::from(SAMPLE_RATE) / f64::from(config.sample_rate);
-    let length = (sound.len() / CHANNELS) as f64;
-    let mut position = 0.0;
-    let mut level = 1.0;
-    let fall = 1.0 / (FADE.as_secs_f32() * config.sample_rate as f32);
-    let stream = device.build_output_stream(
-        config,
-        move |samples: &mut [f32], _| {
-            let gain = VOLUME * settings::output_gain();
-            let fades = fades.load(Ordering::Relaxed);
-            for frame in samples.chunks_mut(channels) {
-                if position >= length {
-                    frame.fill(0.0);
-                    continue;
-                }
-                if fades {
-                    level = f32::max(level - fall, 0.0);
-                }
-                let heard = frame_at(&sound, position);
-                for (channel, sample) in frame.iter_mut().enumerate() {
-                    *sample = heard[channel % CHANNELS] * gain * level;
-                }
-                position += step;
-                if repeats {
-                    position %= length;
-                }
-            }
-        },
-        |_| {},
-        None,
-    )?;
-    stream.play()?;
-    Ok(stream)
-}
-
-fn samples(sound: &[u8]) -> Vec<i16> {
+pub(super) fn samples(sound: &[u8]) -> Vec<i16> {
     decode(sound.to_vec(), LONGEST_SECONDS).expect("the bundled sounds are playable")
-}
-
-fn frame_at(sound: &[i16], position: f64) -> [f32; CHANNELS] {
-    let (frames, _) = sound.as_chunks::<CHANNELS>();
-    let before = frames[position as usize % frames.len()];
-    let after = frames[(position as usize + 1) % frames.len()];
-    let share = position.fract() as f32;
-    std::array::from_fn(|channel| {
-        let (from, to) = (f32::from(before[channel]), f32::from(after[channel]));
-        (from + (to - from) * share) / f32::from(i16::MAX)
-    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::calls::audio::{CHANNELS, SAMPLE_RATE};
 
     const SILENCE: i16 = 300;
 
@@ -211,13 +124,5 @@ mod tests {
         assert!(is_due(None, now));
         assert!(!is_due(Some(now), now + QUIET_AFTER_A_SOUND / 2));
         assert!(is_due(Some(now), now + QUIET_AFTER_A_SOUND));
-    }
-
-    #[test]
-    fn a_position_between_two_frames_mixes_them_and_wraps_around() {
-        let sound = [0, i16::MAX, i16::MAX, 0];
-        assert_eq!(frame_at(&sound, 0.5), [0.5, 0.5]);
-        assert_eq!(frame_at(&sound, 1.5), [0.5, 0.5]);
-        assert_eq!(frame_at(&sound, 1.0), [1.0, 0.0]);
     }
 }

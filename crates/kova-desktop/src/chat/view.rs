@@ -34,8 +34,19 @@ impl Render for ChatView {
                 || self.date.is_some()
                 || self.personal_question.is_some(),
         );
+        let stage = self
+            .open_room
+            .as_ref()
+            .and_then(|room| self.call.read(cx).stage(&room.id, cx));
         if std::mem::take(&mut self.refocus_composer) && !self.is_typing_in_dock(window, cx) {
-            let focus = self.composer.focus_handle(cx);
+            let hidden = stage
+                .as_ref()
+                .is_some_and(|stage| stage.fullscreen || stage.chat.value() == 0.0);
+            let focus = if hidden {
+                self.idle_focus.clone()
+            } else {
+                self.composer.focus_handle(cx)
+            };
             window.focus(&focus, cx);
         }
         if self.send_after_probe && !self.is_probing() {
@@ -79,10 +90,6 @@ impl Render for ChatView {
         .flex_1()
         .pb(px(TIMELINE_BOTTOM - self.marks.below_present()));
         let timeline = timeline::overlay(self, timeline, cx);
-        let stage = self
-            .open_room
-            .as_ref()
-            .and_then(|room| self.call.read(cx).stage(&room.id, cx));
         let covered = stage.as_ref().is_some_and(|stage| stage.fullscreen)
             || self
                 .player

@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use kova_platform::time::timeout;
 use matrix_sdk::{
     Client, Room,
     event_handler::EventHandlerDropGuard,
@@ -13,10 +14,7 @@ use matrix_sdk::{
         },
     },
 };
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
-    time::timeout,
-};
+use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
 use crate::{Error, engine::Signal, privacy};
 

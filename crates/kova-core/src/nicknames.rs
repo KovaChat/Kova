@@ -1,12 +1,10 @@
 use std::sync::Arc;
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{Client, event_handler::EventHandlerDropGuard};
 use rustc_hash::FxHashMap;
 use serde_json::{Map, Value};
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
 use crate::{Event, account_data};
 
@@ -41,7 +39,7 @@ impl Nicknames {
         };
         let _ = events.send(Event::Nicknames(Arc::default()));
         Self {
-            task: tokio::spawn(run(client.clone(), receiver, events)),
+            task: kova_platform::task::spawn(run(client.clone(), receiver, events)),
             _handler: handler,
             inbox,
         }

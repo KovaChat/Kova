@@ -34,7 +34,8 @@ pub(crate) async fn load_missed(client: &Client) -> Missed {
     let mut request = get_notifications::v3::Request::new();
     request.limit = Some(UInt::from(MISSED_LIMIT));
     let mut missed = Missed::default();
-    let Ok(Ok(response)) = tokio::time::timeout(MISSED_TIMEOUT, client.send(request)).await else {
+    let Ok(Ok(response)) = kova_platform::time::timeout(MISSED_TIMEOUT, client.send(request)).await
+    else {
         return missed;
     };
     for notification in response.notifications.iter().filter(|entry| !entry.read) {

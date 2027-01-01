@@ -1,12 +1,10 @@
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room, RoomState,
     event_handler::EventHandlerDropGuard,
     ruma::{OwnedRoomId, OwnedUserId, UserId, events::room::member::StrippedRoomMemberEvent},
 };
-use tokio::{
-    sync::mpsc::{self, UnboundedReceiver},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedReceiver};
 
 use super::{connected, directory};
 
@@ -35,7 +33,7 @@ impl Invites {
             });
         let bots = bots.into_iter().map(|(service, bot)| (service.id, bot));
         Some(Self {
-            joining: tokio::spawn(join_all(client.clone(), bots.collect(), invited)),
+            joining: kova_platform::task::spawn(join_all(client.clone(), bots.collect(), invited)),
             _handler: client.event_handler_drop_guard(handler),
         })
     }

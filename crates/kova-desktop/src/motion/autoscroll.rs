@@ -1,8 +1,5 @@
-use std::{
-    cell::RefCell,
-    rc::Rc,
-    time::{Duration, Instant},
-};
+use kova_platform::clock::Instant;
+use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use crate::zoom::{px, unzoom};
 use gpui::{

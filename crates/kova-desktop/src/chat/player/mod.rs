@@ -216,6 +216,7 @@ impl ChatView {
                 cx.notify();
             }
             MediaEvent::Saved { key, path } => {
+                crate::files::saved(&path, cx);
                 self.downloads.remove(&key);
                 cx.notify();
                 let name = path.file_name().unwrap_or_default().to_string_lossy();

@@ -266,7 +266,10 @@ impl Legacy {
         };
         self.start_ringing(ringing, &user_id, video, left).await;
         let over = self.clone().stop_when_over(room, id);
-        tokio::spawn(tokio::time::timeout(Duration::from_millis(left), over));
+        kova_platform::task::spawn(kova_platform::time::timeout(
+            Duration::from_millis(left),
+            over,
+        ));
     }
 
     async fn start_ringing(
@@ -318,8 +321,8 @@ impl Legacy {
             let _ = self.events.send(Event::IncomingCall(Some(incoming)));
         }
         let legacy = self.clone();
-        tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(left_ms)).await;
+        kova_platform::task::spawn(async move {
+            kova_platform::time::sleep(Duration::from_millis(left_ms)).await;
             legacy.stop_ringing(&id);
         });
     }
@@ -379,7 +382,7 @@ impl Legacy {
             return;
         };
         let legacy = self.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             match caller {
                 Caller::Legacy(invite) => legacy.reject(&room, &invite).await,
                 Caller::Rtc(event_id) => {

@@ -61,21 +61,14 @@ fn plain(src: &str) -> MediaRef {
 }
 
 pub(super) async fn download(http: &reqwest::Client, url: &str) -> Option<Vec<u8>> {
-    let mut response = http
+    let response = http
         .get(url)
         .timeout(DOWNLOAD_TIMEOUT)
         .send()
         .await
         .and_then(reqwest::Response::error_for_status)
         .ok()?;
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.ok()? {
-        if bytes.len() + chunk.len() > MAX_DOWNLOAD_BYTES {
-            return None;
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    Some(bytes)
+    crate::web::read_up_to(response, MAX_DOWNLOAD_BYTES).await
 }
 
 pub(super) async fn send(
@@ -144,7 +137,7 @@ pub(super) async fn send(
     let mime_type: mime::Mime = image_type(&bytes)
         .and_then(|name| name.parse().ok())
         .ok_or_else(|| failed("it is not an image"))?;
-    let (bytes, details) = tokio::task::spawn_blocking(move || {
+    let (bytes, details) = kova_platform::task::spawn_blocking(move || {
         let details = crate::attachment::image_details(&bytes, &mime_type);
         (bytes, (details, mime_type))
     })

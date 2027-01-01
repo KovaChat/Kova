@@ -7,6 +7,7 @@ use std::{
 };
 
 use futures_util::{Stream, StreamExt, future::Either};
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client,
     authentication::oauth::qrcode::{
@@ -15,7 +16,7 @@ use matrix_sdk::{
     ruma::api::FeatureFlag,
 };
 use qrcode::{Color, QrCode};
-use tokio::{sync::mpsc::UnboundedSender, task::JoinHandle};
+use tokio::sync::mpsc::UnboundedSender;
 
 use crate::{Error, Event, QrImage, device_login, security};
 
@@ -91,12 +92,12 @@ impl QrLogin {
         match command {
             QrLoginCommand::EnterCheckCode(code) => {
                 if let Some(sender) = self.change(|waiting| waiting.check_code.take()) {
-                    tokio::spawn(async move { sender.send(code).await });
+                    kova_platform::task::spawn(async move { sender.send(code).await });
                 }
             }
             QrLoginCommand::Continue => {
                 if let Some(sender) = self.change(|waiting| waiting.approval.take()) {
-                    tokio::spawn(async move { sender.confirm().await });
+                    kova_platform::task::spawn(async move { sender.confirm().await });
                 }
             }
             QrLoginCommand::Cancel => self.cancel(),
@@ -107,7 +108,7 @@ impl QrLogin {
                     return;
                 };
                 let (login, events) = (self.clone(), events.clone());
-                tokio::spawn(async move {
+                kova_platform::task::spawn(async move {
                     match security::read_code(picture).await {
                         Some(code) => login.grant(Some(&client), Some(code), &events),
                         None => send(&events, QrLoginEvent::Failed(not_a_login_code())),
@@ -132,7 +133,7 @@ impl QrLogin {
         };
         self.cancel();
         let (login, sender) = (self.clone(), events.clone());
-        let task = tokio::spawn(async move {
+        let task = kova_platform::task::spawn(async move {
             let event = match grant::run(&client, scanned, &login, &sender).await {
                 Ok(()) => QrLoginEvent::Done,
                 Err(error) => QrLoginEvent::Failed(error),

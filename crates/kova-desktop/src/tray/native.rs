@@ -7,7 +7,10 @@ use tray_icon::{
     menu::{Menu, MenuEvent, MenuItem},
 };
 
-use super::{EXIT_LABEL, ICON_SIZE, OPEN_LABEL, icon};
+use super::{
+    EXIT_LABEL, OPEN_LABEL,
+    icon::{ICON_SIZE, icon},
+};
 use crate::{TITLE, controller::Controller};
 
 const OPEN: &str = "open";

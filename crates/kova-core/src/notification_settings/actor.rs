@@ -76,7 +76,7 @@ pub(super) async fn run(
             match actor.ledger.next_expiry() {
                 Some(expiry) => {
                     let wait = expiry.max(retry_at).saturating_sub(clock::now_ms());
-                    tokio::time::sleep(Duration::from_millis(wait)).await
+                    kova_platform::time::sleep(Duration::from_millis(wait)).await
                 }
                 None => std::future::pending().await,
             }

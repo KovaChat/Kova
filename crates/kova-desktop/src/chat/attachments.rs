@@ -71,7 +71,9 @@ impl ChatView {
         }
         for (index, file) in files.0.iter().enumerate() {
             let source = match file {
-                PastedFile::Path(path) if path.is_file() => UploadSource::Path(path.clone()),
+                PastedFile::Path(path) if kova_platform::fs::is_file(path) => {
+                    UploadSource::Path(path.clone())
+                }
                 PastedFile::Path(_) => continue,
                 PastedFile::Image(image) => UploadSource::Data {
                     bytes: image.bytes().to_vec(),
@@ -87,7 +89,7 @@ impl ChatView {
             return;
         }
         for path in paths.paths() {
-            if path.is_file() {
+            if kova_platform::fs::is_file(path) {
                 self.add_pending(UploadSource::Path(path.clone()), cx);
             }
         }
@@ -99,7 +101,11 @@ impl ChatView {
         let (name, size, preview, path) = match &source {
             UploadSource::Path(path) => (
                 file_name(path),
-                size_label(std::fs::metadata(path).ok().map(|meta| meta.len())),
+                size_label(
+                    kova_platform::fs::metadata(path)
+                        .ok()
+                        .map(|meta| meta.len()),
+                ),
                 None,
                 previewable(path).then(|| path.clone()),
             ),
@@ -128,7 +134,7 @@ impl ChatView {
             preview,
         });
         if let Some(path) = path {
-            let task = cx.background_spawn(async move { std::fs::read(path).ok() });
+            let task = cx.background_spawn(async move { kova_platform::fs::read(path).ok() });
             cx.spawn(async move |this, cx| {
                 let preview = task.await.and_then(decode);
                 let _ = this.update(cx, |this, cx| {
@@ -140,14 +146,14 @@ impl ChatView {
             })
             .detach();
         }
-        let task = cx.background_spawn(async move {
-            (
-                personal_data(&checked),
-                video.and_then(|path| multimedia::probe_video(&path)),
-            )
-        });
+        let personal_data = cx.background_spawn(async move { personal_data(&checked) });
+        let details = video.map(|path| multimedia::probe_video(path, cx));
         cx.spawn(async move |this, cx| {
-            let (personal_data, details) = task.await;
+            let personal_data = personal_data.await;
+            let details = match details {
+                Some(details) => details.await,
+                None => None,
+            };
             let _ = this.update(cx, |this, cx| {
                 if let Some(pending) = this.pending_file(id) {
                     pending.personal_data = personal_data;
@@ -296,7 +302,7 @@ fn file_name(path: &Path) -> SharedString {
 
 fn previewable(path: &Path) -> bool {
     has_extension(path, &PREVIEW_EXTENSIONS)
-        && std::fs::metadata(path).is_ok_and(|meta| meta.len() <= PREVIEW_LIMIT_BYTES)
+        && kova_platform::fs::metadata(path).is_ok_and(|meta| meta.len() <= PREVIEW_LIMIT_BYTES)
 }
 
 fn has_extension(path: &Path, extensions: &[&str]) -> bool {

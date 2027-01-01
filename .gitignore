@@ -2,3 +2,4 @@ target/
 /secrets
 /site/
 /local.just
+node_modules/

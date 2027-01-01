@@ -335,7 +335,7 @@ impl Actor {
                 }
                 self.importing = true;
                 self.reply(async move {
-                    Message::Parsed(match tokio::fs::read(&path).await {
+                    Message::Parsed(match kova_platform::async_fs::read(&path).await {
                         Ok(bytes) => import::parse(&bytes),
                         Err(error) => Err(GifError::Import(error.to_string())),
                     })
@@ -354,7 +354,7 @@ impl Actor {
         self.edit(|library| library.push_recent(gif.clone()));
         if let Some(slug) = gif.klipy_slug.clone() {
             let klipy = self.klipy.clone();
-            tokio::spawn(async move { klipy.share(&slug, &query).await });
+            kova_platform::task::spawn(async move { klipy.share(&slug, &query).await });
         }
         let Some(room_id) = room_id else {
             return;
@@ -479,21 +479,24 @@ impl Actor {
 
     fn after(&self, delay: Duration, message: Message) {
         self.reply(async move {
-            tokio::time::sleep(delay).await;
+            kova_platform::time::sleep(delay).await;
             message
         });
     }
 
-    fn reply(&self, work: impl Future<Output = Message> + Send + 'static) {
+    fn reply(&self, work: impl Future<Output = Message> + matrix_sdk::SendOutsideWasm + 'static) {
         let inbox = self.inbox.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let _ = inbox.send(work.await);
         });
     }
 
-    fn notify(&self, work: impl Future<Output = Option<GifEvent>> + Send + 'static) {
+    fn notify(
+        &self,
+        work: impl Future<Output = Option<GifEvent>> + matrix_sdk::SendOutsideWasm + 'static,
+    ) {
         let events = self.events.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             if let Some(event) = work.await {
                 let _ = events.send(Event::Gifs(event));
             }

@@ -15,6 +15,11 @@ use super::{
 };
 
 const GAP: f32 = 8.0;
+const NOTHING_NEWER: &str = if cfg!(target_family = "wasm") {
+    "The server has nothing newer."
+} else {
+    "There is nothing newer in this channel."
+};
 const CHANNELS: [(UpdateChannel, &str); 3] = [
     (UpdateChannel::Stable, "Stable"),
     (UpdateChannel::ReleaseCandidate, "Release candidate"),
@@ -36,7 +41,10 @@ impl SettingsView {
                 cx,
             ));
         }
-        rows.push(self.render_channels(channel, cx));
+        // Whoever runs the server of a page chooses its channel.
+        if !cfg!(target_family = "wasm") {
+            rows.push(self.render_channels(channel, cx));
+        }
         rows.push(render_state(cx));
         group("Updates", rows)
     }
@@ -76,7 +84,7 @@ fn render_state(cx: &mut Context<SettingsView>) -> AnyElement {
         (State::Failed(reason), _) => reason.to_string(),
         (_, Some(newer)) => format!("Kova {} is out.", newer.version),
         (State::Idle, None) => "Kova looks for updates once a day.".to_owned(),
-        (State::Newest, None) => "There is nothing newer in this channel.".to_owned(),
+        (State::Newest, None) => NOTHING_NEWER.to_owned(),
         (State::Ready(version), None) if can_restart => {
             format!("Kova {version} is ready. It installs the next time Kova starts.")
         }

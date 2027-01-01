@@ -6,6 +6,7 @@ mod redraw;
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client, Room,
     event_handler::EventHandlerDropGuard,
@@ -21,8 +22,8 @@ use matrix_sdk::{
 use rustc_hash::FxHashMap;
 use serde_json::{Value, json};
 use tokio::{
-    sync::{broadcast, mpsc::UnboundedSender, watch},
-    task::JoinHandle,
+    sync::mpsc::UnboundedSender,
+    sync::{broadcast, watch},
 };
 
 use crate::{Error, Event, MessageId, account_data, sync::Reachable};
@@ -36,7 +37,11 @@ const SAVE_ACTION: &str = "save the setting";
 const KNOWN_KEY: &[u8] = b"dev.kova.media_previews_known";
 const CHANGES: usize = 32;
 
+#[cfg(not(target_family = "wasm"))]
 static CURRENT: Mutex<Option<Previews>> = Mutex::new(None);
+// A page has one thread, and what the SDK keeps there can't leave it.
+#[cfg(target_family = "wasm")]
+thread_local!(static CURRENT: &'static Mutex<Option<Previews>> = Box::leak(Box::default()));
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MediaPreviews {
@@ -120,7 +125,11 @@ impl Drop for PreviewsTask {
 }
 
 fn current_slot() -> MutexGuard<'static, Option<Previews>> {
-    CURRENT.lock().expect("media previews lock is not poisoned")
+    #[cfg(not(target_family = "wasm"))]
+    let current = &CURRENT;
+    #[cfg(target_family = "wasm")]
+    let current = CURRENT.with(|current| *current);
+    current.lock().expect("media previews lock is not poisoned")
 }
 
 pub(crate) fn current() -> Option<Previews> {
@@ -186,7 +195,7 @@ impl PreviewsTask {
         ];
         Self {
             _handlers: handlers.map(|handler| client.event_handler_drop_guard(handler)),
-            task: tokio::spawn(previews.clone().load(reachable)),
+            task: kova_platform::task::spawn(previews.clone().load(reachable)),
             previews,
         }
     }
@@ -301,7 +310,7 @@ impl Previews {
         };
         if let Some(config) = mirror {
             let previews = self.clone();
-            tokio::spawn(async move {
+            kova_platform::task::spawn(async move {
                 let write = |content: &mut Value| config.write_to(content);
                 let _ = previews.write_global(&[STABLE], write).await;
             });
@@ -324,7 +333,7 @@ impl Previews {
         };
         if let Some(config) = mirror {
             let room = room.clone();
-            tokio::spawn(async move {
+            kova_platform::task::spawn(async move {
                 let write = |content: &mut Value| config.write_to(content);
                 let _ = write_room(&room, &[STABLE], write).await;
             });

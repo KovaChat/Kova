@@ -240,7 +240,9 @@ pub(crate) async fn store(
 }
 
 pub(crate) async fn store_picture(client: &Client, path: &Path) -> Result<OwnedMxcUri, Error> {
-    let bytes = tokio::fs::read(path).await.map_err(Error::Storage)?;
+    let bytes = kova_platform::async_fs::read(path)
+        .await
+        .map_err(Error::Storage)?;
     let stored = store(client, &mime_type(path), bytes, "upload the picture").await?;
     Ok(stored.url)
 }
@@ -252,8 +254,10 @@ pub(crate) async fn store_cropped(
     side: u32,
 ) -> Result<OwnedMxcUri, Error> {
     let action = "upload the picture";
-    let bytes = tokio::fs::read(path).await.map_err(Error::Storage)?;
-    let png = tokio::task::spawn_blocking(move || cropped_png(&bytes, crop, side))
+    let bytes = kova_platform::async_fs::read(path)
+        .await
+        .map_err(Error::Storage)?;
+    let png = kova_platform::task::spawn_blocking(move || cropped_png(&bytes, crop, side))
         .await
         .map_err(|error| Error::text(action, error))?
         .ok_or(Error::Refused {
@@ -321,7 +325,7 @@ pub(crate) async fn upload(
     }
     if mime_type.type_() == mime::IMAGE {
         let image_type = mime_type.clone();
-        let (same, details) = tokio::task::spawn_blocking(move || {
+        let (same, details) = kova_platform::task::spawn_blocking(move || {
             let details = crate::attachment::image_details(&bytes, &image_type);
             (bytes, details)
         })
@@ -394,7 +398,8 @@ pub(crate) async fn upload(
 
 // The SDK uploads the thumbnail before it compares the file with the limit.
 async fn is_too_large(client: &Client, size: usize) -> bool {
-    let limit = tokio::time::timeout(LIMIT_PATIENCE, client.load_or_fetch_max_upload_size()).await;
+    let limit =
+        kova_platform::time::timeout(LIMIT_PATIENCE, client.load_or_fetch_max_upload_size()).await;
     matches!(limit, Ok(Ok(limit)) if size as u64 > u64::from(limit))
 }
 

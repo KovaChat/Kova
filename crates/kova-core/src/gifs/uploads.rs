@@ -39,9 +39,9 @@ impl Uploads {
         src: Arc<str>,
     ) {
         let uploads = self.clone();
-        tokio::spawn(async move {
+        kova_platform::task::spawn(async move {
             let content = sent_image(&room, updates, transaction_id);
-            if let Ok(Some(content)) = tokio::time::timeout(SEND_TIMEOUT, content).await {
+            if let Ok(Some(content)) = kova_platform::time::timeout(SEND_TIMEOUT, content).await {
                 uploads
                     .0
                     .lock()

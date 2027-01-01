@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Kova",
+  "description": "A Matrix client",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "kova-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "kova-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "kova.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

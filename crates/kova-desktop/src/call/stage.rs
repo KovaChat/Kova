@@ -227,6 +227,16 @@ impl CallStage {
     }
 
     fn unfocus(&mut self, cx: &mut Context<Self>) {
+        let dialog_closed = self
+            .call
+            .update(cx, |call, cx| call.close_dialog(cx))
+            .unwrap_or(false);
+        if dialog_closed {
+            return;
+        }
+        if !self.fullscreen && self.focused.is_none() {
+            return cx.propagate();
+        }
         self.moving.finish();
         if self.fullscreen {
             self.set_fullscreen(false, cx);

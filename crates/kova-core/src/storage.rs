@@ -1,5 +1,6 @@
+use kova_platform::fs;
 use std::{
-    fs, io,
+    io,
     path::{Path, PathBuf},
 };
 
@@ -142,10 +143,18 @@ struct SealedSession {
 
 impl Storage {
     pub fn new() -> Result<Self, Error> {
-        Ok(Self {
+        let storage = Self {
             root: data_directory()?,
             protection: Protection::default(),
-        })
+        };
+        #[cfg(target_family = "wasm")]
+        secrets::keep_in(storage.secret_file());
+        Ok(storage)
+    }
+
+    #[cfg(target_family = "wasm")]
+    fn secret_file(&self) -> secrets::SecretFile {
+        secrets::SecretFile::new(&self.root, self.protection.clone())
     }
 
     pub fn account(&self, id: &str) -> AccountStorage {
@@ -212,6 +221,8 @@ impl Storage {
                 sessions.push((account, saved));
             }
         }
+        #[cfg(target_family = "wasm")]
+        let keys = self.secret_file().read()?;
         let password = password.filter(|password| !password.is_empty());
         let removed = password.is_none();
         match password {
@@ -221,6 +232,8 @@ impl Storage {
         for (account, saved) in sessions {
             account.save(&saved).await?;
         }
+        #[cfg(target_family = "wasm")]
+        self.secret_file().write(keys)?;
         if removed {
             self.protection.remove(&self.root)?;
         }
@@ -232,6 +245,8 @@ impl Storage {
             self.account(&record.id).clear().await?;
         }
         self.save_accounts(&AccountList::default())?;
+        #[cfg(target_family = "wasm")]
+        self.secret_file().write(Default::default())?;
         self.protection.remove(&self.root)
     }
 
@@ -249,7 +264,7 @@ impl Storage {
         let account = self.new_account()?;
         fs::create_dir_all(&account.root).map_err(Error::Storage)?;
         let legacy_store = self.root.join(STORE_DIRECTORY);
-        if legacy_store.exists() {
+        if fs::exists(&legacy_store).unwrap_or_default() {
             fs::rename(&legacy_store, account.store_directory()).map_err(Error::Storage)?;
         }
         let record = AccountRecord {
@@ -321,7 +336,19 @@ impl AccountStorage {
 
     pub async fn clear(&self) -> Result<(), Error> {
         secrets::delete(SecretKind::Session, &self.id).await;
+        #[cfg(target_family = "wasm")]
+        self.forget_recovery_key().await;
+        #[cfg(target_family = "wasm")]
+        kova_platform::page::remove_databases(&self.store_directory().to_string_lossy()).await;
         remove(fs::remove_dir_all(&self.root))
+    }
+
+    // A browser may belong to someone else, so nothing stays after logging out.
+    #[cfg(target_family = "wasm")]
+    async fn forget_recovery_key(&self) {
+        if let Ok(Some(saved)) = self.load().await {
+            secrets::delete(SecretKind::RecoveryKey, &saved.session.user_id()).await;
+        }
     }
 
     pub fn picture(&self) -> Option<Vec<u8>> {

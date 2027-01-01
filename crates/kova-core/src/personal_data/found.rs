@@ -238,7 +238,7 @@ mod tests {
     #[test]
     fn endless_fields_end_soon() {
         for field in ["dc:creator ", "<dc:creator >", "dc:creator=\""] {
-            let start = std::time::Instant::now();
+            let start = kova_platform::clock::Instant::now();
             xmp(&field.repeat(MOST_TEXT as usize / 4 / field.len()));
             assert!(start.elapsed().as_secs() < 10, "{field}");
         }

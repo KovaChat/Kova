@@ -3,6 +3,7 @@ use std::{
     time::Duration,
 };
 
+use kova_platform::time::Instant;
 use matrix_sdk::{
     Client, HttpError,
     config::RequestConfig,
@@ -17,10 +18,7 @@ use matrix_sdk::{
     },
 };
 use rustc_hash::{FxHashMap, FxHashSet};
-use tokio::{
-    sync::{mpsc::UnboundedSender, watch},
-    time::Instant,
-};
+use tokio::{sync::mpsc::UnboundedSender, sync::watch};
 
 use crate::one_line::line;
 use crate::{Event, clock, error};
@@ -149,12 +147,12 @@ impl Poll {
         paused: bool,
     ) -> Result<Vec<(Arc<str>, PresenceInfo)>, HttpError> {
         if let Some(next) = self.next {
-            tokio::time::sleep_until(next).await;
+            kova_platform::time::sleep_until(next).await;
         }
         if self.sent.as_ref() != Some(state)
             && let Some(sent_at) = self.sent_at
         {
-            tokio::time::sleep_until(sent_at + STATE_INTERVAL).await;
+            kova_platform::time::sleep_until(sent_at + STATE_INTERVAL).await;
         }
         self.next = Some(Instant::now() + POLL_INTERVAL);
         self.sent = Some(state.clone());

@@ -13,15 +13,13 @@ mod uploads;
 
 use std::{fmt, path::PathBuf, sync::Arc};
 
+use kova_platform::task::JoinHandle;
 use matrix_sdk::{
     Client,
     event_handler::EventHandlerDropGuard,
     ruma::{events::AnyGlobalAccountDataEvent, serde::Raw},
 };
-use tokio::{
-    sync::mpsc::{self, UnboundedSender},
-    task::JoinHandle,
-};
+use tokio::sync::mpsc::{self, UnboundedSender};
 
 use crate::Event;
 
@@ -152,7 +150,7 @@ impl Gifs {
         });
         let actor = Actor::new(client.clone(), events, inbox.clone());
         Self {
-            task: tokio::spawn(actor.run(receiver)),
+            task: kova_platform::task::spawn(actor.run(receiver)),
             _handler: client.event_handler_drop_guard(handler),
             inbox,
         }

@@ -41,7 +41,11 @@ pub(crate) async fn write(
 pub(crate) fn watch(
     client: &Client,
     kind: &'static str,
-    changed: impl Fn(Value) + Clone + Send + Sync + 'static,
+    changed: impl Fn(Value)
+    + Clone
+    + matrix_sdk::SendOutsideWasm
+    + matrix_sdk::SyncOutsideWasm
+    + 'static,
 ) -> EventHandlerDropGuard {
     let handler = client.add_event_handler(move |event: Raw<AnyGlobalAccountDataEvent>| {
         if event.get_field::<String>("type").ok().flatten().as_deref() == Some(kind)

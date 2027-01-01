@@ -5,7 +5,7 @@ use std::{
     sync::{LazyLock, Mutex, PoisonError, atomic::Ordering},
 };
 
-use tokio::runtime::Handle;
+use kova_platform::runtime::Handle;
 
 use super::{ALLOWED, Crash, Level, REPORTS_CRASHES, keep, public_path, report_now};
 
@@ -31,11 +31,11 @@ pub(crate) fn report(
         message: detail,
         frames: vec![format!("{}:{}", public_path(place.file()), place.line())],
     };
-    let Ok(runtime) = Handle::try_current() else {
+    if let Ok(runtime) = Handle::try_current() {
+        runtime.spawn(report_now(crash, Level::Error));
+    } else {
         std::thread::spawn(move || keep(&crash, Level::Error));
-        return;
-    };
-    runtime.spawn(report_now(crash, Level::Error));
+    }
 }
 
 #[track_caller]
