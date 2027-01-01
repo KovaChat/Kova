@@ -4679,14 +4679,14 @@ dependencies = [
 
 [[package]]
 name = "kova-bindgen"
-version = "1.0.0-rc.4"
+version = "1.0.0"
 dependencies = [
  "uniffi",
 ]
 
 [[package]]
 name = "kova-core"
-version = "1.0.0-rc.4"
+version = "1.0.0"
 dependencies = [
  "argon2",
  "async-trait",
@@ -4746,7 +4746,7 @@ dependencies = [
 
 [[package]]
 name = "kova-desktop"
-version = "1.0.0-rc.4"
+version = "1.0.0"
 dependencies = [
  "dirs 7.0.0",
  "futures-util",
@@ -4775,7 +4775,7 @@ dependencies = [
 
 [[package]]
 name = "kova-mobile"
-version = "1.0.0-rc.4"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "jni 0.21.1",
