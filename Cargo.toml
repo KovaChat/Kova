@@ -42,7 +42,7 @@ rustls = { version = "0.23.49", default-features = false, features = ["std", "aw
 livekit = { version = "0.14.0", default-features = false, features = ["native", "rustls-tls-native-roots", "glib-main-loop"] }
 symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 opus-decoder = "0.1.1"
-ropus = "0.12.18"
+ropus = "0.14.0"
 ogg = "0.9.2"
 flate2 = "1.1.11"
 sha2 = { version = "0.11.3", default-features = false }
