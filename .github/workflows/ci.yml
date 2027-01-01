@@ -91,9 +91,7 @@ jobs:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo clippy --locked --target wasm32-unknown-unknown -p kova-desktop -- -D warnings
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.5.0
+      - run: npm install --global bun@1.5.0
       - name: Install wasm-bindgen
         run: cargo install --locked wasm-bindgen-cli --version "$(cargo pkgid wasm-bindgen | sed 's/.*[@#]//')"
       - run: web/build.sh dev
