@@ -24,6 +24,10 @@ cp web/*.html web/*.css web/*.png web/kova.webmanifest web/start.js web/login.js
 cp assets/kova-icon.svg "$out/kova.svg"
 cp web/node_modules/livekit-client/dist/livekit-client.{esm,e2ee.worker}.mjs "$out"
 
+# The page shows how much of this is loaded.
+sed -i.bak "s/max=\"1\"/max=\"$(wc -c < "$out/kova_bg.wasm" | tr -d ' ')\"/" "$out/index.html"
+rm "$out/index.html.bak"
+
 # An open page compares this with the one on the server to find a new version.
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 hash=$(cd "$out" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c 1-7)
